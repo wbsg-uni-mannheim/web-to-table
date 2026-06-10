@@ -1,5 +1,8 @@
 node_modules/
+scratch/
 .env
 .venv
+.retrieval_cache/
+data/
 __pycache__/
 dist/
