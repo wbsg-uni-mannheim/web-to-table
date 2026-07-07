@@ -4,10 +4,10 @@ chain.py
 LangChain-based IE + DI chain for Pipeline 2.
 
 Responsibilities:
-  - Define the fusion method selector (was fusion.py).
-  - Build the ChatPromptTemplate (was prompt_builder.py).
-  - Configure the LLM with structured output (was llm_client.py).
-  - Map the validated LLM response to FusedCell objects (was parser.py).
+  - Define the fusion method selector.
+  - Build the ChatPromptTemplate.
+  - Configure the LLM with structured output.
+  - Map the validated LLM response to FusedCell objects.
   - Expose P2Chain.run() as the single entry point for runner.py.
 
 How LLM invocation works for each entity.
@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import logging
 import os
+import re
+import time
 from typing import Any, Dict, List, Literal, Optional, Tuple
 
 from langchain_core.callbacks import BaseCallbackHandler
@@ -84,6 +86,90 @@ def estimate_cost(model: str, input_tokens: int, output_tokens: int) -> float:
         )
         return 0.0
     return (input_tokens / 1_000_000) * prices[0] + (output_tokens / 1_000_000) * prices[1]
+
+
+# ---------------------------------------------------------------------------
+# Retry helper
+#
+# Wraps an LLM invocation callable with exponential backoff for transient
+# errors (429 rate limit, 5xx server errors). Validation/schema errors and
+# auth errors are re-raised immediately — retrying won't help those, so they
+# fall straight through to the raw-output fallback (or, if already in the
+# raw fallback, straight to the caller).
+# ---------------------------------------------------------------------------
+
+def _is_retryable(exc: Exception) -> bool:
+    """Return True for transient provider errors worth retrying."""
+    msg = str(exc)
+    if "429" in msg or "500" in msg or "502" in msg or "503" in msg or "504" in msg:
+        return True
+    if "rate_limit" in msg.lower() or "rate limit" in msg.lower():
+        return True
+    if "temporarily" in msg.lower() or "overloaded" in msg.lower():
+        return True
+    return False
+
+
+def _invoke_with_retry(
+    fn,
+    *,
+    entity_name: str,
+    stage: str,
+    max_attempts: int = 30,
+    base_delay: float = 5.0,
+    max_delay: float = 30.0,
+):
+    """
+    Call fn() with exponential backoff retry on transient errors.
+
+    Parameters
+    ----------
+    fn : callable
+        Zero-argument callable that performs the LLM invocation.
+    entity_name : str
+        Used in log messages only.
+    stage : str
+        "structured" or "raw" — used in log messages.
+    max_attempts : int
+        Total attempts including the first (default 5).
+    base_delay : float
+        Initial wait in seconds before the first retry (default 5.0).
+        Doubles each attempt, capped at max_delay.
+    max_delay : float
+        Maximum wait between retries in seconds (default 60.0).
+
+    Returns
+    -------
+    The return value of fn() on success.
+
+    Raises
+    ------
+    The last exception if all attempts are exhausted, or immediately for
+    non-retryable errors (auth failures, validation errors, etc.).
+    """
+    last_exc: Exception | None = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return fn()
+        except Exception as exc:
+            if not _is_retryable(exc):
+                raise
+            last_exc = exc
+            if attempt == max_attempts:
+                break
+            delay = min(base_delay * (2 ** (attempt - 1)), max_delay)
+            logger.warning(
+                "%s %r — transient error (attempt %d/%d), retrying in %.1fs. Error: %s",
+                stage, entity_name, attempt, max_attempts, delay, exc,
+            )
+            time.sleep(delay)
+
+    logger.error(
+        "%s %r — all %d attempts exhausted. Last error: %s",
+        stage, entity_name, max_attempts, last_exc,
+    )
+    raise last_exc
+
 
 # ---------------------------------------------------------------------------
 # Fusion method selector
@@ -478,10 +564,16 @@ class P2Chain:
     JSON parsing failures. Token counts are captured via _TokenCountHandler
     without requiring a second LLM call.
 
+    Both the structured-output call and the raw-output fallback are wrapped
+    with exponential-backoff retry for transient provider errors (429 rate
+    limits, 5xx server errors) via _invoke_with_retry. Non-transient errors
+    (validation failures, auth errors) propagate immediately without
+    consuming retry attempts.
+
     Usage
     -----
     chain = P2Chain(provider="openai")
-    fused_cells, in_tok, out_tok = chain.run(
+    result = chain.run(
         entity=entity,
         target_attrs=target_attrs,
         all_attrs=spec.attributes,
@@ -527,11 +619,12 @@ class P2Chain:
 
         Returns
         -------
-        (fused_cells, input_tokens, output_tokens)
+        ChainResult
 
         Raises
         ------
-        LangChain / provider API exceptions on failure.
+        LangChain / provider API exceptions if both the structured output
+        path and the raw fallback path exhaust their retries.
         runner.py is responsible for catching.
         """
         prompt_vars  = build_prompt_variables(
@@ -550,30 +643,81 @@ class P2Chain:
         handler        = _TokenCountHandler()
         structured_llm = self._llm.with_structured_output(_LLMResponse)
 
-        try:
-            llm_response: _LLMResponse = structured_llm.invoke(
-                prompt_value,
-                config={"callbacks": [handler]},
-            )
-        except Exception: # OpenRouter does not honor the structured output schema in some cases
-            logger.warning(
-                "Structured output failed for %r — retrying with raw invoke.",
-                entity.name,
-            )
-            raw_msg = self._llm.invoke(prompt_value, config={"callbacks": [handler]})
+        llm_response: Optional[_LLMResponse] = None
+
+        def _attempt_invoke() -> _LLMResponse:
+            """
+            One full attempt: try structured output first, fall back to raw if the
+            model ignores the schema. Non-retryable errors (parse failures, no JSON
+            found) raise immediately. Transient errors (429, 5xx) are raised so the
+            outer _invoke_with_retry loop can catch and retry the whole attempt.
+            """
+            try:
+                return structured_llm.invoke(
+                    prompt_value,
+                    config={"callbacks": [handler]},
+                )
+            except Exception as exc:
+                if _is_retryable(exc):
+                    # Propagate so the outer retry loop handles it
+                    raise
+                # Non-retryable (model ignored schema, validation error, etc.)
+                # — fall through to raw fallback
+                logger.warning(
+                    "Structured output failed for %r — falling back to raw invoke. Error: %s",
+                    entity.name, exc,
+                )
+
+            # Raw fallback — model returned text instead of honouring the schema
+            raw_msg  = self._llm.invoke(prompt_value, config={"callbacks": [handler]})
             raw_text = raw_msg.content if hasattr(raw_msg, "content") else str(raw_msg)
 
             # Strip markdown fences and LaTeX wrappers before extracting JSON
-            import re
             clean = re.sub(r"```(?:json)?|```", "", raw_text)
             clean = re.sub(r"\\begin\{[^}]*\}|\\end\{[^}]*\}|\\texttt\{?", "", clean)
 
             start, end = clean.find("{"), clean.rfind("}")
             if start == -1 or end == -1:
                 logger.error("No JSON found in raw response for %r:\n%s", entity.name, raw_text)
-                raise
+                raise RuntimeError(
+                    f"No JSON object found in raw LLM response for {entity.name!r}. "
+                    f"Response started with: {raw_text[:200]!r}"
+                )
 
-            llm_response = _LLMResponse.model_validate_json(clean[start:end+1])
+            json_str = clean[start:end + 1]
+            # Strip control characters that break JSON parsers
+            # (free models occasionally embed \u0000-\u001F inside strings)
+            json_str = re.sub(r"[\x00-\x1f]", " ", json_str)
+
+            try:
+                return _LLMResponse.model_validate_json(json_str)
+            except Exception as parse_exc:
+                # Last resort: json.loads (more lenient) then validate
+                try:
+                    import json as _json
+                    return _LLMResponse.model_validate(_json.loads(json_str))
+                except Exception as final_exc:
+                    logger.error(
+                        "All parsing attempts failed for %r. "
+                        "model_validate_json error: %s | json.loads/model_validate error: %s\n"
+                        "Raw response (first 500 chars): %s",
+                        entity.name, parse_exc, final_exc, raw_text[:500],
+                    )
+                    raise RuntimeError(
+                        f"Failed to parse LLM response for {entity.name!r} as valid "
+                        f"_LLMResponse after all fallback attempts. "
+                        f"Final parse error: {final_exc}"
+                    ) from final_exc
+
+        # Outer retry loop: retries the ENTIRE attempt (structured → raw fallback)
+        # on transient provider errors. This ensures a 429 that hits both the
+        # structured call and the raw fallback call still gets retried end-to-end,
+        # rather than exhausting two separate retry pools and then giving up.
+        llm_response = _invoke_with_retry(
+            _attempt_invoke,
+            entity_name=entity.name,
+            stage="P2Chain",
+        )
 
         in_tokens  = handler.input_tokens
         out_tokens = handler.output_tokens

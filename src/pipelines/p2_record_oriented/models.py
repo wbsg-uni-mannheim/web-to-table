@@ -8,7 +8,7 @@ FusedCell       — final resolved value for one (entity, attribute) cell.
 EntityRecord    — all fused cells for one entity, with retrieval + LLM provenance.
 
 These are the only types that cross module boundaries within p2_record_oriented.
-The Output Layer consumes EntityRecord via records_to_table() in runner.py.
+The Output Layer consumes EntityRecord via  in runner.py.
 """
 
 from __future__ import annotations
@@ -29,15 +29,12 @@ VALID_FUSION_METHODS = {"majority_vote", "recency_precision", "recency"}
 class CandidateValue(BaseModel):
     """
     A single value extracted from one source document.
-
-    Preserved for auditability — traces which source drove the
-    final fused value during qualitative error analysis.
     """
-    source_index: int           # 1-based, matching [Source N] in the prompt
+    source_index: int                                           # 1-based, matching [Source N] in the prompt
     source_url: str
-    raw_value: Any              # as extracted, before semantic normalisation
+    raw_value: Any                                              # as extracted, before semantic normalisation
     unit: Optional[str] = None
-    timestamp: Optional[str] = None     # e.g. "2026", "Q1 2026"
+    timestamp: Optional[str] = None                             # e.g. "2026", "Q1 2026"
 
 
 # ---------------------------------------------------------------------------
@@ -54,13 +51,13 @@ class FusedCell(BaseModel):
       - confidence fell below the configured threshold.
     """
     attr_key: str
-    value: Any                              # null-able; semantically normalised by LLM
+    value: Any                                                      # null-able; semantically normalised by LLM
     confidence: float = Field(ge=0.0, le=1.0)
     fusion_method: str
-    rationale: str                          # one-sentence explanation from LLM
+    rationale: str                                                  # one-sentence explanation from LLM
     winning_source_url: Optional[str] = None
     candidates: List[CandidateValue] = Field(default_factory=list)
-    null_reason: Optional[str] = None       # set whenever value is None
+    null_reason: Optional[str] = None                               # set whenever value is None
 
     @field_validator("fusion_method")
     @classmethod
@@ -115,9 +112,6 @@ class FusedCell(BaseModel):
 class EntityRecord(BaseModel):
     """
     All fused cells for one entity, plus retrieval and LLM provenance.
-
-    llm_input_tokens / llm_output_tokens feed the efficiency metrics
-    in the evaluation framework.
     """
     entity_name: str
     fused_cells: Dict[str, FusedCell] = Field(default_factory=dict)
@@ -128,8 +122,8 @@ class EntityRecord(BaseModel):
     llm_output_tokens: int = 0
     llm_cost_usd: float = 0.0
     error: Optional[str] = None
-    prompt: Optional[str] = None          # exact prompt string sent to the LLM
-    retrieval_context: Optional[str] = None  # formatted source docs injected into prompt
+    prompt: Optional[str] = None                                            # exact prompt string sent to the LLM
+    retrieval_context: Optional[str] = None                                 # formatted source docs injected into prompt
 
 # ---------------------------------------------------------------------------
 # ChainResult

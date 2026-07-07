@@ -67,14 +67,12 @@ def _coerce_attribute(raw: str | dict) -> AttributeSchema:
     rtype = str(raw.get("attr_type", raw.get("type", ""))).strip()
     desc  = str(raw.get("description", raw.get("desc", ""))).strip()
     unit  = str(raw.get("unit", "")).strip()
-    hint  = str(raw.get("retrieval_hint", "")).strip()
 
     return AttributeSchema(
         name=name,
         attr_type=_parse_attribute_type(rtype) if rtype else AttributeType.UNKNOWN,
         description=desc,
         unit=unit,
-        retrieval_hint=hint,
     )
 
 

@@ -20,6 +20,7 @@ class AttributeType(str, Enum):
     NUMERICAL   = "numerical"
     CATEGORICAL = "categorical"
     TEMPORAL    = "temporal"
+    BOOLEAN     = "boolean"
     TEXT        = "text"
     UNKNOWN     = "unknown"
 
@@ -90,9 +91,8 @@ class AttributeSchema(BaseModel):
     name: str
     key: Optional[str] = None
     attr_type: AttributeType = AttributeType.UNKNOWN
-    description: str = ""
     unit: str = ""
-    retrieval_hint: str = ""
+    description: str = ""
 
     @model_validator(mode="after")
     def set_default_key(self) -> "AttributeSchema":

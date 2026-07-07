@@ -1,5 +1,8 @@
 node_modules/
 scratch/
+results/
+evaluation/
+ground_truth_building/
 .env
 .venv
 .retrieval_cache/

@@ -37,12 +37,16 @@ from pathlib import Path
 from dotenv import load_dotenv
 import subprocess
 
-load_dotenv()
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = PROJECT_ROOT / "src"
 
 sys.path.insert(0, str(SRC_DIR))
+
+from output_layer import assemble, run_pydi_fusion, write_all, to_dataframe
+
+load_dotenv()
+
+
 
 logging.basicConfig(
     level=logging.INFO,
@@ -167,7 +171,7 @@ def _build_output(
         # Full TableSpec as parsed from the input JSON, including prefilled
         # cells. Useful to verify the input was loaded and normalised correctly
         # before blaming the pipeline for wrong values.
-        "input_layer": spec.to_dict(),
+        "input_layer": spec.model_dump(),
 
         # ── web retrieval output ──────────────────────────────────────
         # Per-entity Tavily results: the exact query sent, all retrieved
@@ -175,7 +179,7 @@ def _build_output(
         # Stored separately from EntityRecord so the raw retrieval evidence
         # is always available even if the chain step fails.
         "retrieval": {
-            entity_name: result.to_dict()
+            entity_name: result.model_dump()
             for entity_name, result in retrieval_results.items()
         },
 
@@ -242,9 +246,14 @@ def main() -> None:
         logger.error("Input file not found: %s", input_path)
         sys.exit(1)
 
+    # --- Build the dated run folder: {dataset}_p2_{DDMMYYYY} ---
+    run_date = datetime.now(timezone.utc).strftime("%d%m%Y")
+    run_dir_name = f"{args.dataset}_p2_{run_date}"
+    output_dir = Path(args.output).parent / run_dir_name
+    output_dir.mkdir(parents=True, exist_ok=True)
+
     # --- Ensure output directory exists ---
-    output_path = Path(args.output)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / Path(args.output).name
 
     # ------------------------------------------------------------------ #
     # 1. Load TableSpec from JSON input
@@ -321,7 +330,65 @@ def main() -> None:
     logger.info("Output written → %s", output_path)
 
     # ------------------------------------------------------------------ #
-    # 5. Terminal summary
+    # 5. Output Layer — assemble, fuse (PyDI), and write table outputs   #
+    # ------------------------------------------------------------------ #
+
+    logger.info("=== Step 5: Output Layer ===")
+    from output_layer import assemble, run_pydi_fusion, write_all, to_dataframe, records_to_table
+
+    PIPELINE_LABEL = "p2_record_oriented"
+
+    # --- 5a. Assemble: merge prefilled + pipeline results, apply type casting ---
+    assembled_table = assemble(spec, records, pipeline=PIPELINE_LABEL)
+
+    # --- 5b. PyDI fusion: structural cross-source validation + provenance ---
+    #     For a single pipeline, PyDI annotates the table with provenance
+    #     metadata and applies conflict resolution (no-op for single source,
+    #     meaningful when comparing P1 vs P2 outputs in the evaluation phase).
+    value_dict = records_to_table(records, spec)
+    fused_df   = run_pydi_fusion({PIPELINE_LABEL: value_dict}, spec)
+
+    logger.info(
+        "PyDI fused table:\\n%s",
+        fused_df.to_string(),
+    )
+
+    # --- 5c. Write all table output formats ---
+    # stem = task name so output files are named consistently with the run JSON.
+    stem = f"{Path(args.input).stem}_p2"
+    table_paths = write_all(
+        assembled_table,
+        output_dir=output_path.parent,
+        stem=stem,
+    )
+
+    # Log the filled table to terminal for quick inspection
+    df = to_dataframe(assembled_table, use_display_names=True)
+    logger.info(
+        "\\n=== Filled Table ===\\n%s",
+        df.to_string(),
+    )
+
+    # ------------------------------------------------------------------ #
+    # What gets written to disk after adding Step 5                       #
+    # ------------------------------------------------------------------ #
+    #
+    # Existing (unchanged):
+    #   data/output/<task_name>.json          ← full provenance run JSON
+    #
+    # New from Output Layer:
+    #   data/output/<task_name>_table.json    ← clean value table (JSON)
+    #   data/output/<task_name>_table.csv     ← clean value table (CSV)
+    #   data/output/<task_name>_provenance.json ← per-cell provenance
+    #
+    # The full run JSON already contains everything for deep debugging.
+    # The _table files are what the evaluation framework consumes for
+    # accuracy / fill-rate metrics against ground truth.
+    # The _provenance.json is for qualitative error analysis.
+    # ------------------------------------------------------------------ #
+
+    # ------------------------------------------------------------------ #
+    # 6. Terminal summary
     # ------------------------------------------------------------------ #
     s = output["run_summary"]
     logger.info(

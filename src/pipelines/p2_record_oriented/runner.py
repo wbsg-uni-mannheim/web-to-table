@@ -5,7 +5,6 @@ Pipeline 2 orchestrator: Record-Oriented (Information Extraction + Data Integrat
 
 Public surface:
     run_pipeline2(spec, retriever, ...)  -> Dict[entity_name, EntityRecord]
-    records_to_table(records, spec)      -> Dict[entity_name, Dict[attr_key, value]]
 
 For each entity in the TableSpec:
   1. Retrieve documents via a single holistic Tavily query.
@@ -72,7 +71,7 @@ def _null_record_on_retrieval_error(
         record.fused_cells[attr.key] = FusedCell.null(
             attr_key=attr.key,
             fusion_method=fusion_method(attr.attr_type),
-            reason="Retrieval error",
+            reason=error_msg,
         )
     return record
 
@@ -82,12 +81,23 @@ def _null_record_on_chain_error(
     target_attrs: List[AttributeSchema],
     error_msg: str,
 ) -> EntityRecord:
+    """
+    Null all target-attribute cells with the ACTUAL error message as the reason,
+    not a generic placeholder. error_msg already carries the full chain.run()
+    failure detail (e.g. "Chain error: Failed to parse LLM response for 'Chloe Kim'
+    as valid _LLMResponse after all fallback attempts. Final parse error: ...").
+
+    Previously this hardcoded reason="Chain error" on every cell, which discarded
+    the specific cause and made every chain failure look identical in the output
+    JSON — even though record.error already held the full message. Passing
+    error_msg through here keeps both in sync.
+    """
     record.error = error_msg
     for attr in target_attrs:
         record.fused_cells[attr.key] = FusedCell.null(
             attr_key=attr.key,
             fusion_method=fusion_method(attr.attr_type),
-            reason="Chain error",
+            reason=error_msg,
         )
     return record
 
@@ -233,44 +243,3 @@ def run_pipeline2(
     )
 
     return records
-
-
-# ---------------------------------------------------------------------------
-# Output Layer bridge
-# ---------------------------------------------------------------------------
-
-# def records_to_table(
-#     records: Dict[str, EntityRecord],
-#     spec: TableSpec,
-# ) -> Dict[str, Dict[str, Any]]:
-#     """
-#     Flatten EntityRecords into a plain dict for the Output Layer.
-
-#     Pre-filled values from the original TableSpec are merged in so the
-#     Output Layer receives a complete row for every entity.
-
-#     Returns
-#     -------
-#     { entity_name: { attr_key: value, ... } }
-#     """
-#     table: Dict[str, Dict[str, Any]] = {}
-
-#     for entity in spec.entities:
-#         row: Dict[str, Any] = {}
-
-#         for key, cell in entity.prefilled_values.items():
-#             if not cell.is_missing():
-#                 row[key] = cell.value
-
-#         record = records.get(entity.name)
-#         if record:
-#             for attr_key, fused in record.fused_cells.items():
-#                 row[attr_key] = fused.value
-
-#         for attr in spec.attributes:
-#             if attr.key not in row:
-#                 row[attr.key] = None
-
-#         table[entity.name] = row
-
-#     return table

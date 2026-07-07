@@ -7,13 +7,11 @@ self-contained file or string.
 
 Two supported JSON shapes, auto-detected:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Type I Input — Schema + Entity List   (InputMode.SCHEMA_ENTITY_LIST)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Type I Input — Schema + Entity List (InputMode.SCHEMA_ENTITY_LIST)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 {
-  "table_title": "Cities",
-  "entity_type": "city",
   "schema": [
     {
       "name": "Country",
@@ -24,7 +22,7 @@ Type I Input — Schema + Entity List   (InputMode.SCHEMA_ENTITY_LIST)
       "name": "Population",
       "attr_type": "numerical",
       "unit": "millions",
-      "description": "Latest city population as reported in 2026, in millions."
+      "description": "City proper population in millions, most recent available figure."
     }
   ],
   "entities": [
@@ -33,21 +31,26 @@ Type I Input — Schema + Entity List   (InputMode.SCHEMA_ENTITY_LIST)
   ]
 }
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Type II Input — Partial Table         (InputMode.PARTIAL_TABLE)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Type II Input — Partial Table (InputMode.PARTIAL_TABLE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 {
   "table_title": "Cities",
   "entity_type": "city",
   "partial_table": {
     "schema": [
-      {
+        {
+        "name": "Country",
+        "attr_type": "categorical",
+        "description": "Country where the city is located."
+        },
+        {
         "name": "Population",
         "attr_type": "numerical",
         "unit": "millions",
-        "description": "Latest city population as reported in 2026, in millions."
-      }
+        "description": "City proper population in millions, most recent available figure."
+        }
     ],
     "entities": [
       {
@@ -63,6 +66,73 @@ Type II Input — Partial Table         (InputMode.PARTIAL_TABLE)
     ]
   }
 }
+
+TableSpec(
+    input_mode=InputMode.SCHEMA_ENTITY_LIST,
+    table_title="",
+    entity_type="",
+    attributes=[
+        AttributeSchema(
+            key="Country",
+            attr_type="categorical",
+            description="Country where the city is located."
+        ),
+        AttributeSchema(
+            key="Population",
+            attr_type="numerical",
+            unit="millions",
+            description="City proper population in millions, most recent available figure."
+        )
+    ],
+    entities=[
+        Entity(
+            name="Berlin (Berlin)",
+            entity_type="city",
+            prefilled_values={}
+        ),
+        Entity(
+            name="Berlin (New Hampshire)",
+            entity_type="city",
+            prefilled_values={}
+        )
+    ]
+)
+
+TableSpec(
+    input_mode=InputMode.PARTIAL_TABLE,
+    table_title="Cities",
+    entity_type="city",
+    attributes=[
+        AttributeSchema(
+            key="Country",
+            attr_type="categorical",
+            description="Country where the city is located."
+        ),
+        AttributeSchema(
+            key="Population",
+            attr_type="numerical",
+            unit="millions",
+            description="City proper population in millions, most recent available figure."
+        )
+    ],
+    entities=[
+        Entity(
+            name="Berlin (Berlin)",
+            entity_type="city",
+            prefilled_values={
+                "Country": CellValue("Germany")
+            }
+        ),
+        Entity(
+            name="Berlin (New Hampshire)",
+            entity_type="city",
+            prefilled_values={
+                "Country": CellValue("USA"),
+                "Population": CellValue(0.009)
+            }
+        )
+    ]
+)
 """
 
 from __future__ import annotations
