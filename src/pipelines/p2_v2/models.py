@@ -33,11 +33,11 @@ class CandidateValue(BaseModel):
     """
     source_index: int            # 1-based, matching [Source N] in the prompt
     source_url:   str
-    raw_value:    Any            # semantically normalised by the LLM at extraction time
+    value:        Any            # semantically normalised by the LLM at extraction time
     unit:         Optional[str] = None
     timestamp:    Optional[str] = None   # e.g. "2026", "Q1 2026"
     excerpt:      Optional[str] = None   # short verbatim snippet used as grounding evidence
-
+    match_status: Optional[str] = None   # "match" | "no_signal" — set post-hoc
 
 # ---------------------------------------------------------------------------
 # Stage outputs

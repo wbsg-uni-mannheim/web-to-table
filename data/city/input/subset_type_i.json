@@ -1,0 +1,16 @@
+{
+  "table_title": "City",
+  "entity_type": "city",
+  "entities": [
+    {"name": "New York", "entity_type": "city"},
+    {"name": "Singapore", "entity_type": "city"},
+    {"name": "Tokyo", "entity_type": "city"},
+    {"name": "Berlin", "entity_type": "city"},
+    {"name": "Milan", "entity_type": "city"},
+    {"name": "Beijing", "entity_type": "city"},
+    {"name": "Istanbul", "entity_type": "city"},
+    {"name": "Ulaanbaatar", "entity_type": "city"},
+    {"name": "Berlin (New Hampshire)", "entity_type": "city"},
+    {"name": "Milan (Tennessee)", "entity_type": "city"}
+  ]
+}

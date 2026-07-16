@@ -37,7 +37,7 @@
     {
       "name": "higher_population_than_capital",
       "attr_type": "boolean",
-      "description": "True if population exceeds that of the country's capital city."
+      "description": "True if population exceeds that of the country's capital city, False otherwise or if the city is the capital."
     },
     {
       "name": "gdp_per_capita_trend_2025_2026",
