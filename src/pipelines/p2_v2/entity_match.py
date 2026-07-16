@@ -61,14 +61,6 @@ DEFAULT_MATCH_THRESHOLD = 0.6   # conservative: uncertain sources are dropped
 _PROMPT_TEMPLATE = """\
 You are an entity-disambiguation expert.
 
-Given a target entity and a list of retrieved web sources, decide for each source
-whether it describes the SAME real-world entity (match) or a DIFFERENT entity (non-match).
-
-Be conservative: mark uncertain cases as non-match.
-A source about a closely related but different entity (e.g. a different city sharing
-the same name, a different product model, a different athlete with a similar name)
-must be marked non-match even if many attribute values overlap.
-
 ## Target entity
 Name : {entity_name}
 Type : {entity_type}
@@ -78,24 +70,28 @@ Type : {entity_type}
 {source_summaries}
 
 ## Instructions
-For each source, output:
-  - source_index    : the [Source N] number
-  - source_url      : the URL
-  - is_match        : true if this source describes the target entity, false otherwise
-  - confidence      : float 0.0–1.0 (certainty of the match decision)
-  - match_reason    : one sentence explaining the decision
-  - entity_variant  : if the source uses a different name/form for the entity, record it (e.g. "Berlin, NH"); else null
+For each source:
+1. Look for an explicit identifying marker for the entity (model number/SKU,
+   full official name, unique code, etc.) — not general attribute values.
+2. Classify:
+   - "match": an identifier or unambiguous name confirms this IS the target entity.
+   - "conflict": an identifier or unambiguous name confirms this is a DIFFERENT entity/variant (e.g. a different SKU, a different city with the same name, a different person).
+   - "no_signal": no identifying marker is present to confirm or rule out the target entity. Do NOT guess based on overlapping attribute values alone.
 
-Return ONLY a JSON object (no markdown fences):
+Be conservative: only use "conflict" when you found positive evidence of a
+different identity, not merely an incomplete or ambiguous page.
+
+Return ONLY JSON (no markdown fences):
 {{
   "source_matches": [
     {{
       "source_index": <int>,
       "source_url": "<str>",
-      "is_match": <bool>,
+      "match_status": "match"|"conflict"|"no_signal",
       "confidence": <float>,
       "match_reason": "<str>",
-      "entity_variant": <str|null>
+      "entity_variant": <str|null>,
+      "found_identifier": <str|null>
     }}
   ]
 }}
@@ -196,7 +192,7 @@ def filter_context(context: str, matching_indices: Set[int]) -> str:
 class _MatchOut(BaseModel):
     source_index:   int
     source_url:     str
-    is_match:       bool
+    match_status:   str  # "match" | "conflict" | "no_signal"
     confidence:     float
     match_reason:   str = ""
     entity_variant: Optional[str] = None
@@ -335,14 +331,17 @@ class EntityMatchChain:
 
         source_matches: List[SourceMatch] = []
         for m in llm_out.source_matches:
-            effective_match = m.is_match and m.confidence >= self._threshold
+            is_conflict = m.match_status == "conflict" and m.confidence >= self._threshold
+            include = not is_conflict          # match + no_signal both pass through
             source_matches.append(SourceMatch(
                 source_index=m.source_index,
                 source_url=m.source_url,
-                is_match=effective_match,
+                is_match=include,               # keep field name for compatibility
+                match_status=m.match_status,    # new: preserve for downstream weighting
                 confidence=m.confidence,
                 match_reason=m.match_reason,
                 entity_variant=m.entity_variant,
+                found_identifier=m.found_identifier,
             ))
 
         n_match = sum(1 for m in source_matches if m.is_match)

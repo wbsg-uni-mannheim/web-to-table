@@ -188,8 +188,8 @@ def format_context_for_prompt(
     blocks: list[str] = []
     for i, doc in enumerate(docs, start=1):
         header = f"[Source {i}] {doc.title} ({doc.url})"
-        if doc.published_date:
-            header += f" — {doc.published_date}"
+        # if doc.published_date:
+        #     header += f" — {doc.published_date}"
         blocks.append(f"{header}\n{doc.content}")
 
     return separator.join(blocks)

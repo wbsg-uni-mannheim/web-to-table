@@ -6,18 +6,18 @@ and writes a structured output JSON with full provenance for evaluation.
 
 Usage
 -----
-python scripts/run_p2.py --input data/input/cities_berlin_only.json --output data/output/cities_berlin_only_p2_run1.json --task-name "cities_berlin_smoke" --task-desc "Single-entity smoke test: Berlin (Berlin), 2 prefilled cells" --dataset "cities_benchmark_v1" --provider openrouter --model openai/gpt-oss-120b:free --top-k 5 --confidence 0.5
 
-python scripts/run_p2.py \
-    --input        data/input/cities_berlin_only.json \
-    --output       data/output/cities_berlin_only_p2_run1.json \
-    --task-name    "cities_berlin_smoke" \
-    --task-desc    "Single-entity smoke test: Berlin (Berlin), 2 prefilled cells" \
-    --dataset      "cities_benchmark_v1" \
-    --provider     openrouter \
-    --model        openai/gpt-oss-120b:free \
-    --top-k        5 \
-    --confidence   0.5
+python scripts/run_p2.py `
+    --dataset           "city" `
+    --input             berlin_type_i.json `
+    --output            berlin_type_i_p2_run01.json `
+    --task-name         "city" `
+    --task-desc         "test chunk_per_source" `
+    --provider          openrouter `
+    --model             tencent/hy3:free `
+    --chunks-per-source 3 `
+    --top-k             5 `
+    --confidence        0.5
 
 Environment variables (used as fallback if --*-key flags are not passed):
     OPENAI_API_KEY
@@ -91,6 +91,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--top-k",        type=int,   default=5)
     p.add_argument("--confidence",   type=float, default=0.5)
     p.add_argument("--search-depth", default="advanced", choices=["basic", "advanced"])
+    p.add_argument("--chunks-per-source", type=int, default=3)
     p.add_argument("--no-cache",     action="store_true", help="Disable Tavily disk cache.")
     p.add_argument("--cache-dir",    default=".retrieval_cache")
 
@@ -153,6 +154,7 @@ def _build_output(
             "top_k":                args.top_k,
             "confidence_threshold": args.confidence,
             "search_depth":         args.search_depth,
+            "chunks_per_source":    args.chunks_per_source,
         },
 
         # ── aggregate metrics ─────────────────────────────────────────
@@ -241,19 +243,23 @@ def main() -> None:
         sys.exit(1)
 
     # --- Validate input file ---
-    input_path = Path(args.input)
+    input_path = Path("data") / args.dataset / "input" / args.input
+    schema_path = Path("data") / args.dataset / "schema.json"
     if not input_path.exists():
         logger.error("Input file not found: %s", input_path)
+        sys.exit(1)
+    if not schema_path.exists():
+        logger.error("Schema file not found: %s", schema_path)
         sys.exit(1)
 
     # --- Build the dated run folder: {dataset}_p2_{DDMMYYYY} ---
     run_date = datetime.now(timezone.utc).strftime("%d%m%Y")
     run_dir_name = f"{args.dataset}_p2_{run_date}"
-    output_dir = Path(args.output).parent / run_dir_name
+    output_dir = Path("data") / args.dataset / "output" / run_dir_name
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # --- Ensure output directory exists ---
-    output_path = output_dir / Path(args.output).name
+    output_path = output_dir / args.output
 
     # ------------------------------------------------------------------ #
     # 1. Load TableSpec from JSON input
@@ -261,7 +267,7 @@ def main() -> None:
     logger.info("=== Step 1: Loading input ===")
     from input_layer.json_loader import from_json_file
 
-    spec = from_json_file(input_path)
+    spec = from_json_file(input_path, schema_source=schema_path)
     logger.info(
         "TableSpec loaded | title=%r | entity_type=%r | shape=%s | cells_to_fill=%d",
         spec.table_title, spec.entity_type, spec.shape, len(spec.cells_to_fill()),

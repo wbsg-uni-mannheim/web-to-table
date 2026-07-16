@@ -1,0 +1,118 @@
+{
+  "table_title": "City",
+  "entity_type": "city",
+  "pipeline": "p2_record_oriented",
+  "fill_rate": 0.625,
+  "attributes": [
+    "country",
+    "founding_year",
+    "continent",
+    "population",
+    "population_density",
+    "mayor",
+    "higher_population_than_capital",
+    "gdp_per_capita_trend_2025_2026"
+  ],
+  "attribute_names": {
+    "country": "country",
+    "founding_year": "founding_year",
+    "continent": "continent",
+    "population": "population",
+    "population_density": "population_density",
+    "mayor": "mayor",
+    "higher_population_than_capital": "higher_population_than_capital",
+    "gdp_per_capita_trend_2025_2026": "gdp_per_capita_trend_2025_2026"
+  },
+  "rows": {
+    "Berlin (Berlin)": {
+      "country": {
+        "value": "Germany",
+        "raw_value": "Germany",
+        "source": "p2_record_oriented",
+        "confidence": 0.95,
+        "fusion_method": "majority_vote",
+        "rationale": "Sources 1, 3, and 4 explicitly identify Berlin as the capital city of Germany.",
+        "winning_url": "https://familypedia.fandom.com/wiki/Berlin",
+        "null_reason": null,
+        "cast_error": null
+      },
+      "founding_year": {
+        "value": null,
+        "raw_value": null,
+        "source": "p2_record_oriented",
+        "confidence": 0.0,
+        "fusion_method": "recency",
+        "rationale": "Extraction requires a specific year; the only temporal clue is non‑specific and insufficient.",
+        "winning_url": null,
+        "null_reason": "No source provides a specific founding year; only Source 1 mentions 'first documented in the 13th century' without an exact year.",
+        "cast_error": null
+      },
+      "continent": {
+        "value": "Europe",
+        "raw_value": "Europe",
+        "source": "p2_record_oriented",
+        "confidence": 0.9,
+        "fusion_method": "majority_vote",
+        "rationale": "Both Sources 1 and 3 place Berlin within the European Union, indicating the continent Europe.",
+        "winning_url": "https://dlab.epfl.ch/wikispeedia/wpcd/wp/b/Berlin.htm",
+        "null_reason": null,
+        "cast_error": null
+      },
+      "population": {
+        "value": 3.399511,
+        "raw_value": 3.399511,
+        "source": "p2_record_oriented",
+        "confidence": 0.85,
+        "fusion_method": "recency_precision",
+        "rationale": "Source 3 gives a precise dated (2006) city population of 3,399,511 (3.399511 millions), more recent and precise than Source 1's undated 3.4 million.",
+        "winning_url": "https://dlab.epfl.ch/wikispeedia/wpcd/wp/b/Berlin.htm",
+        "null_reason": null,
+        "cast_error": null
+      },
+      "population_density": {
+        "value": 3810.0,
+        "raw_value": 3810,
+        "source": "p2_record_oriented",
+        "confidence": 0.8,
+        "fusion_method": "recency_precision",
+        "rationale": "Source 3 provides a dated (2006) density of 3,810/km², preferred under recency_precision over Source 1's undated 3,848/km².",
+        "winning_url": "https://dlab.epfl.ch/wikispeedia/wpcd/wp/b/Berlin.htm",
+        "null_reason": null,
+        "cast_error": null
+      },
+      "mayor": {
+        "value": null,
+        "raw_value": null,
+        "source": "p2_record_oriented",
+        "confidence": 0.0,
+        "fusion_method": "majority_vote",
+        "rationale": "Current (2026) mayor cannot be confirmed from retrieved sources.",
+        "winning_url": null,
+        "null_reason": "No source provides the mayor as of 2026; only outdated Source 3 mentions Klaus Wowereit (since 2001).",
+        "cast_error": null
+      },
+      "higher_population_than_capital": {
+        "value": false,
+        "raw_value": false,
+        "source": "p2_record_oriented",
+        "confidence": 0.9,
+        "fusion_method": "majority_vote",
+        "rationale": "Berlin is itself the capital of Germany per Sources 1, 3, and 4, so its population cannot exceed that of the capital city.",
+        "winning_url": "https://familypedia.fandom.com/wiki/Berlin",
+        "null_reason": null,
+        "cast_error": null
+      },
+      "gdp_per_capita_trend_2025_2026": {
+        "value": null,
+        "raw_value": null,
+        "source": "p2_record_oriented",
+        "confidence": 0.0,
+        "fusion_method": "majority_vote",
+        "rationale": "Retrieved evidence lacks the specific attribute for Berlin.",
+        "winning_url": null,
+        "null_reason": "No source provides Berlin‑city GDP per capita trend; Source 5 covers Germany nationally, Source 2 covers city GDP not per capita.",
+        "cast_error": null
+      }
+    }
+  }
+}

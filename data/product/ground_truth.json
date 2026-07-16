@@ -1,0 +1,502 @@
+{
+  "Apple iPhone 11 A2221": {
+    "launch_os": "iOS 13",
+    "battery_capacity": 3110,
+    "screen_area": 90.3,
+    "chipset": "Apple A13 Bionic (7 nm+)",
+    "gpu": "Apple GPU (4-core graphics)",
+    "gpu_designer": "Apple",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": 394
+  },
+  "Samsung Galaxy S22 Ultra 5G SM-S908N": {
+    "launch_os": "Android 12 One UI 8",
+    "battery_capacity": 5000,
+    "screen_area": 114.7,
+    "chipset": "Qualcomm SM8450 Snapdragon 8 Gen 1 (4 nm)",
+    "gpu": "Adreno 730",
+    "gpu_designer": "Qualcomm",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": 0
+  },
+  "Apple iPhone 13": {
+    "launch_os": "iOS 15",
+    "battery_capacity": 3240,
+    "screen_area": 90.2,
+    "chipset": "Apple A15 Bionic (5 nm)",
+    "gpu": "Apple GPU (4-core graphics)",
+    "gpu_designer": "Apple",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 425
+  },
+  "Apple iPhone 12 Pro Max": {
+    "launch_os": "iOS 14.1",
+    "battery_capacity": 3687,
+    "screen_area": 109.8,
+    "chipset": "Apple A14 Bionic (5 nm)",
+    "gpu": "Apple GPU (4-core graphics)",
+    "gpu_designer": "Apple",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": -282
+  },
+  "Apple iPhone 12": {
+    "launch_os": "iOS 14.1",
+    "battery_capacity": 2815,
+    "screen_area": 90.2,
+    "chipset": "Apple A14 Bionic (5 nm)",
+    "gpu": "Apple GPU (4-core graphics)",
+    "gpu_designer": "Apple",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": -295
+  },
+  "Xiaomi Redmi Note 10 Pro International": {
+    "launch_os": "Android 11",
+    "battery_capacity": 5020,
+    "screen_area": 107.4,
+    "chipset": "Qualcomm SM7150 Snapdragon 732G (8 nm)",
+    "gpu": "Adreno 618",
+    "gpu_designer": "Qualcomm",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 0
+  },
+  "Samsung Galaxy S21 Ultra 5G SM-G998B/DS": {
+    "launch_os": "Android 11, One UI 7",
+    "battery_capacity": 5000,
+    "screen_area": 112.1,
+    "chipset": "Exynos 2100 (5 nm)",
+    "gpu": "Mali-G78 MP14",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 0
+  },
+  "Samsung Galaxy S21 Ultra 5G SM-G998U": {
+    "launch_os": "Android 11, One UI 7",
+    "battery_capacity": 5000,
+    "screen_area": 112.1,
+    "chipset": "Qualcomm SM8350 Snapdragon 888 5G (5 nm)",
+    "gpu": "Adreno 660",
+    "gpu_designer": "Qualcomm",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 0
+  },
+  "Apple iPhone 13 Pro Max": {
+    "launch_os": "iOS 15",
+    "battery_capacity": 4352,
+    "screen_area": 109.8,
+    "chipset": "Apple A15 Bionic (5 nm)",
+    "gpu": "Apple GPU (5-core graphics)",
+    "gpu_designer": "Apple",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 665
+  },
+  "Apple iPhone 11 Pro Max": {
+    "launch_os": "iOS 13",
+    "battery_capacity": 3969,
+    "screen_area": 102.9,
+    "chipset": "Apple A13 Bionic (7 nm+)",
+    "gpu": "Apple GPU (4-core graphics)",
+    "gpu_designer": "Apple",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 795
+  },
+  "Apple iPhone 11 Pro": {
+    "launch_os": "iOS 13",
+    "battery_capacity": 3046,
+    "screen_area": 84.4,
+    "chipset": "Apple A13 Bionic (7 nm+)",
+    "gpu": "Apple GPU (4-core graphics)",
+    "gpu_designer": "Apple",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 388
+  },
+  "Samsung Galaxy S22 5G SM-S9010": {
+    "launch_os": "Android 12 One UI 8",
+    "battery_capacity": 3700,
+    "screen_area": 90.1,
+    "chipset": "Qualcomm SM8450 Snapdragon 8 Gen 1 (4 nm)",
+    "gpu": "Adreno 730",
+    "gpu_designer": "Qualcomm",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": -300
+  },
+  "Samsung Galaxy S22 5G SM-S901B": {
+    "launch_os": "Android 12 One UI 8",
+    "battery_capacity": 3700,
+    "screen_area": 90.1,
+    "chipset": "Exynos 2200 (4 nm)",
+    "gpu": "Xclipse 920",
+    "gpu_designer": "Samsung",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": -300
+  },
+  "Apple iPhone 12 Pro": {
+    "launch_os": "iOS 14.1",
+    "battery_capacity": 2815,
+    "screen_area": 90.2,
+    "chipset": "Apple A14 Bionic (5 nm)",
+    "gpu": "Apple GPU (4-core graphics)",
+    "gpu_designer": "Apple",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": -231
+  },
+  "Apple iPhone 12 mini": {
+    "launch_os": "iOS 14.1",
+    "battery_capacity": 2227,
+    "screen_area": 71.9,
+    "chipset": "Apple A14 Bionic (5 nm)",
+    "gpu": "Apple GPU (4-core graphics)",
+    "gpu_designer": "Apple",
+    "larger_screen_than_predecessor": null,
+    "battery_capacity_difference_to_predecessor": null
+  },
+  "Samsung Galaxy S21+ 5G SM-G996B/DS": {
+    "launch_os": "Android 11, One UI 7",
+    "battery_capacity": 4800,
+    "screen_area": 107.8,
+    "chipset": "Exynos 2100 (5 nm)",
+    "gpu": "Mali-G78 MP14",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 300
+  },
+  "Samsung Galaxy S22+ 5G SM-S906B": {
+    "launch_os": "Android 12 One UI 6.1.1",
+    "battery_capacity": 4500,
+    "screen_area": 105.3,
+    "chipset": "Exynos 2200 (4 nm)",
+    "gpu": "Xclipse 920",
+    "gpu_designer": "Samsung",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": -300
+  },
+  "Apple iPhone 13 mini": {
+    "launch_os": "iOS 15",
+    "battery_capacity": 2438,
+    "screen_area": 71.9,
+    "chipset": "Apple A15 Bionic (5 nm)",
+    "gpu": "Apple GPU (4-core graphics)",
+    "gpu_designer": "Apple",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 211
+  },
+  "Google Pixel 10 Pro": {
+    "launch_os": "Android 16",
+    "battery_capacity": 4870,
+    "screen_area": 96.3,
+    "chipset": "Google Tensor G5 (3 nm)",
+    "gpu": "PowerVR DXT-48-1536",
+    "gpu_designer": "Imagination Technologies",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 170
+  },
+  "Sony Xperia 1 VII": {
+    "launch_os": "Android 15",
+    "battery_capacity": 5000,
+    "screen_area": 103.7,
+    "chipset": "Qualcomm SM8750-AB Snapdragon 8 Elite (3 nm)",
+    "gpu": "Adreno 830",
+    "gpu_designer": "Qualcomm",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 0
+  },
+  "Tecno Camon 40": {
+    "launch_os": "Android 15, HIOS 15",
+    "battery_capacity": 5200,
+    "screen_area": 109.9,
+    "chipset": "Mediatek Helio G100 Ultimate (6 nm)",
+    "gpu": "Mali-G57 MC2",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 200
+  },
+  "Google Pixel 10": {
+    "launch_os": "Android 16",
+    "battery_capacity": 4970,
+    "screen_area": 94.7,
+    "chipset": "Google Tensor G5 (3 nm)",
+    "gpu": "PowerVR DXT-48-1536",
+    "gpu_designer": "Imagination Technologies",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 270
+  },
+  "Google Pixel 10 Pro XL": {
+    "launch_os": "Android 16",
+    "battery_capacity": 5200,
+    "screen_area": 109.7,
+    "chipset": "Google Tensor G5 (3 nm)",
+    "gpu": "PowerVR DXT-48-1536",
+    "gpu_designer": "Imagination Technologies",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 140
+  },
+  "Oppo A6 Pro": {
+    "launch_os": "Android 15, ColorOS 15",
+    "battery_capacity": 7000,
+    "screen_area": 105.0,
+    "chipset": "Mediatek Dimensity 6300 (6 nm)",
+    "gpu": "Mali-G57 MC2",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 1200
+  },
+  "Xiaomi Redmi Note 10 Pro China": {
+    "launch_os": "Android 11, MIUI 12.5",
+    "battery_capacity": 5000,
+    "screen_area": 105.2,
+    "chipset": "Android 11, MIUI 12.5",
+    "gpu": "Mali-G77 MC9",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": -20
+  },
+  "Tecno Pova 7": {
+    "launch_os": "Android 15, HIOS 15",
+    "battery_capacity": 6000,
+    "screen_area": 109.2,
+    "chipset": "Mediatek Dimensity 7300 Ultimate (4 nm)",
+    "gpu": "Mali-G615 MC2",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 0
+  },
+  "Asus ROG Phone 8": {
+    "launch_os": "Android 14",
+    "battery_capacity": 5500,
+    "screen_area": 111.0,
+    "chipset": "Qualcomm SM8650-AB Snapdragon 8 Gen 3 (4 nm)",
+    "gpu": "Adreno 750",
+    "gpu_designer": "Qualcomm",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": -500
+  },
+  "Sony Xperia 10 VII": {
+    "launch_os": "Android 15",
+    "battery_capacity": 5000,
+    "screen_area": 91.3,
+    "chipset": "Qualcomm SM6475-AB Snapdragon 6 Gen 3 (4 nm)",
+    "gpu": "Adreno 710",
+    "gpu_designer": "Qualcomm",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": 0
+  },
+  "Asus ROG Phone 9": {
+    "launch_os": "Android 15",
+    "battery_capacity": 5800,
+    "screen_area": 111.0,
+    "chipset": "Qualcomm SM8750-AB Snapdragon 8 Elite (3 nm)",
+    "gpu": "Adreno 830",
+    "gpu_designer": "Qualcomm",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 300
+  },
+  "Xiaomi Redmi Note 10 Pro India": {
+    "launch_os": "Android 11, MIUI 12",
+    "battery_capacity": 5020,
+    "screen_area": 107.4,
+    "chipset": "Qualcomm SM7150 Snapdragon 732G (8 nm)",
+    "gpu": "Adreno 618",
+    "gpu_designer": "Qualcomm",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 0
+  },
+  "Tecno Spark 50": {
+    "launch_os": "Android 16, HIOS 16",
+    "battery_capacity": 6500,
+    "screen_area": 112.1,
+    "chipset": "Mediatek Dimensity 6400 (6 nm)",
+    "gpu": "Mali-G57 MC2",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": 500
+  },
+  "Oppo A6s 5G": {
+    "launch_os": "Android 15, ColorOS 15",
+    "battery_capacity": 7000,
+    "screen_area": 111.4,
+    "chipset": "Mediatek Dimensity 6300 (6 nm)",
+    "gpu": "Mali-G57 MC2",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": 2770
+  },
+  "Oscal Tiger 12": {
+    "launch_os": "Android 13, Doke OS 4.0",
+    "battery_capacity": 5000,
+    "screen_area": 109.2,
+    "chipset": "Mediatek Helio G99 (6 nm)",
+    "gpu": "Mali-G57 MC2",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": -180
+  },
+  "Oppo A6s Pro": {
+    "launch_os": "Android 16, ColorOS 16",
+    "battery_capacity": 7000,
+    "screen_area": 105.0,
+    "chipset": "Mediatek Helio G100 Max (6 nm)",
+    "gpu": "Mali-G57 MC2",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": null,
+    "battery_capacity_difference_to_predecessor": null
+  },
+  "Tecno Pova 8": {
+    "launch_os": "Android 16, HIOS 16",
+    "battery_capacity": 8000,
+    "screen_area": 112.6,
+    "chipset": "Mediatek Dimensity 7100 (6 nm)",
+    "gpu": "Mali-G610 MC2",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": 2000
+  },
+  "HTC Wildfire E5 Plus": {
+    "launch_os": "Android 14",
+    "battery_capacity": 5000,
+    "screen_area": 110.0,
+    "chipset": "Unisoc T606 (12 nm)",
+    "gpu": "Mali-G57 MP1",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 0
+  },
+  "Micromax Vdeo 5": {
+    "launch_os": "Android 6.0 (Marshmallow)",
+    "battery_capacity": 3000,
+    "screen_area": 83.4,
+    "chipset": "Spreadtrum SC9832A",
+    "gpu": null,
+    "gpu_designer": null,
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": -1000
+  },
+  "HTC Wildfire E5 Life": {
+    "launch_os": "Android 14 (Go edition)",
+    "battery_capacity": 3000,
+    "screen_area": 83.4,
+    "chipset": "Unisoc SC9832E (28 nm)",
+    "gpu": "Mali-T820 MP1",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": null,
+    "battery_capacity_difference_to_predecessor": null
+  },
+  "Huawei nova 16 Ultra": {
+    "launch_os": "HarmonyOS 6.1",
+    "battery_capacity": 7000,
+    "screen_area": 115.0,
+    "chipset": "Kirin 9010S",
+    "gpu": "Maleoon",
+    "gpu_designer": "HiSilicon",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 500
+  },
+  "Umidigi G9 5G": {
+    "launch_os": "Android 14",
+    "battery_capacity": 5000,
+    "screen_area": 110.0,
+    "chipset": "Unisoc T765 (6 nm)",
+    "gpu": "Mali-G57 MC2",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": 0
+  },
+  "Oscal Tiger 10": {
+    "launch_os": "Android 13, Doke OS 4.0",
+    "battery_capacity": 5180,
+    "screen_area": 104.6,
+    "chipset": "Unisoc T606 (12 nm)",
+    "gpu": "Mali-G57 MP1",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 180
+  },
+  "Meizu Mblu 22": {
+    "launch_os": "Android 15 (Go edition)",
+    "battery_capacity": 5000,
+    "screen_area": 109.5,
+    "chipset": "Unisoc SC9863A (28 nm)",
+    "gpu": "IMG8322",
+    "gpu_designer": "Imagination Technologies",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 100
+  },
+  "HTC Wildfire E5": {
+    "launch_os": "Android 14",
+    "battery_capacity": 5000,
+    "screen_area": 110.0,
+    "chipset": "Unisoc SC9863A (28 nm)",
+    "gpu": "IMG8322",
+    "gpu_designer": "Imagination Technologies",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": 1000
+  },
+  "Ulefone Armor 34": {
+    "launch_os": "Android 15",
+    "battery_capacity": 25500,
+    "screen_area": 114.7,
+    "chipset": "Mediatek Dimensity 7300 (4 nm)",
+    "gpu": "Mali-G615 MC2",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 0
+  },
+  "Huawei nova 16": {
+    "launch_os": "HarmonyOS 6.1",
+    "battery_capacity": 7000,
+    "screen_area": 108.9,
+    "chipset": "Kirin 9010S",
+    "gpu": "Maleoon",
+    "gpu_designer": "HiSilicon",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": 1000
+  },
+  "Coolpad C16": {
+    "launch_os": "Android 14",
+    "battery_capacity": 5000,
+    "screen_area": 110.0,
+    "chipset": "Unisoc T606 (12 nm)",
+    "gpu": "Mali-G57 MP1",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": 0
+  },
+  "Oppo A6s 4G": {
+    "launch_os": "Android 15, ColorOS 15",
+    "battery_capacity": 7000,
+    "screen_area": 111.4,
+    "chipset": "Qualcomm SM6225 Snapdragon 685 (6 nm)",
+    "gpu": "Adreno 610",
+    "gpu_designer": "Qualcomm",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": 2770
+  },
+  "Oppo A6s 5G India": {
+    "launch_os": "Android 15, ColorOS 15",
+    "battery_capacity": 6500,
+    "screen_area": 111.4,
+    "chipset": "Mediatek Dimensity 6300 (6 nm)",
+    "gpu": "Mali-G57 MC2",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": true,
+    "battery_capacity_difference_to_predecessor": 2270
+  },
+  "RugOne Xever 8": {
+    "launch_os": "Android 16",
+    "battery_capacity": 4800,
+    "screen_area": 102.0,
+    "chipset": "MediaTek Helio G200",
+    "gpu": "Mali-G57 MC2",
+    "gpu_designer": "Arm Holdings",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": -750
+  },
+  "Oukitel G5": {
+    "launch_os": "Android 14",
+    "battery_capacity": 6300,
+    "screen_area": 92.9,
+    "chipset": "Unisoc T310 (12 nm)",
+    "gpu": "PowerVR GE8300",
+    "gpu_designer": "Imagination Technologies",
+    "larger_screen_than_predecessor": false,
+    "battery_capacity_difference_to_predecessor": 0
+  }
+}

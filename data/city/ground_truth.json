@@ -1,0 +1,502 @@
+{
+  "New York City": {
+    "country": "United States",
+    "founding_year": "1624",
+    "continent": "North America",
+    "population": 8.80419,
+    "population_density": 7256,
+    "mayor": "Zohran Mamdani",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Singapore": {
+    "country": "Singapore",
+    "founding_year": "1965",
+    "continent": "Asia",
+    "population": 5.866139,
+    "population_density": 8158,
+    "mayor": "Lawrence Wong",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Hong Kong": {
+    "country": "People's Republic of China",
+    "founding_year": "1997",
+    "continent": "Asia",
+    "population": 7.41307,
+    "population_density": 2691,
+    "mayor": "John Lee",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "London": {
+    "country": "United Kingdom",
+    "founding_year": "47",
+    "continent": "Europe",
+    "population": 8.799728,
+    "population_density": 5598,
+    "mayor": "Sadiq Khan",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Los Angeles": {
+    "country": "United States",
+    "founding_year": "1781",
+    "continent": "North America",
+    "population": 3.898747,
+    "population_density": 2994,
+    "mayor": "Karen Bass",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Monaco": {
+    "country": "Monaco",
+    "founding_year": "1297",
+    "continent": "Europe",
+    "population": 0.038857,
+    "population_density": 4875,
+    "mayor": "Georges Marsan",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": null
+  },
+  "Dubai": {
+    "country": "United Arab Emirates",
+    "founding_year": "1833",
+    "continent": "Asia",
+    "population": 3.944751,
+    "population_density": 112707,
+    "mayor": "Mohammed bin Rashid Al Maktoum",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Chicago": {
+    "country": "United States",
+    "founding_year": "1837",
+    "continent": "North America",
+    "population": 2.746388,
+    "population_density": 4529,
+    "mayor": "Brandon Johnson",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Tokyo": {
+    "country": "Japan",
+    "founding_year": "1868",
+    "continent": "Asia",
+    "population": 9.640742,
+    "population_density": 15363,
+    "mayor": "Koike Yuriko",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Stable"
+  },
+  "Paris": {
+    "country": "France",
+    "founding_year": "250 BC",
+    "continent": "Europe",
+    "population": 2.103778,
+    "population_density": 19960,
+    "mayor": "Emmanuel Gr\u00e9goire",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Berlin": {
+    "country": "Germany",
+    "founding_year": "1244",
+    "continent": "Europe",
+    "population": 3.913644,
+    "population_density": 4392,
+    "mayor": "Kai Wegner",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Toronto": {
+    "country": "Canada",
+    "founding_year": "1750",
+    "continent": "North America",
+    "population": 2.794356,
+    "population_density": 4434,
+    "mayor": "Olivia Chow",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Mumbai": {
+    "country": "India",
+    "founding_year": "1507",
+    "continent": "Asia",
+    "population": 15.414288,
+    "population_density": 25563,
+    "mayor": "Iqbal Singh Chahal",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "San Francisco": {
+    "country": "United States",
+    "founding_year": "1776",
+    "continent": "North America",
+    "population": 0.808988,
+    "population_density": 1347,
+    "mayor": "Daniel Lurie",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Vatican City": {
+    "country": "Vatican City",
+    "founding_year": "1929",
+    "continent": "Europe",
+    "population": 0.000882,
+    "population_density": 1800,
+    "mayor": "Raffaella Petrini",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": null
+  },
+  "Rome": {
+    "country": "Italy",
+    "founding_year": "753 BC",
+    "continent": "Europe",
+    "population": 2.748109,
+    "population_density": 2135,
+    "mayor": "Roberto Gualtieri",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Seattle": {
+    "country": "United States",
+    "founding_year": "1851",
+    "continent": "North America",
+    "population": 0.737015,
+    "population_density": 1996,
+    "mayor": "Katie Wilson",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Istanbul": {
+    "country": "Turkey",
+    "founding_year": "1453",
+    "continent": "Europe|Asia",
+    "population": 15.655924,
+    "population_density": 2930,
+    "mayor": "Nuri Aslan",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Shanghai": {
+    "country": "People's Republic of China",
+    "founding_year": "1292",
+    "continent": "Asia",
+    "population": 24.870895,
+    "population_density": 3922,
+    "mayor": "Gong Zheng",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Jerusalem": {
+    "country": "Israel|Palestine",
+    "founding_year": "3000 BCE",
+    "continent": "Asia",
+    "population": 0.936425,
+    "population_density": 7466,
+    "mayor": "Moshe Lion",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Philadelphia": {
+    "country": "United States",
+    "founding_year": "1682",
+    "continent": "North America",
+    "population": 1.603797,
+    "population_density": 4339,
+    "mayor": "Cherelle Parker",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Vancouver": {
+    "country": "Canada",
+    "founding_year": "1886",
+    "continent": "North America",
+    "population": 0.662248,
+    "population_density": 5759,
+    "mayor": "Ken Sim",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Milan": {
+    "country": "Italy",
+    "founding_year": "600 BC",
+    "continent": "Europe",
+    "population": 1.354196,
+    "population_density": 7454,
+    "mayor": "Giuseppe Sala",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Las Vegas": {
+    "country": "United States",
+    "founding_year": "1905",
+    "continent": "North America",
+    "population": 0.641903,
+    "population_density": 1844,
+    "mayor": "Shelley Berkley",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Moscow": {
+    "country": "Russia",
+    "founding_year": "1147",
+    "continent": "Europe",
+    "population": 13.274285,
+    "population_density": 5181,
+    "mayor": "Sergey Sobyanin",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Sydney": {
+    "country": "Australia",
+    "founding_year": "1788",
+    "continent": "Australian continent",
+    "population": 5.450496,
+    "population_density": 449,
+    "mayor": "Clover Moore",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Beijing": {
+    "country": "People's Republic of China",
+    "founding_year": "1045 BC",
+    "continent": "Asia",
+    "population": 21.893095,
+    "population_density": 1334,
+    "mayor": "Yin Yong",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Budapest": {
+    "country": "Hungary",
+    "founding_year": "1873",
+    "continent": "Europe",
+    "population": 1.685209,
+    "population_density": 3209,
+    "mayor": "Gergely Kar\u00e1csony",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Dublin": {
+    "country": "Ireland",
+    "founding_year": "841",
+    "continent": "Europe",
+    "population": 0.592713,
+    "population_density": 0,
+    "mayor": "Paul McAuliffe",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Bangkok": {
+    "country": "Thailand",
+    "founding_year": "1782",
+    "continent": "Asia",
+    "population": 5.676648,
+    "meaning_population_density": 3619,
+    "mayor": "Chadchart Sittipunt",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Stable"
+  },
+  "Manchester": {
+    "country": "United Kingdom",
+    "founding_year": "1301",
+    "continent": "Europe",
+    "population": 0.547627,
+    "population_density": 4737,
+    "mayor": "Bev Craig",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Madrid": {
+    "country": "Spain",
+    "founding_year": "865",
+    "continent": "Europe",
+    "population": 3.50673,
+    "population_density": 5802,
+    "mayor": "Jos\u00e9 Luis Mart\u00ednez-Almeida",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Seoul": {
+    "country": "South Korea",
+    "founding_year": "1395",
+    "continent": "Asia",
+    "population": 9.668465,
+    "population_density": 15974,
+    "mayor": "Oh Se-hoon",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Rio de Janeiro": {
+    "country": "Brazil",
+    "founding_year": "1565",
+    "continent": "South America",
+    "population": 6.730729,
+    "population_density": 5342,
+    "mayor": "Eduardo Paes",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Kuala Lumpur": {
+    "country": "Malaysia",
+    "founding_year": "1857",
+    "continent": "Asia",
+    "population": 9.00028,
+    "population_density": 36939,
+    "mayor": "Kamarulzaman Mat Salleh",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Buenos Aires": {
+    "country": "Argentina",
+    "founding_year": "1580",
+    "continent": "South America",
+    "population": 3.121707,
+    "population_density": 15355,
+    "mayor": "Jorge Macri",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Stable"
+  },
+  "Cape Town": {
+    "country": "South Africa",
+    "founding_year": "1652",
+    "continent": "Africa",
+    "population": 3.776313,
+    "population_density": 1538,
+    "mayor": "Geordin Hill-Lewis",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Osaka": {
+    "country": "Japan",
+    "founding_year": "1889",
+    "continent": "Asia",
+    "population": 2.751862,
+    "population_density": 12340,
+    "mayor": "Hideyuki Yokoyama",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Stable"
+  },
+  "Adelaide": {
+    "country": "Australia",
+    "founding_year": "1836",
+    "continent": "Australian continent",
+    "population": 1.38729,
+    "population_density": 1071,
+    "mayor": "Jane Lomax-Smith",
+    "higher_population_than_capital": true,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Kyoto": {
+    "country": "Japan",
+    "founding_year": "794",
+    "continent": "Asia",
+    "population": 1.448964,
+    "population_density": 1750,
+    "mayor": "Daisaku Kadokawa",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Stable"
+  },
+  "Ulaanbaatar": {
+    "country": "Mongolia",
+    "founding_year": "1639",
+    "continent": "Asia",
+    "population": 1.515593,
+    "population_density": 322,
+    "mayor": "Nyambaatar Khishgee",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Lima": {
+    "country": "Peru",
+    "founding_year": "1535",
+    "continent": "South America",
+    "population": 9.9438,
+    "population_density": 3721,
+    "mayor": "Renzo Reggiardo",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Durban": {
+    "country": "South Africa",
+    "founding_year": "1835",
+    "continent": "Africa",
+    "population": 0.595061,
+    "population_density": 2634,
+    "mayor": "Vusumuzi Cyril Xaba",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Antananarivo": {
+    "country": "Madagascar",
+    "founding_year": "1625",
+    "continent": "Africa",
+    "population": 1.275207,
+    "population_density": 0,
+    "mayor": "Harilala Ramanantsoa",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Dundee": {
+    "country": "United Kingdom",
+    "founding_year": "11th century",
+    "continent": "Europe",
+    "population": 0.14828,
+    "population_density": 0,
+    "mayor": "Bill Campbell",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Sendai": {
+    "country": "Japan",
+    "founding_year": "1601",
+    "continent": "Asia",
+    "population": 1.061177,
+    "population_density": 1350,
+    "mayor": "Kazuko K\u014dri",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Stable"
+  },
+  "Paris, Texas": {
+    "country": "United States",
+    "founding_year": "1845",
+    "continent": "North America",
+    "population": 0.024476,
+    "population_density": 246,
+    "mayor": "Mihir Pankaj",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Toowoomba": {
+    "country": "Australia",
+    "founding_year": "1849",
+    "continent": "Australian continent",
+    "population": 0.108398,
+    "population_density": null,
+    "mayor": "Geoff McDonald",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Berlin, New Hampshire": {
+    "country": "United States",
+    "founding_year": "1829",
+    "continent": "North America",
+    "population": 0.009425,
+    "population_density": 58,
+    "mayor": "Paul Grenier",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  },
+  "Milan, Tennessee": {
+    "country": "United States",
+    "founding_year": "1858",
+    "continent": "North America",
+    "population": 0.008171,
+    "population_density": 354,
+    "mayor": "Billy Warren Beasley",
+    "higher_population_than_capital": false,
+    "gdp_per_capita_trend_2025–2026": "Increasing"
+  }
+}

@@ -89,42 +89,66 @@ Expected JSON output:
 EXAMPLE (entity_type = product):
 
 Sources provided:
-[Source 1] GSMArena (https://gsmarena.com/example_phone)
-ExamplePhone Pro — Battery: 5000 mAh. Display: 6.7 inches AMOLED. RAM: 12 GB.
+[Source 1] Tech Review 1 (https://example-tech.com/example_phone)
+ExamplePhone Pro — Battery: 5000 mAh. Chipset: Snapdragon 8 Gen 3. GPU: Adreno 750.
 
-[Source 2] Manufacturer spec sheet (https://example-brand.com/specs)
-ExamplePhone Pro: 5000 mAh battery, 6.7" Super AMOLED, 12 GB RAM.
+[Source 2] Tech Review 2 (https://example-brand.com/specs)
+ExamplePhone Pro: 5000 mAh battery, Snapdragon 8 Gen 3 chipset, Adreno 750 GPU.
 
 Schema:
 - Battery Capacity (key: battery_capacity, type: numerical, unit: mAh, fusion: recency_precision)
   Description: Battery capacity in mAh.
-- Display Size (key: display_size, type: numerical, unit: inches, fusion: recency_precision)
-  Description: Display diagonal in inches.
+- Chipset (key: chipset, type: categorical, fusion: majority_vote)
+  Description: System-on-chip (SoC) used by the device.
 
 Expected JSON output:
 {
   "attributes": {
     "battery_capacity": {
       "candidates": [
-        {"source_index": 1, "source_url": "https://gsmarena.com/example_phone", "raw_value": 5000, "unit": "mAh", "timestamp": null},
-        {"source_index": 2, "source_url": "https://example-brand.com/specs", "raw_value": 5000, "unit": "mAh", "timestamp": null}
+        {
+          "source_index": 1,
+          "source_url": "https://gsmarena.com/example_phone",
+          "raw_value": 5000,
+          "unit": "mAh",
+          "timestamp": null
+        },
+        {
+          "source_index": 2,
+          "source_url": "https://example-brand.com/specs",
+          "raw_value": 5000,
+          "unit": "mAh",
+          "timestamp": null
+        }
       ],
       "fused_value": 5000,
       "confidence": 0.98,
       "fusion_method": "recency_precision",
-      "rationale": "Both sources agree on 5000 mAh; manufacturer spec preferred as winning source.",
+      "rationale": "Both sources agree on 5000 mAh; manufacturer specification selected as winning source.",
       "winning_source_url": "https://example-brand.com/specs",
       "null_reason": null
     },
-    "display_size": {
+    "chipset": {
       "candidates": [
-        {"source_index": 1, "source_url": "https://gsmarena.com/example_phone", "raw_value": 6.7, "unit": "inches", "timestamp": null},
-        {"source_index": 2, "source_url": "https://example-brand.com/specs", "raw_value": 6.7, "unit": "inches", "timestamp": null}
+        {
+          "source_index": 1,
+          "source_url": "https://gsmarena.com/example_phone",
+          "raw_value": "Snapdragon 8 Gen 3",
+          "unit": null,
+          "timestamp": null
+        },
+        {
+          "source_index": 2,
+          "source_url": "https://example-brand.com/specs",
+          "raw_value": "Snapdragon 8 Gen 3",
+          "unit": null,
+          "timestamp": null
+        }
       ],
-      "fused_value": 6.7,
-      "confidence": 0.98,
-      "fusion_method": "recency_precision",
-      "rationale": "Both sources agree on 6.7 inches.",
+      "fused_value": "Snapdragon 8 Gen 3",
+      "confidence": 0.99,
+      "fusion_method": "majority_vote",
+      "rationale": "Both sources agree on the chipset.",
       "winning_source_url": "https://example-brand.com/specs",
       "null_reason": null
     }

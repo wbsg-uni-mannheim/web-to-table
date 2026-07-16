@@ -1,0 +1,38 @@
+{
+  "table_title": "City",
+  "entity_type": "city",
+  "pipeline": "p2_record_oriented",
+  "fill_rate": 0.625,
+  "attributes": [
+    "country",
+    "founding_year",
+    "continent",
+    "population",
+    "population_density",
+    "mayor",
+    "higher_population_than_capital",
+    "gdp_per_capita_trend_2025_2026"
+  ],
+  "attribute_names": {
+    "country": "country",
+    "founding_year": "founding_year",
+    "continent": "continent",
+    "population": "population",
+    "population_density": "population_density",
+    "mayor": "mayor",
+    "higher_population_than_capital": "higher_population_than_capital",
+    "gdp_per_capita_trend_2025_2026": "gdp_per_capita_trend_2025_2026"
+  },
+  "rows": {
+    "Berlin (Berlin)": {
+      "country": "Germany",
+      "founding_year": null,
+      "continent": "Europe",
+      "population": 3.399511,
+      "population_density": 3810.0,
+      "mayor": null,
+      "higher_population_than_capital": false,
+      "gdp_per_capita_trend_2025_2026": null
+    }
+  }
+}

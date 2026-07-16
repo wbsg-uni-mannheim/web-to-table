@@ -103,7 +103,7 @@ class SearchResult(BaseModel):
     title: str
     content: str                            # text chunk (advanced mode = longer)
     score: float = 0.0                      # Tavily relevance score
-    published_date: Optional[str] = None
+    # published_date: Optional[str] = None
 
 
 class RetrievalResult(BaseModel):
@@ -246,6 +246,7 @@ class TavilyRetriever:
         *,
         top_k: int = 5,
         search_depth: str = "advanced",
+        chunks_per_source: int = 3,
         cache_dir: Optional[str | Path] = ".retrieval_cache",
         entity_type: str = "",
     ) -> None:
@@ -258,6 +259,7 @@ class TavilyRetriever:
 
         self.top_k = top_k
         self.search_depth = search_depth
+        self.chunks_per_source = chunks_per_source
         self.entity_type = entity_type
         self._exclude_domains = build_exclusion_list(entity_type)
         self._cache: Optional[RetrievalCache] = (
@@ -344,7 +346,7 @@ class TavilyRetriever:
                     title=r.get("title", ""),
                     content=r.get("content", ""),
                     score=float(r.get("score", 0.0)),
-                    published_date=r.get("published_date"),
+                    # published_date=r.get("published_date"),
                 )
                 for r in raw.get("results", [])
             ]

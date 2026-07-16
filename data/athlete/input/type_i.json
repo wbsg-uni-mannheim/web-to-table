@@ -1,0 +1,102 @@
+{
+  "table_title": "Athlete",
+  "entity_type": "athlete",
+  "schema": [
+    {
+      "name": "Country Represented",
+      "attr_type": "categorical",
+      "description": "Country/delegation represented at 2026 Winter Olympics in three-letter IOC code."
+    },
+    {
+      "name": "Discipline",
+      "attr_type": "categorical",
+      "description": "Olympic Sport competed at 2026 Winter Olympics, excluding specific events."
+    },
+    {
+      "name": "Date of Birth",
+      "attr_type": "temporal",
+      "description": "Athlete birth date in DD/MM/YYYY format."
+    },
+    {
+      "name": "Olympic Appearances",
+      "attr_type": "numerical",
+      "unit": "count",
+      "description": "Number of Olympic Games attended, including 2026."
+    },
+    {
+      "name": "Olympic Medals 2026",
+      "attr_type": "numerical",
+      "unit": "count",
+      "description": "Medals won at 2026 Winter Olympics, including team events."
+    },
+    {
+      "name": "Birth Country Representation",
+      "attr_type": "boolean",
+      "description": "True if athlete represented birth country at 2026 Winter Olympics."
+    },
+    {
+      "name": "Medal Change (Prev Participation)",
+      "attr_type": "numerical",
+      "unit": "delta medals",
+      "description": "Medal count change from previous Olympics attendance; null for debut."
+    },
+    {
+      "name": "Ranked Above Host Country",
+      "attr_type": "boolean",
+      "description": "True if athlete's country finished above host country in the overall 2026 Winter Olympics medal table."
+    }
+  ],
+  "entities": 
+  [
+    {"name": "Alysa Liu"},
+    {"name": "Ilia Malinin"},
+    {"name": "Eileen Gu"},
+    {"name": "Lindsey Vonn"},
+    {"name": "Sidney Crosby"},
+    {"name": "Mikaela Shiffrin"},
+    {"name": "Madison Chock"},
+    {"name": "Jutta Leerdam"},
+    {"name": "Chloe Kim"},
+    {"name": "Connor Hellebuyck"},
+    {"name": "Connor McDavid"},
+    {"name": "Johannes Høsflot Klæbo"},
+    {"name": "Laurence Fournier Beaudry"},
+    {"name": "Evan Bates"},
+    {"name": "Lucas Pinheiro Braathen"},
+    {"name": "Auston Matthews"},
+    {"name": "Jordan Stolz"},
+    {"name": "Riku Miura"},
+    {"name": "Ryuichi Kihara"},
+    {"name": "Adeliia Petrosian"},
+    {"name": "Matt Weston (skeleton racer)"},
+    {"name": "Marie-Philip Poulin"},
+    {"name": "Francesca Lollobrigida"},
+    {"name": "Laila Edwards"},
+    {"name": "Vadym Kolesnik"},
+    {"name": "Federica Brignone"},
+    {"name": "Franjo von Allmen"},
+    {"name": "Mikaël Kingsbury"},
+    {"name": "Marco Odermatt"},
+    {"name": "Petr Gumennik"},
+    {"name": "Marc Kennedy"},
+    {"name": "Domen Prevc"},
+    {"name": "Su Yiming"},
+    {"name": "Nikita Filippov (ski mountaineer)"},
+    {"name": "Sturla Holm Lægreid"},
+    {"name": "Julia Simon (biathlete)"},
+    {"name": "Ebba Andersson (cross-country skier)"},
+    {"name": "Quentin Fillon Maillet"},
+    {"name": "Choi Min-jeong"},
+    {"name": "Max Langenhan"},
+    {"name": "Francesco Friedrich"},
+    {"name": "Campbell Wright"},
+    {"name": "Axel Brown"},
+    {"name": "Txema Mazet-Brown"},
+    {"name": "Maryna Zuyeva"},
+    {"name": "Georg Fleischhauer"},
+    {"name": "Hanna Huskova"},
+    {"name": "Julia Pleshkova"},
+    {"name": "Benjamin Lynch"},
+    {"name": "Julian Schmid (skier)"}
+  ]
+}

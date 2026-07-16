@@ -1,0 +1,502 @@
+{
+  "Alysa Liu": {
+    "country_represented": "USA",
+    "discipline": "Figure Skating",
+    "date_of_birth": "08/08/2005",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 2,
+    "ranked_above_host_country": true
+  },
+  "Ilia Malinin": {
+    "country_represented": "USA",
+    "discipline": "Figure Skating",
+    "date_of_birth": "02/12/2004",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 1,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": true
+  },
+  "Eileen Gu": {
+    "country_represented": "CHN",
+    "discipline": "Freestyle Skiing",
+    "date_of_birth": "03/09/2003",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 3,
+    "birth_country_representation": false,
+    "medal_change_prev_participation": 0,
+    "ranked_above_host_country": false
+  },
+  "Lindsey Vonn": {
+    "country_represented": "USA",
+    "discipline": "Alpine Skiing",
+    "date_of_birth": "18/10/1984",
+    "olympic_appearances": 5,
+    "olympic_medals_2026": 0,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": -1,
+    "ranked_above_host_country": true
+  },
+  "Sidney Crosby": {
+    "country_represented": "CAN",
+    "discipline": "Ice Hockey",
+    "date_of_birth": "07/08/1987",
+    "olympic_appearances": 3,
+    "olympic_medals_2026": 1,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 0,
+    "ranked_above_host_country": false
+  },
+  "Mikaela Shiffrin": {
+    "country_represented": "USA",
+    "discipline": "Alpine Skiing",
+    "date_of_birth": "13/03/1995",
+    "olympic_appearances": 4,
+    "olympic_medals_2026": 1,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 1,
+    "ranked_above_host_country": true
+  },
+  "Madison Chock": {
+    "country_represented": "USA",
+    "discipline": "Figure Skating",
+    "date_of_birth": "02/07/1992",
+    "olympic_appearances": 4,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 1,
+    "ranked_above_host_country": true
+  },
+  "Jutta Leerdam": {
+    "country_represented": "NED",
+    "discipline": "Speed Skating",
+    "date_of_birth": "30/12/1998",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 1,
+    "ranked_above_host_country": true
+  },
+  "Chloe Kim": {
+    "country_represented": "USA",
+    "discipline": "Snowboard",
+    "date_of_birth": "23/04/2000",
+    "olympic_appearances": 3,
+    "olympic_medals_2026": 1,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 0,
+    "ranked_above_host_country": true
+  },
+  "Connor Hellebuyck": {
+    "country_represented": "USA",
+    "discipline": "Ice Hockey",
+    "date_of_birth": "19/05/1993",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 1,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": true
+  },
+  "Connor McDavid": {
+    "country_represented": "CAN",
+    "discipline": "Ice Hockey",
+    "date_of_birth": "13/01/1997",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 1,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": false
+  },
+  "Johannes Høsflot Klæbo": {
+    "country_represented": "NOR",
+    "discipline": "Cross-Country Skiing",
+    "date_of_birth": "22/10/1996",
+    "olympic_appearances": 3,
+    "olympic_medals_2026": 6,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 2,
+    "ranked_above_host_country": true
+  },
+  "Laurence Fournier Beaudry": {
+    "country_represented": "FRA",
+    "discipline": "Figure Skating",
+    "date_of_birth": "18/07/1992",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 1,
+    "birth_country_representation": false,
+    "medal_change_prev_participation": 1,
+    "ranked_above_host_country": false
+  },
+  "Evan Bates": {
+    "country_represented": "USA",
+    "discipline": "Figure Skating",
+    "date_of_birth": "23/02/1989",
+    "olympic_appearances": 5,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 1,
+    "ranked_above_host_country": true
+  },
+  "Lucas Pinheiro Braathen": {
+    "country_represented": "BRA",
+    "discipline": "Alpine Skiing",
+    "date_of_birth": "19/04/2000",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 1,
+    "birth_country_representation": false,
+    "medal_change_prev_participation": 1,
+    "ranked_above_host_country": false
+  },
+  "Auston Matthews": {
+    "country_represented": "USA",
+    "discipline": "Ice Hockey",
+    "date_of_birth": "17/09/1997",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 1,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": true
+  },
+  "Jordan Stolz": {
+    "country_represented": "USA",
+    "discipline": "Speed Skating",
+    "date_of_birth": "21/05/2004",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 3,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 3,
+    "ranked_above_host_country": true
+  },
+  "Riku Miura": {
+    "country_represented": "JPN",
+    "discipline": "Figure Skating",
+    "date_of_birth": "17/12/2001",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 1,
+    "ranked_above_host_country": false
+  },
+  "Ryuichi Kihara": {
+    "country_represented": "JPN",
+    "discipline": "Figure Skating",
+    "date_of_birth": "22/08/1992",
+    "olympic_appearances": 4,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 1,
+    "ranked_above_host_country": false
+  },
+  "Adeliia Petrosian": {
+    "country_represented": "AIN",
+    "discipline": "Figure Skating",
+    "date_of_birth": "05/06/2007",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 0,
+    "birth_country_representation": false,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": false
+  },
+  "Matt Weston (skeleton racer)": {
+    "country_represented": "GBR",
+    "discipline": "Skeleton",
+    "date_of_birth": "02/03/1997",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 2,
+    "ranked_above_host_country": false
+  },
+  "Marie-Philip Poulin": {
+    "country_represented": "CAN",
+    "discipline": "Ice Hockey",
+    "date_of_birth": "28/03/1991",
+    "olympic_appearances": 5,
+    "olympic_medals_2026": 1,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 0,
+    "ranked_above_host_country": false
+  },
+  "Francesca Lollobrigida": {
+    "country_represented": "ITA",
+    "discipline": "Speed Skating",
+    "date_of_birth": "07/02/1991",
+    "olympic_appearances": 4,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 0,
+    "ranked_above_host_country": false
+  },
+  "Laila Edwards": {
+    "country_represented": "USA",
+    "discipline": "Ice Hockey",
+    "date_of_birth": "25/01/2004",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 1,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": true
+  },
+  "Vadym Kolesnik": {
+    "country_represented": "USA",
+    "discipline": "Figure Skating",
+    "date_of_birth": "27/10/2001",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 0,
+    "birth_country_representation": false,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": true
+  },
+  "Federica Brignone": {
+    "country_represented": "ITA",
+    "discipline": "Alpine Skiing",
+    "date_of_birth": "14/07/1990",
+    "olympic_appearances": 5,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 0,
+    "ranked_above_host_country": false
+  },
+  "Franjo von Allmen": {
+    "country_represented": "SUI",
+    "discipline": "Alpine Skiing",
+    "date_of_birth": "24/07/2001",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 3,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": false
+  },
+  "Mikaël Kingsbury": {
+    "country_represented": "CAN",
+    "discipline": "Freestyle Skiing",
+    "date_of_birth": "24/07/1992",
+    "olympic_appearances": 4,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 1,
+    "ranked_above_host_country": false
+  },
+  "Marco Odermatt": {
+    "country_represented": "SUI",
+    "discipline": "Alpine Skiing",
+    "date_of_birth": "08/10/1997",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 3,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 2,
+    "ranked_above_host_country": false
+  },
+  "Petr Gumennik": {
+    "country_represented": "AIN",
+    "discipline": "Figure Skating",
+    "date_of_birth": "11/04/2002",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 0,
+    "birth_country_representation": false,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": false
+  },
+  "Marc Kennedy": {
+    "country_represented": "CAN",
+    "discipline": "Curling",
+    "date_of_birth": "05/02/1982",
+    "olympic_appearances": 4,
+    "olympic_medals_2026": 1,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 0,
+    "ranked_above_host_country": false
+  },
+  "Domen Prevc": {
+    "country_represented": "SLO",
+    "discipline": "Ski Jumping",
+    "date_of_birth": "04/06/1999",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": false
+  },
+  "Su Yiming": {
+    "country_represented": "CHN",
+    "discipline": "Snowboard",
+    "date_of_birth": "18/02/2004",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 0,
+    "ranked_above_host_country": false
+  },
+  "Nikita Filippov (ski mountaineer)": {
+    "country_represented": "AIN",
+    "discipline": "Ski Mountaineering",
+    "date_of_birth": "22/11/2002",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 1,
+    "birth_country_representation": false,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": false
+  },
+  "Sturla Holm Lægreid": {
+    "country_represented": "NOR",
+    "discipline": "Biathlon",
+    "date_of_birth": "20/02/1997",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 5,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 4,
+    "ranked_above_host_country": true
+  },
+  "Julia Simon (biathlete)": {
+    "country_represented": "FRA",
+    "discipline": "Biathlon",
+    "date_of_birth": "09/10/1996",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 4,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 3,
+    "ranked_above_host_country": false
+  },
+  "Ebba Andersson (cross-country skier)": {
+    "country_represented": "SWE",
+    "discipline": "Cross-Country Skiing",
+    "date_of_birth": "10/07/1997",
+    "olympic_appearances": 3,
+    "olympic_medals_2026": 4,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 3,
+    "ranked_above_host_country": false
+  },
+  "Quentin Fillon Maillet": {
+    "country_represented": "FRA",
+    "discipline": "Biathlon",
+    "date_of_birth": "16/08/1992",
+    "olympic_appearances": 3,
+    "olympic_medals_2026": 4,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": -1,
+    "ranked_above_host_country": false
+  },
+  "Choi Min-jeong": {
+    "country_represented": "KOR",
+    "discipline": "Short Track Speed Skating",
+    "date_of_birth": "09/09/1998",
+    "olympic_appearances": 3,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": -1,
+    "ranked_above_host_country": false
+  },
+  "Max Langenhan": {
+    "country_represented": "GER",
+    "discipline": "Luge",
+    "date_of_birth": "21/02/1999",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 2,
+    "ranked_above_host_country": false
+  },
+  "Francesco Friedrich": {
+    "country_represented": "GER",
+    "discipline": "Bobsleigh",
+    "date_of_birth": "02/05/1990",
+    "olympic_appearances": 4,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": 0,
+    "ranked_above_host_country": false
+  },
+  "Campbell Wright": {
+    "country_represented": "USA",
+    "discipline": "Biathlon",
+    "date_of_birth": "25/05/2002",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 0,
+    "birth_country_representation": false,
+    "medal_change_prev_participation": 0,
+    "ranked_above_host_country": true
+  },
+  "Axel Brown": {
+    "country_represented": "TTO",
+    "discipline": "Bobsleigh",
+    "date_of_birth": "02/04/1992",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 0,
+    "birth_country_representation": false,
+    "medal_change_prev_participation": 0,
+    "ranked_above_host_country": false
+  },
+  "Txema Mazet-Brown": {
+    "country_represented": "GBR",
+    "discipline": "Snowboard",
+    "date_of_birth": "14/03/2006",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 0,
+    "birth_country_representation": false,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": false
+  },
+  "Maryna Zuyeva": {
+    "country_represented": "AIN",
+    "discipline": "Speed Skating",
+    "date_of_birth": "20/03/1992",
+    "olympic_appearances": 3,
+    "olympic_medals_2026": 0,
+    "birth_country_representation": false,
+    "medal_change_prev_participation": 0,
+    "ranked_above_host_country": false
+  },
+  "Georg Fleischhauer": {
+    "country_represented": "GER",
+    "discipline": "Bobsleigh",
+    "date_of_birth": "21/10/1988",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 2,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": false
+  },
+  "Hanna Huskova": {
+    "country_represented": "AIN",
+    "discipline": "Freestyle Skiing",
+    "date_of_birth": "28/08/1992",
+    "olympic_appearances": 3,
+    "olympic_medals_2026": 0,
+    "birth_country_representation": false,
+    "medal_change_prev_participation": -1,
+    "ranked_above_host_country": false
+  },
+  "Julia Pleshkova": {
+    "country_represented": "AIN",
+    "discipline": "Alpine Skiing",
+    "date_of_birth": "17/05/1997",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 0,
+    "birth_country_representation": false,
+    "medal_change_prev_participation": 0,
+    "ranked_above_host_country": false
+  },
+  "Benjamin Lynch": {
+    "country_represented": "IRL",
+    "discipline": "Freestyle Skiing",
+    "date_of_birth": "08/09/2002",
+    "olympic_appearances": 1,
+    "olympic_medals_2026": 0,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": null,
+    "ranked_above_host_country": false
+  },
+  "Julian Schmid (skier)": {
+    "country_represented": "GER",
+    "discipline": "Nordic Combined",
+    "date_of_birth": "01/09/1999",
+    "olympic_appearances": 2,
+    "olympic_medals_2026": 0,
+    "birth_country_representation": true,
+    "medal_change_prev_participation": -1,
+    "ranked_above_host_country": false
+  }
+}

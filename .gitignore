@@ -6,6 +6,5 @@ ground_truth_building/
 .env
 .venv
 .retrieval_cache/
-data/
 __pycache__/
 dist/

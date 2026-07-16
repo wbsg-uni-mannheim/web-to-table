@@ -19,9 +19,9 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 class AttributeType(str, Enum):
     NUMERICAL   = "numerical"
     CATEGORICAL = "categorical"
-    TEMPORAL    = "temporal"
-    BOOLEAN     = "boolean"
-    TEXT        = "text"
+    TEMPORAL    = "temporal" #change to date
+    BOOLEAN     = "boolean" #consider dropping this, as boolean is a subset of categorical
+    TEXT        = "text" #consider dropping this, as text is a subset of categorical
     UNKNOWN     = "unknown"
 
 

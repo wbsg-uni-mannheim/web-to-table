@@ -46,7 +46,7 @@ logger = logging.getLogger(__name__)
 DEFAULT_OPENROUTER_MODEL     = "openai/gpt-oss-120b:free"
 DEFAULT_OPENAI_MODEL         = "gpt-5-nano-2025-08-07"
 DEFAULT_ANTHROPIC_MODEL      = "claude-haiku-4-5-20251001"
-MAX_TOKENS                   = 4096
+MAX_TOKENS                   = 16000 # 4096
 DEFAULT_CONFIDENCE_THRESHOLD = 0.5
 
 # ---------------------------------------------------------------------------
@@ -115,9 +115,9 @@ def _invoke_with_retry(
     *,
     entity_name: str,
     stage: str,
-    max_attempts: int = 30,
-    base_delay: float = 5.0,
-    max_delay: float = 30.0,
+    max_attempts: int = 3,
+    base_delay: float = 10.0,
+    max_delay: float = 60.0,
 ):
     """
     Call fn() with exponential backoff retry on transient errors.
@@ -207,14 +207,14 @@ def fusion_method(attr_type: AttributeType) -> str:
 class _LLMCandidate(BaseModel):
     source_index: int
     source_url: str
-    raw_value: Any
+    raw_value: str | float | int | bool | None
     unit: Optional[str] = None
     timestamp: Optional[str] = None
 
 
 class _LLMAttribute(BaseModel):
     candidates: List[_LLMCandidate] = Field(default_factory=list)
-    fused_value: Any = None
+    fused_value: str | float | int | bool | None = None
     confidence: float = Field(ge=0.0, le=1.0)
     fusion_method: Literal["majority_vote", "recency_precision", "recency"]
     rationale: str
@@ -640,8 +640,14 @@ class P2Chain:
         # Bind structured output and attach token count callback.
         # with_structured_output guarantees a valid _LLMResponse object —
         # no JSON parsing or fence stripping needed downstream.
-        handler        = _TokenCountHandler()
-        structured_llm = self._llm.with_structured_output(_LLMResponse)
+        # handler        = _TokenCountHandler()
+        # structured_llm = self._llm.with_structured_output(_LLMResponse)
+        handler = _TokenCountHandler()
+
+        if self.provider in {"openai"}:
+            structured_llm = self._llm.with_structured_output(_LLMResponse, method="function_calling")
+        else:
+            structured_llm = self._llm.with_structured_output(_LLMResponse)
 
         llm_response: Optional[_LLMResponse] = None
 

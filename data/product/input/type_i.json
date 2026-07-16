@@ -1,0 +1,101 @@
+{
+  "table_title": "Product",
+  "entity_type": "product",
+  "schema": [
+    {
+      "name": "Launch OS",
+      "attr_type": "categorical",
+      "description": "Operating system version at launch."
+    },
+    {
+      "name": "Battery Capacity",
+      "attr_type": "numerical",
+      "unit": "mAh",
+      "description": "Battery capacity in milliamp-hours."
+    },
+    {
+      "name": "Screen Area",
+      "attr_type": "numerical",
+      "unit": "cm²",
+      "description": "Display area in square centimetres."
+    },
+    {
+      "name": "Chipset",
+      "attr_type": "categorical",
+      "description": "System-on-chip (SoC) used by the device."
+    },
+    {
+      "name": "GPU",
+      "attr_type": "categorical",
+      "description": "Graphics processing unit integrated with the chipset."
+    },
+    {
+      "name": "GPU Designer",
+      "attr_type": "categorical",
+      "description": "Company that designed the GPU."
+    },
+    {
+      "name": "Larger Screen Than Predecessor",
+      "attr_type": "boolean",
+      "description": "True if screen area exceeds the previous model in the same product line."
+    },
+    {
+      "name": "Battery Capacity Difference to Predecessor",
+      "attr_type": "numerical",
+      "unit": "mAh",
+      "description": "Battery capacity difference relative to the previous model in the same product line."
+    }
+  ],
+  "entities": [
+    { "name": "Apple iPhone 11 A2221" },
+    { "name": "Apple iPhone 11 Pro" },
+    { "name": "Apple iPhone 11 Pro Max" },
+    { "name": "Samsung Galaxy S22 5G SM-S9010" },
+    { "name": "Samsung Galaxy S22 5G SM-S901B" },
+    { "name": "Samsung Galaxy S22 Ultra 5G SM-S908N" },
+    { "name": "Samsung Galaxy S22+ 5G SM-S906B" },
+    { "name": "Apple iPhone 13" },
+    { "name": "Apple iPhone 13 Pro Max" },
+    { "name": "Apple iPhone 13 mini" },
+    { "name": "Apple iPhone 12" },
+    { "name": "Apple iPhone 12 Pro Max" },
+    { "name": "Apple iPhone 12 Pro" },
+    { "name": "Apple iPhone 12 mini" },
+    { "name": "Xiaomi Redmi Note 10 Pro International" },
+    { "name": "Xiaomi Redmi Note 10 Pro India" },
+    { "name": "Xiaomi Redmi Note 10 Pro China" },
+    { "name": "Samsung Galaxy S21 Ultra 5G SM-G998B/DS" },
+    { "name": "Samsung Galaxy S21 Ultra 5G SM-G998U" },
+    { "name": "Samsung Galaxy S21+ 5G SM-G996B/DS" },
+    { "name": "Google Pixel 10" },
+    { "name": "Google Pixel 10 Pro" },
+    { "name": "Google Pixel 10 Pro XL" },
+    { "name": "Sony Xperia 10 VII" },
+    { "name": "Sony Xperia 1 VII" },
+    { "name": "Oppo A6 Pro" },
+    { "name": "Oppo A6s Pro" },
+    { "name": "Oppo A6s 5G" },
+    { "name": "Oppo A6s 5G India" },
+    { "name": "Oppo A6s 4G" },
+    { "name": "HTC Wildfire E5 Plus" },
+    { "name": "HTC Wildfire E5" },
+    { "name": "HTC Wildfire E5 Life" },
+    { "name": "Tecno Camon 40" },
+    { "name": "Tecno Pova 8" },
+    { "name": "Tecno Pova 7" },
+    { "name": "Asus ROG Phone 9" },
+    { "name": "Asus ROG Phone 8" },
+    { "name": "Huawei nova 16" },
+    { "name": "Huawei nova 16 Ultra" },
+    { "name": "Micromax Vdeo 5" },
+    { "name": "Meizu Mblu 22" },
+    { "name": "Ulefone Armor 34" },
+    { "name": "RugOne Xever 8" },
+    { "name": "Oukitel G5" },
+    { "name": "Umidigi G9 5G" },
+    { "name": "Oscal Tiger 12" },
+    { "name": "Oscal Tiger 10" },
+    { "name": "Tecno Spark 50" },
+    { "name": "Coolpad C16" }
+  ]
+}

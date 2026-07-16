@@ -190,8 +190,11 @@ _PROMPT_TEMPLATE = """\
 You are a structured data extraction assistant.
 
 Your task is to extract candidate values for the attributes listed below from
-the provided web sources, which have already been verified to describe the
-target entity.
+the provided web sources. These sources have passed entity-matching: none of
+them are confirmed to describe a DIFFERENT entity. Some sources may not
+explicitly confirm the target entity's identity (no contradicting identifier
+was found) — extract cautiously from these and rely on the excerpt to justify
+the value; do not assume general attribute overlap confirms identity.
 
 For each candidate value, perform SEMANTIC NORMALISATION on the spot:
 convert the value to match the attribute's unit and scale as described

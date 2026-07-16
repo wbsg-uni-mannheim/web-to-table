@@ -1,0 +1,7 @@
+{
+  "table_title": "City",
+  "entity_type": "city",
+  "entities": [
+    { "name": "Berlin (Berlin)", "entity_type": "city" }
+  ]
+}
