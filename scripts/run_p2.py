@@ -62,38 +62,50 @@ logger = logging.getLogger("run_p2")
 
 def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Run Pipeline 2 end-to-end from a JSON input file."
+        description="Run Pipeline 2 V2 (staged) end-to-end from a JSON input file."
     )
 
-    # I/O
-    p.add_argument("--input",  required=True, help="Path to input JSON file (Type I or II).")
-    p.add_argument("--output", required=True, help="Path to write the output JSON file.")
+    # I/O — mirrors run_p2.py's convention: --dataset selects the folder under
+    # data/<dataset>/, --input/--output are filenames only (not full paths).
+    p.add_argument("--dataset", required=True,
+                   help="Dataset folder name under data/ (e.g. 'city', 'athlete', 'product').")
+    p.add_argument("--input",  required=True,
+                   help="Input filename under data/<dataset>/input/ (e.g. berlin_type_i.json).")
+    p.add_argument("--output", required=True,
+                   help="Output filename, written under data/<dataset>/output/<dataset>_p2v2_<date>/.")
 
     # Run metadata
-    p.add_argument("--task-name", default="p2_run",
-                   help="Short run identifier for analysis (e.g. cities_berlin_smoke).")
+    p.add_argument("--task-name", default="p2_v2_run",
+                   help="Short run identifier (e.g. cities_berlin_smoke_v2).")
     p.add_argument("--task-desc", default="",
                    help="One-sentence description of what this run tests.")
-    p.add_argument("--dataset",   default="",
-                   help="Dataset name / version (e.g. cities_benchmark_v1).")
     p.add_argument("--notes",     default="",
                    help="Free-text notes attached to the output.")
 
     # Provider / model
-    p.add_argument("--provider", default="openrouter", choices=["openai", "anthropic", "openrouter"])
-    p.add_argument("--model",         default="gpt-4.1-nano")
+    p.add_argument("--provider", default="openrouter",
+                   choices=["openai", "anthropic", "openrouter"])
+    p.add_argument("--model",          default="openai/gpt-oss-120b:free")
     p.add_argument("--openrouter-key", default=os.environ.get("OPENROUTER_API_KEY", ""))
-    p.add_argument("--openai-key",    default=os.environ.get("OPENAI_API_KEY",    ""))
-    p.add_argument("--anthropic-key", default=os.environ.get("ANTHROPIC_API_KEY", ""))
-    p.add_argument("--tavily-key",    default=os.environ.get("TAVILY_API_KEY",    ""))
+    p.add_argument("--openai-key",     default=os.environ.get("OPENAI_API_KEY",     ""))
+    p.add_argument("--anthropic-key",  default=os.environ.get("ANTHROPIC_API_KEY",  ""))
+    p.add_argument("--exa-key",        default=os.environ.get("EXA_API_KEY",        ""))
 
     # Pipeline config
-    p.add_argument("--top-k",        type=int,   default=5)
-    p.add_argument("--confidence",   type=float, default=0.5)
-    p.add_argument("--search-depth", default="advanced", choices=["basic", "advanced"])
-    p.add_argument("--chunks-per-source", type=int, default=3)
-    p.add_argument("--no-cache",     action="store_true", help="Disable Tavily disk cache.")
-    p.add_argument("--cache-dir",    default=".retrieval_cache")
+    p.add_argument("--top-k",           type=int,   default=5)
+    p.add_argument("--confidence",      type=float, default=0.5,
+                   help="Fusion confidence threshold — cells below this are null (default 0.5).")
+    p.add_argument("--match-threshold", type=float, default=0.6,
+                   help="Entity match confidence threshold — 'conflict' sources at or above "
+                        "this confidence are dropped (default 0.6).")
+    p.add_argument("--exa-type",        default="auto",
+                   choices=["auto", "fast", "neural", "deep", "deep-reasoning", "instant"],
+                   help="Exa search type (replaces Tavily's --search-depth). Default 'auto'.")
+    p.add_argument("--chunks-per-source", type=int, default=3,
+                   help="Content chunks/highlights per source (mirrors V1's --chunks-per-source; "
+                        "verify this maps correctly to your ExaRetriever's contents config).")
+    p.add_argument("--no-cache",        action="store_true", help="Disable retriever disk cache.")
+    p.add_argument("--cache-dir",       default=".retrieval_cache")
 
     return p.parse_args()
 

@@ -1,4 +1,7 @@
-[
+{
+  "table_title": "product",
+  "entity_type": "product",
+  "schema": [
     {
       "name": "Launch OS",
       "attr_type": "categorical",
@@ -42,4 +45,5 @@
       "unit": "mAh",
       "description": "Battery capacity difference relative to the previous model in the same product line."
     }
-]
+  ]
+}

@@ -1,51 +1,6 @@
 {
   "table_title": "Product",
   "entity_type": "product",
-  "schema": [
-    {
-      "name": "Launch OS",
-      "attr_type": "categorical",
-      "description": "Operating system version at launch."
-    },
-    {
-      "name": "Battery Capacity",
-      "attr_type": "numerical",
-      "unit": "mAh",
-      "description": "Battery capacity in milliamp-hours."
-    },
-    {
-      "name": "Screen Area",
-      "attr_type": "numerical",
-      "unit": "cm²",
-      "description": "Display area in square centimetres."
-    },
-    {
-      "name": "Chipset",
-      "attr_type": "categorical",
-      "description": "System-on-chip (SoC) used by the device."
-    },
-    {
-      "name": "GPU",
-      "attr_type": "categorical",
-      "description": "Graphics processing unit integrated with the chipset."
-    },
-    {
-      "name": "GPU Designer",
-      "attr_type": "categorical",
-      "description": "Company that designed the GPU."
-    },
-    {
-      "name": "Larger Screen Than Predecessor",
-      "attr_type": "boolean",
-      "description": "True if screen area exceeds the previous model in the same product line."
-    },
-    {
-      "name": "Battery Capacity Difference to Predecessor",
-      "attr_type": "numerical",
-      "unit": "mAh",
-      "description": "Battery capacity difference relative to the previous model in the same product line."
-    }
-  ],
   "entities": [
     { "name": "Apple iPhone 11 A2221" },
     { "name": "Apple iPhone 11 Pro" },

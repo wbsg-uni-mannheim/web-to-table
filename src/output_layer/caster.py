@@ -12,7 +12,7 @@ Rules:
   NUMERICAL   -> float (int if value has no fractional part and schema implies integer)
   CATEGORICAL -> str
   TEMPORAL    -> str  (preserve as-is; temporal parsing is evaluation-framework's job)
-  TEXT        -> str
+  BOOLEAN     -> bool
   UNKNOWN     -> returned as-is with a warning
 
 All casts are null-safe: None passes through unchanged.
@@ -28,20 +28,16 @@ from input_layer.models import AttributeType
 
 logger = logging.getLogger(__name__)
 
-# Numeric tolerance: if a float is within this epsilon of an integer,
-# keep as float (don't silently truncate precision).
 _NUMERIC_EPSILON = 1e-9
+
+_TRUE_STRINGS  = {"true", "yes", "y", "1"}
+_FALSE_STRINGS = {"false", "no", "n", "0"}
 
 
 def _cast_numerical(value: Any, attr_key: str) -> tuple[Any, Optional[str]]:
-    """
-    Cast to float. Returns (cast_value, cast_error).
-    cast_error is None on success.
-    """
     if value is None:
         return None, None
     try:
-        # Strip commas from e.g. "3,685,000"
         if isinstance(value, str):
             value = value.replace(",", "").strip()
         return float(value), None
@@ -71,13 +67,24 @@ def _cast_temporal(value: Any, attr_key: str) -> tuple[Any, Optional[str]]:
         return value, f"Cannot cast temporal {value!r} to str: {e}"
 
 
-def _cast_text(value: Any, attr_key: str) -> tuple[Any, Optional[str]]:
+def _cast_boolean(value: Any, attr_key: str) -> tuple[Any, Optional[str]]:
+    """
+    Cast to bool. Accepts native bool, and common string/numeric variants
+    ("true"/"false", "yes"/"no", 1/0) case-insensitively.
+    """
     if value is None:
         return None, None
-    try:
-        return str(value).strip(), None
-    except Exception as e:
-        return value, f"Cannot cast {value!r} to str: {e}"
+    if isinstance(value, bool):
+        return value, None
+    if isinstance(value, (int, float)) and value in (0, 1):
+        return bool(value), None
+    if isinstance(value, str):
+        normalized = value.strip().lower()
+        if normalized in _TRUE_STRINGS:
+            return True, None
+        if normalized in _FALSE_STRINGS:
+            return False, None
+    return value, f"Cannot cast {value!r} to bool"
 
 
 # Dispatch table
@@ -85,7 +92,7 @@ _CASTERS = {
     AttributeType.NUMERICAL:   _cast_numerical,
     AttributeType.CATEGORICAL: _cast_categorical,
     AttributeType.TEMPORAL:    _cast_temporal,
-    AttributeType.TEXT:        _cast_text,
+    AttributeType.BOOLEAN:     _cast_boolean,
 }
 
 
@@ -108,7 +115,6 @@ def cast_value(
 
     caster = _CASTERS.get(attr_type)
     if caster is None:
-        # AttributeType.UNKNOWN — warn and pass through
         logger.warning(
             "Unknown attr_type for %r — value passed through as-is: %r",
             attr_key, value,

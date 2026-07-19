@@ -3,7 +3,7 @@ web_retrieval.py
 
 Public facade for the Web Retrieval Module.
 
-Pipelines import only this file.  They never touch TavilyRetriever,
+Pipelines import only this file.  They never touch ExaRetriever,
 QueryConfig, or build_*_query directly.
 
 Two pipeline-oriented entry points:
@@ -25,7 +25,7 @@ from typing import Dict, Optional
 
 from input_layer.models import TableSpec
 from .query_builder import QueryConfig, build_queries_for_spec
-from .retriever import RetrievalResult, TavilyRetriever
+from .retriever import ExaRetriever, RetrievalResult
 
 logger = logging.getLogger(__name__)
 
@@ -36,10 +36,12 @@ logger = logging.getLogger(__name__)
 
 def retrieve_for_cells(
     spec: TableSpec,
-    retriever: TavilyRetriever,
+    retriever: ExaRetriever,
     *,
     config: Optional[QueryConfig] = None,
     top_k: Optional[int] = None,
+    start_published_date: Optional[str] = None,
+    end_published_date: Optional[str] = None,
 ) -> Dict[str, Dict[str, RetrievalResult]]:
     """
     Retrieve web documents for every missing (entity, attribute) cell.
@@ -61,11 +63,13 @@ def retrieve_for_cells(
     spec:
         The normalized TableSpec from the input layer.
     retriever:
-        A configured TavilyRetriever instance.
+        A configured ExaRetriever instance.
     config:
         Optional QueryConfig to tune query construction.
     top_k:
         Override per-call top_k (e.g. increase for harder attributes).
+    start_published_date / end_published_date:
+        Optional YYYY-MM-DD bounds applied to every cell query in this call.
     """
     cfg = config or QueryConfig()
     cell_queries: Dict[str, Dict[str, str]] = build_queries_for_spec(
@@ -84,7 +88,10 @@ def retrieve_for_cells(
                 done + 1, total, entity_name, attr_key, query,
             )
             results[entity_name][attr_key] = retriever.search(
-                query, top_k=top_k
+                query,
+                top_k=top_k,
+                start_published_date=start_published_date,
+                end_published_date=end_published_date,
             )
             done += 1
 
@@ -102,15 +109,17 @@ def retrieve_for_cells(
 
 def retrieve_for_entities(
     spec: TableSpec,
-    retriever: TavilyRetriever,
+    retriever: ExaRetriever,
     *,
     config: Optional[QueryConfig] = None,
     top_k: Optional[int] = None,
+    start_published_date: Optional[str] = None,
+    end_published_date: Optional[str] = None,
 ) -> Dict[str, RetrievalResult]:
     """
     Retrieve web documents for each entity as a whole.
 
-    One query per entity covers all attributes in a single Tavily call,
+    One query per entity covers all attributes in a single Exa call,
     which is more cost-efficient than per-cell retrieval.
 
     Returns
@@ -122,11 +131,13 @@ def retrieve_for_entities(
     spec:
         The normalized TableSpec from the input layer.
     retriever:
-        A configured TavilyRetriever instance.
+        A configured ExaRetriever instance.
     config:
         Optional QueryConfig to tune query construction.
     top_k:
         Override per-call top_k.
+    start_published_date / end_published_date:
+        Optional YYYY-MM-DD bounds applied to every entity query in this call.
     """
     cfg = config or QueryConfig()
     entity_queries: Dict[str, str] = build_queries_for_spec(
@@ -141,7 +152,12 @@ def retrieve_for_entities(
             "P2/P3 retrieval [%d/%d] entity=%r query=%r",
             i, total, entity_name, query,
         )
-        results[entity_name] = retriever.search(query, top_k=top_k)
+        results[entity_name] = retriever.search(
+            query,
+            top_k=top_k,
+            start_published_date=start_published_date,
+            end_published_date=end_published_date,
+        )
 
     logger.info(
         "retrieve_for_entities complete: %d entities, %d queries issued.",
@@ -160,13 +176,21 @@ def format_context_for_prompt(
     *,
     top_k: Optional[int] = None,
     separator: str = "\n\n---\n\n",
+    include_language_tag: bool = False,
 ) -> str:
     """
     Flatten a RetrievalResult into a text block ready for LLM prompt injection.
 
     Each document is formatted as:
-        [Source N] <title> (<url>)
+        [Source N] <title> (<url>) — Published: <published_date>
         <content>
+
+    published_date is surfaced explicitly in the header so the extraction/
+    fusion LLM can apply recency-based fusion methods (recency,
+    recency_precision) — this was the whole point of the Exa migration.
+    When Exa doesn't return a date for a given result (it's optional,
+    not every page carries reliable metadata), the "— Published:" suffix
+    is simply omitted for that source rather than printing an empty value.
 
     Parameters
     ----------
@@ -176,6 +200,12 @@ def format_context_for_prompt(
         Limit the number of documents included (defaults to all).
     separator:
         String placed between documents.
+    include_language_tag:
+        If True, append the best-effort detected language to the header
+        (e.g. "— Language: ja"). Off by default: detected_language is
+        logged on SearchResult for post-hoc analysis, but injecting it
+        into the prompt risks nudging the LLM's handling of non-English
+        sources rather than just informing your evaluation.
 
     Returns
     -------
@@ -188,8 +218,10 @@ def format_context_for_prompt(
     blocks: list[str] = []
     for i, doc in enumerate(docs, start=1):
         header = f"[Source {i}] {doc.title} ({doc.url})"
-        # if doc.published_date:
-        #     header += f" — {doc.published_date}"
+        if doc.published_date:
+            header += f" — Published: {doc.published_date}"
+        if include_language_tag and doc.detected_language:
+            header += f" — Language: {doc.detected_language}"
         blocks.append(f"{header}\n{doc.content}")
 
     return separator.join(blocks)

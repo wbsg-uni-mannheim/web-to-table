@@ -19,9 +19,8 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 class AttributeType(str, Enum):
     NUMERICAL   = "numerical"
     CATEGORICAL = "categorical"
-    TEMPORAL    = "temporal" #change to date
-    BOOLEAN     = "boolean" #consider dropping this, as boolean is a subset of categorical
-    TEXT        = "text" #consider dropping this, as text is a subset of categorical
+    TEMPORAL    = "temporal"
+    BOOLEAN     = "boolean"
     UNKNOWN     = "unknown"
 
 
@@ -55,6 +54,7 @@ def normalize_key(name: str) -> str:
         .replace("[", "").replace("]", "")
         .replace("²", "2").replace("³", "3")
         .replace(" ", "_")
+        .replace("-", "_")
     )
 
 
@@ -93,6 +93,8 @@ class AttributeSchema(BaseModel):
     attr_type: AttributeType = AttributeType.UNKNOWN
     unit: str = ""
     description: str = ""
+    fusion_resolver: Optional[str] = None
+    difficulty: Optional[str] = None
 
     @model_validator(mode="after")
     def set_default_key(self) -> "AttributeSchema":

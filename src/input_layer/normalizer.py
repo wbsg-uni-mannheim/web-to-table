@@ -40,8 +40,7 @@ _TYPE_MAP: Dict[str, AttributeType] = {
     "enum":        AttributeType.CATEGORICAL,
     "temporal":    AttributeType.TEMPORAL,    "date":     AttributeType.TEMPORAL,
     "datetime":    AttributeType.TEMPORAL,    "year":     AttributeType.TEMPORAL,
-    "text":        AttributeType.TEXT,        "string":   AttributeType.TEXT,
-    "str":         AttributeType.TEXT,
+    "boolean":     AttributeType.BOOLEAN,     "bool":     AttributeType.BOOLEAN,
 }
 
 
@@ -76,12 +75,19 @@ def _coerce_attribute(raw: str | dict) -> AttributeSchema:
     )
 
 
-def _coerce_entity(raw: str | dict) -> Entity:
+def _coerce_entity(raw: str | dict, default_entity_type: str = "") -> Entity:
+    """
+    Convert a raw string or dict into an Entity.
+    If the entity doesn't specify its own entity_type/type, it inherits
+    default_entity_type (normally the table-level entity_type).
+    """
     if isinstance(raw, str):
-        return Entity(name=raw.strip())
+        return Entity(name=raw.strip(), entity_type=default_entity_type)
     return Entity(
         name=str(raw.get("name", "")).strip(),
-        entity_type=str(raw.get("entity_type", raw.get("type", ""))).strip(),
+        entity_type=str(
+            raw.get("entity_type", raw.get("type", default_entity_type))
+        ).strip(),
     )
 
 
@@ -101,7 +107,7 @@ def from_schema_entity_list(
     validate_entity_list(entities)
 
     attr_objects   = [_coerce_attribute(a) for a in schema]
-    entity_objects = [_coerce_entity(e) for e in entities]
+    entity_objects = [_coerce_entity(e, entity_type) for e in entities]
 
     spec = TableSpec(
         entities=entity_objects, attributes=attr_objects,
@@ -139,7 +145,7 @@ def from_partial_table(
 
         entity_objects.append(Entity(
             name=str(row["name"]).strip(),
-            entity_type=str(row.get("entity_type", row.get("type", ""))).strip(),
+            entity_type=str(row.get("entity_type", row.get("type", entity_type))).strip(),
             prefilled_values=prefilled,
         ))
 

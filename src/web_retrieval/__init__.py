@@ -6,7 +6,7 @@ Depends on input_layer.models for TableSpec, AttributeSchema, etc.
 Public surface:
 
     from web_retrieval import (
-        TavilyRetriever,
+        ExaRetriever,
         QueryConfig,
         RetrievalResult,
         SearchResult,
@@ -23,10 +23,10 @@ from .query_builder import QueryConfig, build_cell_query, build_entity_query, bu
 from .retriever import (
     DATASET_EXCLUSION_MAP,
     GLOBAL_EXCLUSION_LIST,
+    ExaRetriever,
     RetrievalCache,
     RetrievalResult,
     SearchResult,
-    TavilyRetriever,
     build_exclusion_list,
 )
 from .web_retrieval import (
@@ -39,7 +39,7 @@ __all__ = [
     # Config
     "QueryConfig",
     # Retriever
-    "TavilyRetriever",
+    "ExaRetriever",
     "RetrievalCache",
     "RetrievalResult",
     "SearchResult",

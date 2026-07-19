@@ -1,45 +1,49 @@
-[
+{
+  "table_title": "athlete",
+  "entity_type": "athlete",
+  "schema": [
     {
-      "name": "country_represented",
+      "name": "country represented",
       "attr_type": "categorical",
-      "description": "Country/delegation represented at 2026 Winter Olympics."
+      "description": "Country/delegation represented at 2026 Winter Olympics in three-letter IOC code."
     },
     {
       "name": "discipline",
       "attr_type": "categorical",
-      "description": "Olympic Sport competed at 2026 Winter Olympics, excludes specific events."
+      "description": "Olympic Sport competed at 2026 Winter Olympics, excluding specific events."
     },
     {
-      "name": "date_of_birth",
+      "name": "date of birth",
       "attr_type": "temporal",
       "description": "Athlete birth date in DD/MM/YYYY format."
     },
     {
-      "name": "olympic_appearances",
+      "name": "olympic appearances",
       "attr_type": "numerical",
       "unit": "count",
-      "description": "Total Olympic Games participated in (incl. 2026)."
+      "description": "Number of Olympic Games attended, including 2026."
     },
     {
-      "name": "olympic_medals_2026",
+      "name": "olympic medals 2026",
       "attr_type": "numerical",
       "unit": "count",
-      "description": "Medals won at 2026 Winter Olympics."
+      "description": "Medals won at 2026 Winter Olympics, including team events."
     },
     {
-      "name": "birth_country_representation",
+      "name": "birth country representation",
       "attr_type": "boolean",
       "description": "True if athlete represented birth country at 2026 Winter Olympics."
     },
     {
-      "name": "medal_change_prev_participation",
+      "name": "medal change previous participation",
       "attr_type": "numerical",
       "unit": "delta medals",
-      "description": "Change vs previous Olympics participation medal count (+/-)."
+      "description": "Medal count change from previous Olympics attendance; null for debut."
     },
     {
-      "name": "ranked_above_host_country",
+      "name": "ranked above host country",
       "attr_type": "boolean",
       "description": "True if athlete's country ranked above host country in the overall medal standings at the 2026 Winter Olympics."
     }
-]
+  ]
+}

@@ -2,38 +2,15 @@
 run_p2_v2.py
 
 End-to-end Pipeline 2 V2 runner: reads a JSON input file, runs the three-stage
-pipeline (extraction → entity_match → fusion), and writes a structured output JSON
-with full provenance for evaluation.
+pipeline (entity_match → extraction → fusion), and writes a structured output
+JSON with full provenance for evaluation.
 
-Pipeline 2 V2 differs from V1 in three ways:
-  - Stage 1 (ExtractionChain)   : extract + semantically normalise candidates in one LLM call
-  - Stage 2 (EntityMatchChain)  : filter sources to those describing the target entity
-  - Stage 3 (FusionRunner)      : deterministic per-attribute fusion (no LLM call)
-
-The output JSON structure is identical to run_p2.py except:
-  - "pipeline" tag in run_info is "p2_v2_staged"
-  - records carry "extraction" and "entity_match" stage provenance blocks
-  - run_info includes "match_threshold"
-
-Usage
------
-python scripts/run_p2_v2.py \
-    --input        data/input/cities_berlin_only.json \
-    --output       data/output/cities_berlin_only_p2v2_run1.json \
-    --task-name    "cities_berlin_smoke_v2" \
-    --task-desc    "Single-entity smoke test: Berlin (Germany), 2 prefilled cells, P2-V2" \
-    --dataset      "cities_benchmark_v1" \
-    --provider     openrouter \
-    --model        openai/gpt-oss-120b:free \
-    --top-k        5 \
-    --confidence   0.5 \
-    --match-threshold 0.6
-
-Environment variables (used as fallback):
-    OPENROUTER_API_KEY
-    OPENAI_API_KEY
-    ANTHROPIC_API_KEY
-    TAVILY_API_KEY
+python scripts/run_p2_v2.py `
+    --dataset city `
+    --input berlin_type_i.json `
+    --output berlin_results.json `
+    --provider openrouter `
+    --model tencent/hy3:free
 """
 
 from __future__ import annotations
@@ -72,51 +49,40 @@ def _parse_args() -> argparse.Namespace:
         description="Run Pipeline 2 V2 (staged) end-to-end from a JSON input file."
     )
 
-    # I/O
-    p.add_argument("--input",  required=True, help="Path to input JSON file (Type I or II).")
-    p.add_argument("--output", required=True, help="Path to write the output JSON file.")
+    p.add_argument("--dataset", required=True,
+                   help="Dataset folder name under data/ (e.g. 'city', 'athlete', 'product').")
+    p.add_argument("--input",  required=True,
+                   help="Input filename under data/<dataset>/input/ (e.g. berlin_type_i.json).")
+    p.add_argument("--output", required=True,
+                   help="Output filename, written under data/<dataset>/output/<dataset>_p2v2_<date>/.")
 
-    # Run metadata
-    p.add_argument("--task-name", default="p2_v2_run",
-                   help="Short run identifier (e.g. cities_berlin_smoke_v2).")
-    p.add_argument("--task-desc", default="",
-                   help="One-sentence description of what this run tests.")
-    p.add_argument("--dataset",   default="",
-                   help="Dataset name / version (e.g. cities_benchmark_v1).")
-    p.add_argument("--notes",     default="",
-                   help="Free-text notes attached to the output.")
+    p.add_argument("--task-name", default="p2_v2_run")
+    p.add_argument("--task-desc", default="")
+    p.add_argument("--notes",     default="")
 
-    # Provider / model
     p.add_argument("--provider", default="openrouter",
                    choices=["openai", "anthropic", "openrouter"])
     p.add_argument("--model",          default="openai/gpt-oss-120b:free")
     p.add_argument("--openrouter-key", default=os.environ.get("OPENROUTER_API_KEY", ""))
     p.add_argument("--openai-key",     default=os.environ.get("OPENAI_API_KEY",     ""))
     p.add_argument("--anthropic-key",  default=os.environ.get("ANTHROPIC_API_KEY",  ""))
-    p.add_argument("--tavily-key",     default=os.environ.get("TAVILY_API_KEY",     ""))
+    p.add_argument("--exa-key",        default=os.environ.get("EXA_API_KEY",        ""))
 
-    # Pipeline config
     p.add_argument("--top-k",           type=int,   default=5)
     p.add_argument("--confidence",      type=float, default=0.5,
                    help="Fusion confidence threshold — cells below this are null (default 0.5).")
     p.add_argument("--match-threshold", type=float, default=0.6,
-                   help="Entity match confidence threshold — sources below this are dropped (default 0.6).")
-    p.add_argument("--search-depth",    default="advanced", choices=["basic", "advanced"])
-    p.add_argument("--no-cache",        action="store_true", help="Disable Tavily disk cache.")
-    p.add_argument("--cache-dir",       default=".retrieval_cache")
+                   help="Entity match confidence threshold — 'conflict' sources at or above "
+                        "this confidence are dropped (default 0.6).")
+    p.add_argument("--no-cache",  action="store_true", help="Disable retriever disk cache.")
+    p.add_argument("--cache-dir", default=".retrieval_cache")
 
     return p.parse_args()
 
 
-# ---------------------------------------------------------------------------
-# Git helper (identical to run_p2.py)
-# ---------------------------------------------------------------------------
-
 def _git_commit() -> str:
     try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], text=True
-        ).strip()
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     except Exception:
         return "unknown"
 
@@ -133,21 +99,6 @@ def _build_output(
     started_at: datetime,
     finished_at: datetime,
 ) -> dict:
-    """
-    Assemble the full output dict written to JSON.
-
-    Structure (identical to run_p2.py except where noted):
-    {
-      "run_info"    : metadata — includes match_threshold (V2-only)
-      "run_summary" : aggregate metrics
-      "input_layer" : serialised TableSpec
-      "retrieval"   : per-entity Tavily results
-      "records"     : per-entity EntityRecord with V2 stage provenance:
-                        entity_match — Stage 1 prompt, per-source match decisions
-                        extraction   — Stage 2 prompt, candidates, token counts
-                        fused_cells  — Stage 3 final values with candidates + null_reason
-    }
-    """
     duration_s   = (finished_at - started_at).total_seconds()
     total_filled = sum(
         sum(1 for c in r.fused_cells.values() if not c.is_null)
@@ -160,13 +111,12 @@ def _build_output(
     total_cost  = sum(r.llm_cost_usd      for r in records.values())
 
     return {
-        # ── run metadata ──────────────────────────────────────────────────
         "run_info": {
             "task_name":            args.task_name,
             "task_desc":            args.task_desc,
             "dataset":              args.dataset,
             "notes":                args.notes,
-            "pipeline":             "p2_v2_staged",          # V2 tag
+            "pipeline":             "p2_v2_staged",
             "provider":             args.provider,
             "model":                args.model,
             "input_file":           str(Path(args.input).resolve()),
@@ -177,11 +127,9 @@ def _build_output(
             "duration_s":           round(duration_s, 3),
             "top_k":                args.top_k,
             "confidence_threshold": args.confidence,
-            "match_threshold":      args.match_threshold,    # V2-only
-            "search_depth":         args.search_depth,
+            "match_threshold":      args.match_threshold,
         },
 
-        # ── aggregate metrics ─────────────────────────────────────────────
         "run_summary": {
             "n_entities":          spec.n_entities,
             "n_attributes":        spec.n_attributes,
@@ -193,36 +141,18 @@ def _build_output(
             "total_cost_usd":      round(total_cost, 6),
         },
 
-        # ── input layer ───────────────────────────────────────────────────
         "input_layer": spec.model_dump(),
 
-        # ── web retrieval ─────────────────────────────────────────────────
-        # Identical to V1: raw Tavily results stored before pipeline runs so
-        # retrieval evidence is always available even if a stage fails.
         "retrieval": {
             entity_name: result.model_dump()
             for entity_name, result in retrieval_results.items()
         },
 
-        # ── pipeline 2 V2 records ─────────────────────────────────────────
         # Each EntityRecord carries full stage provenance:
-        #   entity_match.prompt         — exact Stage 1 prompt sent to LLM
-        #   entity_match.source_matches — per-source match decisions + rationale
-        #   entity_match.llm_*          — Stage 1 token counts and cost
-        #   extraction.prompt           — exact Stage 2 prompt sent to LLM
-        #                                 (context already filtered to matched sources)
-        #   extraction.attributes       — per-attribute candidate lists (normalised)
-        #   extraction.llm_*            — Stage 2 token counts and cost
-        #   fused_cells                 — per-attribute FusedCell with:
-        #                                   candidates, confidence, rationale,
-        #                                   winning_source_url, null_reason
-        #                                 null_reason values:
-        #                                   "not_in_sources"  — retrieval coverage gap
-        #                                   "low_confidence"  — fusion below threshold
-        #                                   "no_consensus"    — sources conflict
-        #   retrieval_context           — full context injected into Stage 1 prompt
-        #   llm_input_tokens            — aggregate across all LLM stages
-        #   llm_cost_usd                — aggregate across all LLM stages
+        #   entity_match.prompt / source_matches / llm_*
+        #   extraction.prompt / attributes / llm_*
+        #   fused_cells — per-attribute FusedCell (candidates, confidence,
+        #                 resolver, fusion_reason, winning_source_url)
         "records": {
             name: record.model_dump()
             for name, record in records.items()
@@ -238,8 +168,8 @@ def main() -> None:
     args = _parse_args()
 
     # --- Validate API keys ---
-    if not args.tavily_key:
-        logger.error("No Tavily API key. Pass --tavily-key or set TAVILY_API_KEY.")
+    if not args.exa_key:
+        logger.error("No Exa API key. Pass --exa-key or set EXA_API_KEY.")
         sys.exit(1)
 
     if args.provider == "openai":
@@ -256,20 +186,22 @@ def main() -> None:
         logger.error("No %s API key. Set %s.", args.provider, env_var)
         sys.exit(1)
 
-    # --- Validate input file ---
-    input_path = Path(args.input)
+    # --- Validate input file and schema ---
+    input_path  = Path("data") / args.dataset / "input" / args.input
+    schema_path = Path("data") / args.dataset / "schema.json"
+
     if not input_path.exists():
         logger.error("Input file not found: %s", input_path)
         sys.exit(1)
+    if not schema_path.exists():
+        logger.error("Schema file not found: %s", schema_path)
+        sys.exit(1)
 
-    # --- Build the dated run folder: {dataset}_p2v2_{DDMMYYYY} ---
-    run_date = datetime.now(timezone.utc).strftime("%d%m%Y")
+    run_date     = datetime.now(timezone.utc).strftime("%d%m%Y")
     run_dir_name = f"{args.dataset}_p2v2_{run_date}"
-    output_dir = Path(args.output).parent / run_dir_name
+    output_dir   = Path("data") / args.dataset / "output" / run_dir_name
     output_dir.mkdir(parents=True, exist_ok=True)
-
-    # keep the original filename the user asked for, just inside the new folder
-    output_path = output_dir / Path(args.output).name
+    output_path = output_dir / args.output
 
     # ------------------------------------------------------------------ #
     # 1. Load TableSpec
@@ -277,22 +209,22 @@ def main() -> None:
     logger.info("=== Step 1: Loading input ===")
     from input_layer.json_loader import from_json_file
 
-    spec = from_json_file(input_path)
+    spec = from_json_file(input_path, schema_source=schema_path)
     logger.info(
         "TableSpec loaded | title=%r | entity_type=%r | shape=%s | cells_to_fill=%d",
         spec.table_title, spec.entity_type, spec.shape, len(spec.cells_to_fill()),
     )
 
     # ------------------------------------------------------------------ #
-    # 2. Web retrieval (shared with P2-V1 — same retriever, same cache)
+    # 2. Web retrieval — Exa (matches runner.py's ExaRetriever contract)
     # ------------------------------------------------------------------ #
     logger.info("=== Step 2: Web retrieval ===")
-    from web_retrieval import TavilyRetriever, retrieve_for_entities
+    from web_retrieval.retriever import ExaRetriever
+    from web_retrieval.web_retrieval import retrieve_for_entities
 
-    retriever = TavilyRetriever(
-        api_key=args.tavily_key,
+    retriever = ExaRetriever(
+        api_key=args.exa_key,
         top_k=args.top_k,
-        search_depth=args.search_depth,
         cache_dir=None if args.no_cache else args.cache_dir,
         entity_type=spec.entity_type,
     )
@@ -334,7 +266,6 @@ def main() -> None:
 
     finished_at = datetime.now(timezone.utc)
 
-    # Log per-entity stage summary
     for entity_name, record in records.items():
         if record.error:
             logger.warning("  %r — ERROR: %s", entity_name, record.error)
@@ -343,7 +274,6 @@ def main() -> None:
         n_filled = sum(1 for c in record.fused_cells.values() if not c.is_null)
         n_total  = len(record.fused_cells)
 
-        # Stage 1 match summary
         if record.entity_match and not record.entity_match.error:
             n_match   = len(record.entity_match.matching_indices)
             n_sources = len(record.entity_match.source_matches)
@@ -362,9 +292,7 @@ def main() -> None:
     # 4. Assemble and write run JSON (full provenance)
     # ------------------------------------------------------------------ #
     logger.info("=== Step 4: Writing run JSON ===")
-    output = _build_output(
-        args, spec, retrieval_results, records, started_at, finished_at
-    )
+    output = _build_output(args, spec, retrieval_results, records, started_at, finished_at)
 
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2, ensure_ascii=False, default=str)
@@ -372,38 +300,28 @@ def main() -> None:
     logger.info("Run JSON written → %s", output_path)
 
     # ------------------------------------------------------------------ #
-    # 5. Output Layer — assemble, fuse (PyDI), write table outputs
+    # 5. Output Layer — assemble + write table outputs.
+    #
+    # NOTE: fusion already happened once, per-entity, inside runner.py's
+    # Stage 3 (FusionRunner, PyDI-backed). Calling run_pydi_fusion() again
+    # here would be a SECOND fusion pass — appropriate only as an optional
+    # cross-check per your design doc ("PyDI Fuser: per pipeline — only for
+    # cross-check"), not as a required step. Left out by default; uncomment
+    # if you want that cross-check pass, but confirm it's not silently
+    # overwriting Stage 3's resolver-specific fused_cells with a different
+    # fusion pass over the same candidates.
     # ------------------------------------------------------------------ #
     logger.info("=== Step 5: Output Layer ===")
-    from output_layer import assemble, run_pydi_fusion, write_all, to_dataframe, records_to_table
+    from output_layer import assemble, write_all, to_dataframe
 
     PIPELINE_LABEL = "p2_v2_staged"
-
     assembled_table = assemble(spec, records, pipeline=PIPELINE_LABEL)
 
-    value_dict = records_to_table(records, spec)
-    fused_df   = run_pydi_fusion({PIPELINE_LABEL: value_dict}, spec)
-
-    logger.info("PyDI fused table:\n%s", fused_df.to_string())
-
     stem        = f"{Path(args.input).stem}_p2v2"
-    table_paths = write_all(
-        assembled_table,
-        output_dir=output_path.parent,
-        stem=stem,
-    )
+    table_paths = write_all(assembled_table, output_dir=output_path.parent, stem=stem)
 
     df = to_dataframe(assembled_table, use_display_names=True)
     logger.info("\n=== Filled Table ===\n%s", df.to_string())
-
-    # ------------------------------------------------------------------ #
-    # Files written to disk
-    # ------------------------------------------------------------------ #
-    #   data/output/<task_name>.json              ← full provenance run JSON
-    #   data/output/<stem>_table.json             ← clean value table (JSON)
-    #   data/output/<stem>_table.csv              ← clean value table (CSV)
-    #   data/output/<stem>_provenance.json        ← per-cell provenance
-    # ------------------------------------------------------------------ #
 
     # ------------------------------------------------------------------ #
     # 6. Terminal summary

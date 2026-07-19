@@ -2,22 +2,6 @@
 runner.py
 
 Pipeline 2 V2 orchestrator.
-
-Public surface (mirrors P2-V1 runner.py):
-    run_pipeline2_v2(spec, retriever, ...)  ->  Dict[entity_name, EntityRecord]
-
-Three-stage flow per entity:
-    1. EntityMatchChain — LLM: label each source as match/non-match for the target entity
-                          → filter_context() produces a cleaned context string
-    2. ExtractionChain  — LLM: extract + normalise candidates from matched sources only
-    3. FusionRunner     — deterministic: resolve candidates into one value per attribute
-
-Stage ordering rationale:
-    Entity matching runs first so extraction only ever sees sources about the right entity.
-    This eliminates the need to instruct the extraction LLM to "ignore irrelevant sources"
-    and avoids wasting tokens on wrong-entity pages. Empty candidates after extraction
-    mean a retrieval coverage gap (those pages didn't mention the attribute), not an
-    entity disambiguation failure — the two failure modes are now cleanly separated.
 """
 
 from __future__ import annotations
@@ -26,14 +10,15 @@ import logging
 from typing import Dict, List, Optional
 
 from input_layer.models import AttributeSchema, AttributeType, Entity, TableSpec
-from web_retrieval.retriever import TavilyRetriever, RetrievalResult
+from web_retrieval.retriever import ExaRetriever, RetrievalResult
 from web_retrieval.web_retrieval import format_context_for_prompt, retrieve_for_entities
 from web_retrieval.query_builder import QueryConfig
 
 from .models import EntityRecord, FusedCell
 from .entity_match import EntityMatchChain, DEFAULT_MATCH_THRESHOLD, filter_context
 from .extraction   import ExtractionChain
-from .fusion       import FusionRunner, fusion_method
+from .fusion       import FusionRunner
+from .helpers      import resolver_name_for
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +26,7 @@ DEFAULT_CONFIDENCE_THRESHOLD = 0.5
 
 
 # ---------------------------------------------------------------------------
-# Null-fill helpers (mirrors P2-V1 runner.py)
+# Null-fill helpers
 # ---------------------------------------------------------------------------
 
 def _null_record_on_retrieval_error(
@@ -62,8 +47,8 @@ def _null_record_on_retrieval_error(
             continue
         record.fused_cells[attr.key] = FusedCell.null(
             attr_key=attr.key,
-            fusion_method=fusion_method(attr.attr_type),
-            reason="Retrieval error",
+            resolver=resolver_name_for(attr),
+            fusion_reason="Retrieval error",
         )
     return record
 
@@ -78,10 +63,32 @@ def _null_record_on_stage_error(
         if attr.key not in record.fused_cells:
             record.fused_cells[attr.key] = FusedCell.null(
                 attr_key=attr.key,
-                fusion_method=fusion_method(attr.attr_type),
-                reason=error_msg,
+                resolver=resolver_name_for(attr),
+                fusion_reason=error_msg,
             )
     return record
+
+
+# ---------------------------------------------------------------------------
+# Published-date lookup
+#
+# NOTE: currently unused downstream — extraction.py and fusion.py don't yet
+# consume per-source published_date (only the LLM's extracted in-text
+# `timestamp` is used). Kept here since retrieval already provides it and
+# it's cheap to compute; wire it into extraction.py's prompt/schema and
+# CandidateValue if/when most_recent-style resolvers need real publish dates
+# rather than extracted text timestamps.
+#
+# ASSUMPTION (flagged, verify against your Web Retrieval Module): source
+# ordering in retrieval_result.results matches [Source N] numbering from
+# format_context_for_prompt. Check this invariant before trusting it in eval.
+# ---------------------------------------------------------------------------
+
+def _build_published_dates(retrieval_result: RetrievalResult) -> Dict[int, Optional[str]]:
+    return {
+        i + 1: getattr(r, "published_date", None)
+        for i, r in enumerate(retrieval_result.results)
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -118,6 +125,7 @@ def _process_entity(
 
     full_context = format_context_for_prompt(retrieval_result, top_k=top_k_context)
     record.retrieval_context = full_context
+    published_dates = _build_published_dates(retrieval_result)  # noqa: F841 — see note above, not yet consumed
 
     target_attrs = [a for a in attributes if not entity.is_prefilled(a.key)]
     if not target_attrs:
@@ -125,24 +133,14 @@ def _process_entity(
         return record
 
     # ── Stage 1: Entity Matching ────────────────────────────────────────────
-    # Categorical/temporal prefilled values only — they help identify the right
-    # entity. Numerical prefills (e.g. population) are excluded: a number alone
-    # doesn't tell us which Berlin we mean and may appear in both.
-    prefilled_context = {
-        k: str(v.value)
-        for k, v in entity.prefilled_values.items()
-        if not v.is_missing()
-        and any(
-            a.key == k and a.attr_type in {AttributeType.CATEGORICAL, AttributeType.TEMPORAL}
-            for a in attributes
-        )
-    }
-
+    # entity_match_chain builds its own prefilled block internally from
+    # all_attrs (full prefilled values, including numerical — see
+    # entity_match.py); no separate prefilled_context needed here anymore.
     entity_match = entity_match_chain.run(
         entity=entity,
         entity_type=entity_type,
         context=full_context,
-        prefilled_values=prefilled_context,
+        all_attrs=attributes,
     )
     record.entity_match      = entity_match
     record.llm_input_tokens  += entity_match.llm_input_tokens
@@ -154,14 +152,16 @@ def _process_entity(
             "Stage 1 (entity match) failed for %r: %s — falling back to full context.",
             entity.name, entity_match.error,
         )
-        matched_context = full_context   # fall back: treat all sources as matching
+        matched_context = full_context
+        source_matches  = []   # no per-source match_status available on fallback
     else:
         n_match = len(entity_match.matching_indices)
         n_total = len(entity_match.source_matches)
         logger.info(
-            "Stage 1 %r | %d/%d sources matched", entity.name, n_match, n_total,
+            "Stage 1 %r | %d/%d sources kept (match+no_signal)", entity.name, n_match, n_total,
         )
         matched_context = filter_context(full_context, entity_match.matching_indices)
+        source_matches  = entity_match.source_matches
 
     if not matched_context.strip():
         logger.warning(
@@ -177,8 +177,9 @@ def _process_entity(
         entity=entity,
         target_attrs=target_attrs,
         all_attrs=attributes,
-        context=matched_context,    # clean: only entity-matched sources
+        context=matched_context,
         entity_type=entity_type,
+        source_matches=source_matches,
     )
     record.extraction        = extraction
     record.prompt            = extraction.prompt
@@ -192,8 +193,9 @@ def _process_entity(
             record, target_attrs, f"Extraction error: {extraction.error}"
         )
 
-    # ── Stage 3: Fusion (deterministic) ────────────────────────────────────
+    # ── Stage 3: Fusion (PyDI-backed) ──────────────────────────────────────
     fused_cells = fusion_runner.run(
+        entity_name=entity.name,
         schemas=target_attrs,
         candidates=extraction.attributes,
     )
@@ -214,7 +216,7 @@ def _process_entity(
 
 def run_pipeline2_v2(
     spec: TableSpec,
-    retriever: TavilyRetriever,
+    retriever: ExaRetriever,
     *,
     retrieval_results: Optional[Dict[str, RetrievalResult]] = None,
     llm_provider: str = "openrouter",
@@ -224,34 +226,7 @@ def run_pipeline2_v2(
     top_k_context: int = 5,
     query_config: Optional[QueryConfig] = None,
 ) -> Dict[str, EntityRecord]:
-    """
-    Run Pipeline 2 V2 over all entities in the TableSpec.
-
-    Parameters
-    ----------
-    spec : TableSpec
-        Normalised TableSpec from the input layer.
-    retriever : TavilyRetriever
-        Configured Tavily retriever (shared with P2-V1 and P1).
-    retrieval_results : optional
-        Pre-computed retrieval results. If None, retrieval runs here.
-    llm_provider : str
-        "openrouter" (default) | "openai" | "anthropic"
-    model : str | None
-        Override the provider's default model.
-    confidence_threshold : float
-        Fusion cells below this are set to null (default 0.5).
-    match_threshold : float
-        Entity match sources below this confidence are dropped (default 0.6).
-    top_k_context : int
-        Number of retrieved documents included in prompts (default 5).
-    query_config : QueryConfig | None
-        Optional query construction config.
-
-    Returns
-    -------
-    Dict mapping entity_name -> EntityRecord.
-    """
+    """Run Pipeline 2 V2 over all entities in the TableSpec."""
     chain_kwargs = dict(provider=llm_provider, model=model)
     entity_match_chain = EntityMatchChain(**chain_kwargs, match_threshold=match_threshold)
     extraction_chain   = ExtractionChain(**chain_kwargs)

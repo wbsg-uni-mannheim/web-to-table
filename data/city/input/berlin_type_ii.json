@@ -1,16 +1,13 @@
 {
-  "table_title": "City",
+  "table_title": "city",
   "entity_type": "city",
-  "partial_table": {
-    "entities": [
-      {
-        "name": "Berlin (Berlin)",
-        "entity_type": "city",
-        "values": {
-          "country": "Germany",
-          "population": 3.685
-        }
+  "entities": [
+    {
+      "name": "Berlin",
+      "values": {
+        "country": "Germany",
+        "population": 3.685
       }
-    ]
-  }
+    }
+  ]
 }

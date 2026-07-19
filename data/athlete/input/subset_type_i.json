@@ -1,0 +1,16 @@
+{
+  "table_title": "athlete",
+  "entity_type": "athlete",
+  "entities": [
+    {"name": "Alysa Liu"},
+    {"name": "Laurence Fournier Beaudry"},
+    {"name": "Jordan Stolz"},
+    {"name": "Adeliia Petrosian"},
+    {"name": "Matt Weston"},
+    {"name": "Vadym Kolesnik"},
+    {"name": "Petr Gumennik"},
+    {"name": "Nikita Filippov"},
+    {"name": "Txema Mazet-Brown"},
+    {"name": "Hanna Huskova"}
+  ]
+}
