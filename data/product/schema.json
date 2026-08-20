@@ -3,47 +3,63 @@
   "entity_type": "product",
   "schema": [
     {
-      "name": "Launch OS",
+      "name": "launch os",
       "attr_type": "categorical",
-      "description": "Operating system version at launch."
+      "description": "Operating system version at launch.",
+      "fusion_resolver": "voting",
+      "difficulty": "easy"
     },
     {
-      "name": "Battery Capacity",
+      "name": "battery capacity",
       "attr_type": "numerical",
       "unit": "mAh",
-      "description": "Battery capacity in milliamp-hours."
+      "description": "Battery capacity in milliamp-hours.",
+      "fusion_resolver": "voting",
+      "difficulty": "easy"
     },
     {
-      "name": "Screen Area",
+      "name": "screen area",
       "attr_type": "numerical",
       "unit": "cm²",
-      "description": "Display area in square centimetres."
+      "description": "Display area in square centimetres.",
+      "fusion_resolver": "voting",
+      "difficulty": "easy"
     },
     {
-      "name": "Chipset",
+      "name": "chipset",
       "attr_type": "categorical",
-      "description": "System-on-chip (SoC) used by the device."
+      "description": "System-on-chip (SoC) used by the device.",
+      "fusion_resolver": "voting",
+      "difficulty": "medium"
     },
     {
       "name": "GPU",
       "attr_type": "categorical",
-      "description": "Graphics processing unit integrated with the chipset."
+      "description": "Graphics processing unit integrated with the chipset.",
+      "fusion_resolver": "voting",
+      "difficulty": "medium"
     },
     {
-      "name": "GPU Designer",
+      "name": "GPU designer",
       "attr_type": "categorical",
-      "description": "Company that designed the GPU."
+      "description": "Company that designed the GPU.",
+      "fusion_resolver": "voting",
+      "difficulty": "medium"
     },
     {
-      "name": "Larger Screen Than Predecessor",
+      "name": "larger screen than predecessor",
       "attr_type": "boolean",
-      "description": "True if screen area exceeds the previous model in the same product line."
+      "description": "True if screen area exceeds the previous model in the same product line.",
+      "fusion_resolver": "voting",
+      "difficulty": "hard"
     },
     {
-      "name": "Battery Capacity Difference to Predecessor",
+      "name": "battery capacity difference from predecessor",
       "attr_type": "numerical",
       "unit": "mAh",
-      "description": "Battery capacity difference relative to the previous model in the same product line."
+      "description": "Battery capacity difference relative to the previous model in the same product line.",
+      "fusion_resolver": "voting",
+      "difficulty": "hard"
     }
   ]
 }

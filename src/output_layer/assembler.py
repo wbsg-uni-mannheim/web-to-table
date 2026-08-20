@@ -24,7 +24,7 @@ import logging
 from typing import Any, Dict, Optional
 
 from input_layer.models import TableSpec
-from pipelines.p2_v2.models import EntityRecord   # NOTE: was p2_record_oriented (P2-V1, removed)
+from pipelines.p2_record_oriented.models import EntityRecord   # NOTE: was p2_record_oriented (P2-V1, removed)
 
 from .caster import cast_value
 from .models import AssembledCell, AssembledRow, AssembledTable

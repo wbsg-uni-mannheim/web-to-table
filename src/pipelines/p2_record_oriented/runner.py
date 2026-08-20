@@ -1,61 +1,38 @@
 """
 runner.py
 
-Pipeline 2 orchestrator: Record-Oriented (Information Extraction + Data Integration).
-
-Public surface:
-    run_pipeline2(spec, retriever, ...)  -> Dict[entity_name, EntityRecord]
-
-For each entity in the TableSpec:
-  1. Retrieve documents via a single holistic Tavily query.
-  2. Run the P2Chain (prompt | LLM | parser) once per entity.
-  3. Gate low-confidence cells to null (handled inside the chain's parser).
-  4. Assemble EntityRecords for the Output Layer.
+Pipeline 2 V2 orchestrator.
 """
 
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional
 
-from numpy import record
-
-from input_layer.models import AttributeSchema, Entity, TableSpec
-from web_retrieval.retriever import TavilyRetriever, RetrievalResult
+from input_layer.models import AttributeSchema, AttributeType, Entity, TableSpec
+from web_retrieval.retriever import ExaRetriever, RetrievalResult
 from web_retrieval.web_retrieval import format_context_for_prompt, retrieve_for_entities
 from web_retrieval.query_builder import QueryConfig
 
-from .chain import DEFAULT_CONFIDENCE_THRESHOLD, P2Chain, fusion_method
 from .models import EntityRecord, FusedCell
+from .entity_match import EntityMatchChain, DEFAULT_MATCH_THRESHOLD, filter_context
+from .extraction   import ExtractionChain
+from .fusion       import FusionRunner
+from .helpers      import resolver_name_for
 
 logger = logging.getLogger(__name__)
+
+DEFAULT_CONFIDENCE_THRESHOLD = 0.5
 
 
 # ---------------------------------------------------------------------------
 # Null-fill helpers
 # ---------------------------------------------------------------------------
 
-# def _null_cell(attr: AttributeSchema, reason: str) -> FusedCell:
-#     return FusedCell(
-#         attr_key=attr.key,
-#         value=None,
-#         confidence=0.0,
-#         fusion_method=fusion_method(attr.attr_type),
-#         rationale=reason,
-#         winning_source_url=None,
-#         null_reason=reason,
-#     )
-
-
-# def _is_prefilled(entity: Entity, attr_key: str) -> bool:
-#     cell = entity.get_cell(attr_key)
-#     return cell is not None and not cell.is_missing()
-
-
 def _null_record_on_retrieval_error(
     entity: Entity,
     attributes: List[AttributeSchema],
-    retrieval_result,
+    retrieval_result: RetrievalResult,
     error_msg: str,
 ) -> EntityRecord:
     record = EntityRecord(
@@ -70,36 +47,48 @@ def _null_record_on_retrieval_error(
             continue
         record.fused_cells[attr.key] = FusedCell.null(
             attr_key=attr.key,
-            fusion_method=fusion_method(attr.attr_type),
-            reason=error_msg,
+            resolver=resolver_name_for(attr),
+            fusion_reason="Retrieval error",
         )
     return record
 
 
-def _null_record_on_chain_error(
+def _null_record_on_stage_error(
     record: EntityRecord,
     target_attrs: List[AttributeSchema],
     error_msg: str,
 ) -> EntityRecord:
-    """
-    Null all target-attribute cells with the ACTUAL error message as the reason,
-    not a generic placeholder. error_msg already carries the full chain.run()
-    failure detail (e.g. "Chain error: Failed to parse LLM response for 'Chloe Kim'
-    as valid _LLMResponse after all fallback attempts. Final parse error: ...").
-
-    Previously this hardcoded reason="Chain error" on every cell, which discarded
-    the specific cause and made every chain failure look identical in the output
-    JSON — even though record.error already held the full message. Passing
-    error_msg through here keeps both in sync.
-    """
     record.error = error_msg
     for attr in target_attrs:
-        record.fused_cells[attr.key] = FusedCell.null(
-            attr_key=attr.key,
-            fusion_method=fusion_method(attr.attr_type),
-            reason=error_msg,
-        )
+        if attr.key not in record.fused_cells:
+            record.fused_cells[attr.key] = FusedCell.null(
+                attr_key=attr.key,
+                resolver=resolver_name_for(attr),
+                fusion_reason=error_msg,
+            )
     return record
+
+
+# ---------------------------------------------------------------------------
+# Published-date lookup
+#
+# NOTE: currently unused downstream — extraction.py and fusion.py don't yet
+# consume per-source published_date (only the LLM's extracted in-text
+# `timestamp` is used). Kept here since retrieval already provides it and
+# it's cheap to compute; wire it into extraction.py's prompt/schema and
+# CandidateValue if/when most_recent-style resolvers need real publish dates
+# rather than extracted text timestamps.
+#
+# ASSUMPTION (flagged, verify against your Web Retrieval Module): source
+# ordering in retrieval_result.results matches [Source N] numbering from
+# format_context_for_prompt. Check this invariant before trusting it in eval.
+# ---------------------------------------------------------------------------
+
+def _build_published_dates(retrieval_result: RetrievalResult) -> Dict[int, Optional[str]]:
+    return {
+        i + 1: getattr(r, "published_date", None)
+        for i, r in enumerate(retrieval_result.results)
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -109,13 +98,15 @@ def _null_record_on_chain_error(
 def _process_entity(
     entity: Entity,
     attributes: List[AttributeSchema],
-    retrieval_result,
+    retrieval_result: RetrievalResult,
     entity_type: str,
-    chain: P2Chain,
+    entity_match_chain: EntityMatchChain,
+    extraction_chain: ExtractionChain,
+    fusion_runner: FusionRunner,
     confidence_threshold: float,
     top_k_context: int,
 ) -> EntityRecord:
-    """Run IE + DI for a single entity via the P2Chain."""
+    """Run all three stages for a single entity."""
 
     record = EntityRecord(
         entity_name=entity.name,
@@ -124,6 +115,7 @@ def _process_entity(
         retrieval_time_ms=retrieval_result.retrieval_time_ms,
     )
 
+    # ── Retrieval error gate ────────────────────────────────────────────────
     if retrieval_result.error:
         logger.warning("Retrieval error for %r: %s", entity.name, retrieval_result.error)
         return _null_record_on_retrieval_error(
@@ -131,34 +123,89 @@ def _process_entity(
             f"Retrieval error: {retrieval_result.error}",
         )
 
-    docs = retrieval_result.top_k(top_k_context)
-    source_url_map: Dict[int, str] = {i + 1: doc.url for i, doc in enumerate(docs)}
-    context = format_context_for_prompt(retrieval_result, top_k=top_k_context)
+    full_context = format_context_for_prompt(retrieval_result, top_k=top_k_context)
+    record.retrieval_context = full_context
+    published_dates = _build_published_dates(retrieval_result)  # noqa: F841 — see note above, not yet consumed
 
     target_attrs = [a for a in attributes if not entity.is_prefilled(a.key)]
     if not target_attrs:
-        logger.info("All attributes prefilled for %r — skipping chain.", entity.name)
+        logger.info("All attributes prefilled for %r — skipping all stages.", entity.name)
         return record
 
-    try:
-        result = chain.run(
-            entity=entity,
-            target_attrs=target_attrs,
-            all_attrs=attributes,
-            context=context,
-            entity_type=entity_type,
-            source_url_map=source_url_map,
-            confidence_threshold=confidence_threshold,
+    # ── Stage 1: Entity Matching ────────────────────────────────────────────
+    # entity_match_chain builds its own prefilled block internally from
+    # all_attrs (full prefilled values, including numerical — see
+    # entity_match.py); no separate prefilled_context needed here anymore.
+    entity_match = entity_match_chain.run(
+        entity=entity,
+        entity_type=entity_type,
+        context=full_context,
+        all_attrs=attributes,
+    )
+    record.entity_match      = entity_match
+    record.llm_input_tokens  += entity_match.llm_input_tokens
+    record.llm_output_tokens += entity_match.llm_output_tokens
+    record.llm_cost_usd      += entity_match.llm_cost_usd
+
+    if entity_match.error:
+        logger.warning(
+            "Stage 1 (entity match) failed for %r: %s — falling back to full context.",
+            entity.name, entity_match.error,
         )
-        record.fused_cells       = result.fused_cells
-        record.llm_input_tokens  = result.input_tokens
-        record.llm_output_tokens = result.output_tokens
-        record.llm_cost_usd      = result.cost_usd
-        record.prompt            = result.prompt
-        record.retrieval_context = context
-    except Exception as e:
-        logger.error("Chain failed for %r: %s", entity.name, e)
-        return _null_record_on_chain_error(record, target_attrs, f"Chain error: {e}")
+        matched_context = full_context
+        source_matches  = []   # no per-source match_status available on fallback
+    else:
+        n_match = len(entity_match.matching_indices)
+        n_total = len(entity_match.source_matches)
+        logger.info(
+            "Stage 1 %r | %d/%d sources kept (match+no_signal)", entity.name, n_match, n_total,
+        )
+        matched_context = filter_context(full_context, entity_match.matching_indices)
+        source_matches  = entity_match.source_matches
+
+    if not matched_context.strip():
+        logger.warning(
+            "Stage 1 %r | all sources dropped — nulling all attributes.", entity.name,
+        )
+        return _null_record_on_stage_error(
+            record, target_attrs,
+            "Entity matching dropped all retrieved sources.",
+        )
+
+    # ── Stage 2: Extraction + Normalisation ────────────────────────────────
+    extraction = extraction_chain.run(
+        entity=entity,
+        target_attrs=target_attrs,
+        all_attrs=attributes,
+        context=matched_context,
+        entity_type=entity_type,
+        source_matches=source_matches,
+    )
+    record.extraction        = extraction
+    record.prompt            = extraction.prompt
+    record.llm_input_tokens  += extraction.llm_input_tokens
+    record.llm_output_tokens += extraction.llm_output_tokens
+    record.llm_cost_usd      += extraction.llm_cost_usd
+
+    if extraction.error:
+        logger.error("Stage 2 (extraction) failed for %r: %s", entity.name, extraction.error)
+        return _null_record_on_stage_error(
+            record, target_attrs, f"Extraction error: {extraction.error}"
+        )
+
+    # ── Stage 3: Fusion (PyDI-backed) ──────────────────────────────────────
+    fused_cells = fusion_runner.run(
+        entity_name=entity.name,
+        schemas=target_attrs,
+        candidates=extraction.attributes,
+    )
+    record.fused_cells = fused_cells
+
+    n_filled = sum(1 for c in fused_cells.values() if not c.is_null)
+    logger.info(
+        "Stage 3 (fusion) %r | %d/%d cells filled",
+        entity.name, n_filled, len(fused_cells),
+    )
 
     return record
 
@@ -167,48 +214,30 @@ def _process_entity(
 # Public entry point
 # ---------------------------------------------------------------------------
 
-def run_pipeline2(
+def run_pipeline2_v2(
     spec: TableSpec,
-    retriever: TavilyRetriever,
+    retriever: ExaRetriever,
     *,
     retrieval_results: Optional[Dict[str, RetrievalResult]] = None,
     llm_provider: str = "openrouter",
     model: Optional[str] = None,
     confidence_threshold: float = DEFAULT_CONFIDENCE_THRESHOLD,
+    match_threshold: float = DEFAULT_MATCH_THRESHOLD,
     top_k_context: int = 5,
     query_config: Optional[QueryConfig] = None,
 ) -> Dict[str, EntityRecord]:
-    """
-    Run Pipeline 2 over all entities in the TableSpec.
-
-    Parameters
-    ----------
-    spec:
-        Normalised TableSpec from the input layer.
-    retriever:
-        Configured TavilyRetriever (shared with other pipelines).
-    llm_provider:
-        "openai" (default) or "anthropic".
-    model:
-        Override the provider's default model.
-    confidence_threshold:
-        Cells with confidence below this are set to null (default 0.5).
-    top_k_context:
-        Number of retrieved documents to include in the LLM prompt.
-    query_config:
-        Optional QueryConfig to tune query construction.
-
-    Returns
-    -------
-    Dict mapping entity_name -> EntityRecord.
-    """
-    chain   = P2Chain(provider=llm_provider, model=model)
+    """Run Pipeline 2 V2 over all entities in the TableSpec."""
+    chain_kwargs = dict(provider=llm_provider, model=model)
+    entity_match_chain = EntityMatchChain(**chain_kwargs, match_threshold=match_threshold)
+    extraction_chain   = ExtractionChain(**chain_kwargs)
+    fusion_runner      = FusionRunner(confidence_threshold=confidence_threshold)
 
     logger.info(
-        "Pipeline 2 start | provider=%s | model=%s | entities=%d | attributes=%d"
-        " | confidence_threshold=%.2f",
-        chain.provider, chain.model,
-        spec.n_entities, spec.n_attributes, confidence_threshold,
+        "Pipeline 2 V2 start | provider=%s | model=%s | entities=%d | attributes=%d"
+        " | confidence_threshold=%.2f | match_threshold=%.2f",
+        entity_match_chain.provider, entity_match_chain.model,
+        spec.n_entities, spec.n_attributes,
+        confidence_threshold, match_threshold,
     )
 
     if retrieval_results is None:
@@ -222,7 +251,9 @@ def run_pipeline2(
             attributes=spec.attributes,
             retrieval_result=retrieval_results[entity.name],
             entity_type=spec.entity_type,
-            chain=chain,
+            entity_match_chain=entity_match_chain,
+            extraction_chain=extraction_chain,
+            fusion_runner=fusion_runner,
             confidence_threshold=confidence_threshold,
             top_k_context=top_k_context,
         )
@@ -231,15 +262,17 @@ def run_pipeline2(
         sum(1 for c in r.fused_cells.values() if not c.is_null)
         for r in records.values()
     )
-    total_cells = sum(len(r.fused_cells) for r in records.values())
-    total_in    = sum(r.llm_input_tokens  for r in records.values())
-    total_out   = sum(r.llm_output_tokens for r in records.values())
-    total_cost  = sum(r.llm_cost_usd      for r in records.values())
+    total_cells  = sum(len(r.fused_cells) for r in records.values())
+    total_in     = sum(r.llm_input_tokens  for r in records.values())
+    total_out    = sum(r.llm_output_tokens for r in records.values())
+    total_cost   = sum(r.llm_cost_usd      for r in records.values())
 
     logger.info(
-        "Pipeline 2 complete | provider=%s | filled=%d/%d"
+        "Pipeline 2 V2 complete | provider=%s | filled=%d/%d"
         " | tokens in=%d out=%d | total_cost=$%.4f",
-        chain.provider, total_filled, total_cells, total_in, total_out, total_cost,
+        entity_match_chain.provider,
+        total_filled, total_cells,
+        total_in, total_out, total_cost,
     )
 
     return records

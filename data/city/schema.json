@@ -27,7 +27,7 @@
       "name": "population",
       "attr_type": "numerical",
       "unit": "millions",
-      "description": "Most recent city population.",
+      "description": "Most recent city population as of 2026.",
       "fusion_resolver": "most_recent",
       "difficulty": "medium"
     },
@@ -35,7 +35,7 @@
       "name": "population density",
       "attr_type": "numerical",
       "unit": "people/km2",
-      "description": "Most recent population density.",
+      "description": "Most recent population density as of 2026.",
       "fusion_resolver": "most_recent",
       "difficulty": "medium"
     },
@@ -47,14 +47,14 @@
       "difficulty": "medium"
     },
     {
-      "name": "higher population than capital",
+      "name": "population exceeds national capital",
       "attr_type": "boolean",
       "description": "True if the city's population exceeds that of its country's capital; False otherwise or if the city is the capital.",
       "fusion_resolver": "voting",
       "difficulty": "hard"
     },
     {
-      "name": "gdp per capita trend 2025-2026",
+      "name": "country gdp per capita trend 2025-2026",
       "attr_type": "categorical",
       "description": "GDP per capita trend from 2025 to 2026: Increasing, Decreasing, or Stable.",
       "fusion_resolver": "voting",

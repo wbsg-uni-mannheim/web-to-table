@@ -1,53 +1,51 @@
 """
-p2_record_oriented
-==================
+p2_v2 — Pipeline 2 V2: Record-Oriented, Staged (Steiner-style)
 
-Pipeline 2: Record-Oriented (Information Extraction + Data Integration).
+Three stages per entity:
+    1. entity_match.py — LLM: filter sources to those describing the target entity
+    2. extraction.py   — LLM: extract + semantically normalise candidates from all sources
+    3. fusion.py        — deterministic: resolve candidates into one value per attribute
 
-Public API
-----------
-Callers only need to import from this package — internal modules are
-an implementation detail.
-
-    from p2_record_oriented import run_pipeline2
-    from p2_record_oriented import EntityRecord, FusedCell, CandidateValue
-
-Typical usage
--------------
-    from input_layer import from_json_file
-    from web_retrieval import TavilyRetriever
-    from p2_record_oriented import run_pipeline2
-
-    spec = from_json_file("cities.json")
-    retriever = TavilyRetriever(entity_type=spec.entity_type)
-
-    records = run_pipeline2(spec, retriever)
-
-Module layout
--------------
-models.py      CandidateValue, FusedCell, EntityRecord — Pydantic models
-few_shots.py   Type-conditional few-shot examples (Brinkmann et al., 2024)
-chain.py       LangChain IE + DI chain: prompt template, structured LLM output,
-               response mapper, fusion method selector, token count callback.
-               Replaces: fusion.py, prompt_builder.py, llm_client.py, parser.py
-runner.py      Orchestrator: run_pipeline2
+Public entry point (mirrors P2-V1):
+    from pipeline.p2_v2 import run_pipeline2_v2
+    records = run_pipeline2_v2(spec, retriever, llm_provider="openrouter")
 """
 
-from .chain import DEFAULT_CONFIDENCE_THRESHOLD, P2Chain, fusion_method
-from .models import CandidateValue, EntityRecord, FusedCell
-from .runner import run_pipeline2
+from .runner import run_pipeline2_v2, DEFAULT_CONFIDENCE_THRESHOLD
+from .entity_match import DEFAULT_MATCH_THRESHOLD
+from .fusion import (
+    FusionRunner,
+    NULL_REASON_NOT_IN_SOURCES,
+    NULL_REASON_LOW_CONFIDENCE,
+    NULL_REASON_NO_CONSENSUS,
+)
+from .helpers import resolver_name_for
+from .models import (
+    CandidateValue,
+    EntityMatchResult,
+    EntityRecord,
+    ExtractionResult,
+    FusedCell,
+    SourceMatch,
+)
 
 __all__ = [
-    # Dataclasses
-    "CandidateValue",
-    "FusedCell",
-    "EntityRecord",
-    # Entry points
-    "run_pipeline2",
-    # Chain (exposed for callers that want to instantiate directly,
-    # e.g. tests or notebooks that bypass run_pipeline2)
-    "P2Chain",
-    # Config / utilities
+    # Entry point
+    "run_pipeline2_v2",
+    # Config constants
     "DEFAULT_CONFIDENCE_THRESHOLD",
-    "fusion_method",
+    "DEFAULT_MATCH_THRESHOLD",
+    # Fusion
+    "FusionRunner",
+    "resolver_name_for",
+    "NULL_REASON_NOT_IN_SOURCES",
+    "NULL_REASON_LOW_CONFIDENCE",
+    "NULL_REASON_NO_CONSENSUS",
+    # Models
+    "CandidateValue",
+    "EntityMatchResult",
+    "EntityRecord",
+    "ExtractionResult",
+    "FusedCell",
+    "SourceMatch",
 ]

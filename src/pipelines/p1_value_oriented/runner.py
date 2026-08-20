@@ -1,71 +1,75 @@
 """
 runner.py
 
-Pipeline 1 orchestrator: Value-Oriented (Claim Verification).
+Pipeline 1 (Value-Oriented) orchestrator.
 
-Public surface:
-    run_pipeline1(spec, retriever, ...)  -> Dict[entity_name, EntityRecord]
+Same overall shape as p2_v2/runner.py (retrieve -> stage(s) -> assemble
+per-entity records), but the unit of work is a (entity, attribute) CELL
+rather than an entity:
 
-For each (entity, attribute) cell in the TableSpec:
-  1. Build a focused, attribute-specific query via build_cell_query().
-  2. Retrieve documents via Tavily (cached where possible).
-  3. Run P1Chain (single-attribute prompt | LLM | parser) once per cell.
-  4. Gate low-confidence cells to null (handled inside chain's parser).
-  5. Assemble EntityRecords for the Output Layer.
+    P2-V2: for each entity      -> retrieve once, run entity_match once,
+                                    run extraction once for ALL target
+                                    attributes, fuse per attribute.
+    P1:    for each (entity, attribute) cell -> retrieve once for that
+                                    cell, run the combined entity-check +
+                                    extraction call once, fuse once.
 
-Key difference from Pipeline 2:
-  - P2: one retrieval + one LLM call per entity (holistic, record-oriented).
-  - P1: one retrieval + one LLM call per (entity, attribute) cell.
-    More Tavily calls, but each retrieval is targeted to one attribute,
-    which should yield higher-precision sources for difficult attributes.
-
-Retrieval count: n_entities × n_unfilled_attributes (vs n_entities in P2).
-Caching is therefore critical — configure TavilyRetriever with a cache_dir.
+Per-cell CellRecords are grouped back into one EntityRecord per entity
+(models.EntityRecord) purely so the Output Layer can consume P1 results
+the same way it consumes P2's — assemble()/write_all() only look at
+entity_name + fused_cells.
 """
 
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from input_layer.models import AttributeSchema, Entity, TableSpec
-from web_retrieval.retriever import (
-    TavilyRetriever,
-    RetrievalResult,
-)
-from web_retrieval.web_retrieval import format_context_for_prompt
-from web_retrieval.query_builder import QueryConfig, build_cell_query
+from web_retrieval.retriever import ExaRetriever, RetrievalResult
+from web_retrieval.web_retrieval import format_context_for_prompt, retrieve_for_cells
+from web_retrieval.query_builder import QueryConfig
 
-from .chain import DEFAULT_CONFIDENCE_THRESHOLD, P1Chain, fusion_method
-from .models import EntityRecord, FusedCell
+from .extraction import CellExtractionChain
+from .fusion import FusionRunner, resolve_cell
+from .helpers import resolver_name_for
+from .models import CellRecord, EntityRecord, FusedCell
 
 logger = logging.getLogger(__name__)
 
+DEFAULT_CONFIDENCE_THRESHOLD = 0.5
+
+CellKey = Tuple[str, str]  # (entity_name, attr_key)
+
+
+def _cell_key(entity_name: str, attr_key: str) -> CellKey:
+    return (entity_name, attr_key)
+
 
 # ---------------------------------------------------------------------------
-# Null-fill helpers
+# Null-fill helper
 # ---------------------------------------------------------------------------
 
 def _null_cell_on_retrieval_error(
+    entity: Entity,
     attr: AttributeSchema,
-    reason: str,
-) -> FusedCell:
-    return FusedCell.null(
+    retrieval_result: RetrievalResult,
+    error_msg: str,
+) -> CellRecord:
+    record = CellRecord(
+        entity_name=entity.name,
         attr_key=attr.key,
-        fusion_method=fusion_method(attr.attr_type),
-        reason=reason,
+        retrieval_query=retrieval_result.query,
+        retrieval_cached=retrieval_result.cached,
+        retrieval_time_ms=retrieval_result.retrieval_time_ms,
+        error=error_msg,
     )
-
-
-def _null_cell_on_chain_error(
-    attr: AttributeSchema,
-    reason: str,
-) -> FusedCell:
-    return FusedCell.null(
+    record.fused_cell = FusedCell.null(
         attr_key=attr.key,
-        fusion_method=fusion_method(attr.attr_type),
-        reason=reason,
+        resolver=resolver_name_for(attr),
+        fusion_reason="Retrieval error",
     )
+    return record
 
 
 # ---------------------------------------------------------------------------
@@ -76,132 +80,73 @@ def _process_cell(
     entity: Entity,
     attr: AttributeSchema,
     all_attrs: List[AttributeSchema],
-    retriever: TavilyRetriever,
+    retrieval_result: RetrievalResult,
     entity_type: str,
-    chain: P1Chain,
-    confidence_threshold: float,
+    extraction_chain: CellExtractionChain,
+    fusion_runner: FusionRunner,
     top_k_context: int,
-    query_config: QueryConfig,
-) -> tuple[FusedCell, RetrievalResult]:
-    """
-    Retrieve + extract for a single (entity, attribute) cell.
+) -> CellRecord:
+    """Run the single extraction stage + fusion for one (entity, attribute) cell."""
 
-    Returns (FusedCell, RetrievalResult) so the caller can accumulate
-    retrieval provenance per entity even when cells fail independently.
-    """
-    attr_key_map = {a.key: a for a in all_attrs}
-
-    # --- 1. Build attribute-specific query ---
-    query = build_cell_query(
-        entity=entity,
-        attr=attr,
-        attr_key_map=attr_key_map,
-        config=query_config,
-    )
-
-    # --- 2. Retrieve ---
-    retrieval_result: RetrievalResult = retriever.search(query)
-
+    # ── Retrieval error gate ────────────────────────────────────────────────
     if retrieval_result.error:
         logger.warning(
-            "Retrieval error for (%r, %r): %s",
-            entity.name, attr.key, retrieval_result.error,
+            "Retrieval error for %r/%s: %s", entity.name, attr.key, retrieval_result.error,
         )
-        return (
-            _null_cell_on_retrieval_error(
-                attr, f"Retrieval error: {retrieval_result.error}"
-            ),
-            retrieval_result,
+        return _null_cell_on_retrieval_error(
+            entity, attr, retrieval_result, f"Retrieval error: {retrieval_result.error}",
         )
 
-    docs           = retrieval_result.top_k(top_k_context)
-    source_url_map = {i + 1: doc.url for i, doc in enumerate(docs)}
-    context        = format_context_for_prompt(retrieval_result, top_k=top_k_context)
+    record = CellRecord(
+        entity_name=entity.name,
+        attr_key=attr.key,
+        retrieval_query=retrieval_result.query,
+        retrieval_cached=retrieval_result.cached,
+        retrieval_time_ms=retrieval_result.retrieval_time_ms,
+    )
 
-    # --- 3. Run chain ---
-    try:
-        result = chain.run(
-            entity=entity,
-            attr=attr,
-            all_attrs=all_attrs,
-            context=context,
-            entity_type=entity_type,
-            source_url_map=source_url_map,
-            confidence_threshold=confidence_threshold,
+    full_context = format_context_for_prompt(retrieval_result, top_k=top_k_context)
+    record.retrieval_context = full_context
+
+    # ── Stage: combined entity-check + extraction ──────────────────────────
+    extraction = extraction_chain.run(
+        entity=entity,
+        attr=attr,
+        all_attrs=all_attrs,
+        context=full_context,
+        entity_type=entity_type,
+    )
+    record.extraction        = extraction
+    record.prompt            = extraction.prompt
+    record.llm_input_tokens  += extraction.llm_input_tokens
+    record.llm_output_tokens += extraction.llm_output_tokens
+    record.llm_cost_usd      += extraction.llm_cost_usd
+
+    if extraction.error:
+        logger.error("Extraction failed for %r/%s: %s", entity.name, attr.key, extraction.error)
+        record.error = f"Extraction error: {extraction.error}"
+        record.fused_cell = FusedCell.null(
+            attr_key=attr.key,
+            resolver=resolver_name_for(attr),
+            fusion_reason=record.error,
         )
-        fused_cell = result.fused_cells[attr.key]
-        return fused_cell, retrieval_result
+        return record
 
-    except Exception as e:
-        logger.error(
-            "Chain failed for (%r, %r): %s", entity.name, attr.key, e
-        )
-        return (
-            _null_cell_on_chain_error(attr, f"Chain error: {e}"),
-            retrieval_result,
-        )
+    # ── Stage: fusion (drops conflict candidates, then PyDI/local resolve) ─
+    record.fused_cell = resolve_cell(
+        fusion_runner,
+        entity_name=entity.name,
+        attr=attr,
+        candidates=extraction.candidates,
+    )
 
+    logger.info(
+        "Cell %r/%s | filled=%s | resolver=%s",
+        entity.name, attr.key,
+        not record.fused_cell.is_null, record.fused_cell.resolver,
+    )
 
-# ---------------------------------------------------------------------------
-# Per-entity processing
-# ---------------------------------------------------------------------------
-
-def _process_entity(
-    entity: Entity,
-    attributes: List[AttributeSchema],
-    retriever: TavilyRetriever,
-    entity_type: str,
-    chain: P1Chain,
-    confidence_threshold: float,
-    top_k_context: int,
-    query_config: QueryConfig,
-) -> tuple[EntityRecord, Dict[str, RetrievalResult]]:
-    """
-    Run P1 over all unfilled cells for one entity.
-
-    Returns (EntityRecord, cell_retrieval_results) where
-    cell_retrieval_results maps attr_key -> RetrievalResult for
-    output provenance.
-    """
-    record = EntityRecord(entity_name=entity.name)
-    cell_retrievals: Dict[str, RetrievalResult] = {}
-
-    target_attrs = [a for a in attributes if not entity.is_prefilled(a.key)]
-
-    if not target_attrs:
-        logger.info("All attributes prefilled for %r — skipping.", entity.name)
-        return record, cell_retrievals
-
-    for attr in target_attrs:
-        fused_cell, retrieval_result = _process_cell(
-            entity=entity,
-            attr=attr,
-            all_attrs=attributes,
-            retriever=retriever,
-            entity_type=entity_type,
-            chain=chain,
-            confidence_threshold=confidence_threshold,
-            top_k_context=top_k_context,
-            query_config=query_config,
-        )
-        record.fused_cells[attr.key] = fused_cell
-        cell_retrievals[attr.key]    = retrieval_result
-
-        # Accumulate tokens + cost from each cell call
-        # (chain.run() returns a ChainResult; re-run to get them if needed)
-        # Token accumulation is handled below via record fields — see note.
-
-    # Aggregate retrieval timing from the last cell as a representative value.
-    # Full per-cell timing is available in cell_retrievals for the output JSON.
-    if cell_retrievals:
-        last = next(reversed(cell_retrievals.values()))
-        record.retrieval_query     = last.query   # last cell's query (representative)
-        record.retrieval_cached    = all(r.cached for r in cell_retrievals.values())
-        record.retrieval_time_ms   = sum(
-            r.retrieval_time_ms for r in cell_retrievals.values()
-        )
-
-    return record, cell_retrievals
+    return record
 
 
 # ---------------------------------------------------------------------------
@@ -210,91 +155,108 @@ def _process_entity(
 
 def run_pipeline1(
     spec: TableSpec,
-    retriever: TavilyRetriever,
+    retriever: ExaRetriever,
     *,
+    retrieval_results: Optional[Dict[CellKey, RetrievalResult]] = None,
     llm_provider: str = "openrouter",
     model: Optional[str] = None,
     confidence_threshold: float = DEFAULT_CONFIDENCE_THRESHOLD,
     top_k_context: int = 5,
     query_config: Optional[QueryConfig] = None,
-) -> tuple[Dict[str, EntityRecord], Dict[str, Dict[str, RetrievalResult]]]:
+) -> Dict[str, EntityRecord]:
     """
-    Run Pipeline 1 over all entities in the TableSpec.
+    Run Pipeline 1 over every missing cell in the TableSpec.
 
-    Parameters
-    ----------
-    spec:
-        Normalised TableSpec from the input layer.
-    retriever:
-        Configured TavilyRetriever (shared with other pipelines).
-        Use a cache_dir — P1 makes n_entities × n_attributes Tavily calls.
-    llm_provider:
-        "openrouter" (default), "openai", or "anthropic".
-    model:
-        Override the provider's default model.
-    confidence_threshold:
-        Cells with confidence below this are set to null (default 0.5).
-    top_k_context:
-        Number of retrieved documents to include per cell prompt.
-    query_config:
-        Optional QueryConfig to tune per-cell query construction.
+    ASSUMPTION (flagged, verify against your Web Retrieval Module, same
+    caveat as p2_v2/runner.py's _build_published_dates note): this assumes
+    web_retrieval.web_retrieval.retrieve_for_cells returns a mapping keyed
+    by (entity.name, attr.key) tuples, mirroring how retrieve_for_entities
+    is keyed by entity.name alone. If your actual implementation keys
+    cells differently (e.g. a composed string "entity::attr"), adjust
+    _cell_key()/the lookup below — it's the only place that assumption is
+    used.
 
-    Returns
-    -------
-    (records, all_cell_retrievals)
-
-    records:
-        Dict mapping entity_name -> EntityRecord.
-    all_cell_retrievals:
-        Dict mapping entity_name -> {attr_key -> RetrievalResult}.
-        Passed to run_p1.py for full retrieval provenance in the output JSON.
+    Returns one EntityRecord per entity (Output-Layer-compatible shape),
+    each carrying the per-cell CellRecords under `.cells` and the
+    flattened `.fused_cells` used by assemble()/write_all().
     """
-    chain = P1Chain(provider=llm_provider, model=model)
-    cfg   = query_config or QueryConfig()
+    extraction_chain = CellExtractionChain(provider=llm_provider, model=model)
+    fusion_runner     = FusionRunner(confidence_threshold=confidence_threshold)
 
     logger.info(
         "Pipeline 1 start | provider=%s | model=%s | entities=%d | attributes=%d"
-        " | confidence_threshold=%.2f | expected_calls=%d",
-        chain.provider, chain.model,
+        " | confidence_threshold=%.2f",
+        extraction_chain.provider, extraction_chain.model,
         spec.n_entities, spec.n_attributes, confidence_threshold,
-        len(spec.cells_to_fill()),
     )
 
-    records: Dict[str, EntityRecord]                        = {}
-    all_cell_retrievals: Dict[str, Dict[str, RetrievalResult]] = {}
+    if retrieval_results is None:
+        cfg = query_config or QueryConfig()
+        retrieval_results = retrieve_for_cells(spec, retriever, config=cfg)
+
+    entity_records: Dict[str, EntityRecord] = {
+        entity.name: EntityRecord(entity_name=entity.name) for entity in spec.entities
+    }
 
     for entity in spec.entities:
-        record, cell_retrievals = _process_entity(
-            entity=entity,
-            attributes=spec.attributes,
-            retriever=retriever,
-            entity_type=spec.entity_type,
-            chain=chain,
-            confidence_threshold=confidence_threshold,
-            top_k_context=top_k_context,
-            query_config=cfg,
-        )
-        records[entity.name]             = record
-        all_cell_retrievals[entity.name] = cell_retrievals
+        target_attrs = [a for a in spec.attributes if not entity.is_prefilled(a.key)]
+        if not target_attrs:
+            logger.info("All attributes prefilled for %r — skipping.", entity.name)
+            continue
 
-    # --- Summary metrics ---
+        for attr in target_attrs:
+            key = _cell_key(entity.name, attr.key)
+            retrieval_result = retrieval_results.get(key)
+            if retrieval_result is None:
+                logger.warning(
+                    "No retrieval result found for cell %r/%s — treating as retrieval error.",
+                    entity.name, attr.key,
+                )
+                cell = _null_cell_on_retrieval_error(
+                    entity, attr,
+                    RetrievalResult(query="", results=[], cached=False, retrieval_time_ms=0.0,
+                                     error="No retrieval result available for this cell."),
+                    "No retrieval result available for this cell.",
+                )
+            else:
+                cell = _process_cell(
+                    entity=entity,
+                    attr=attr,
+                    all_attrs=spec.attributes,
+                    retrieval_result=retrieval_result,
+                    entity_type=spec.entity_type,
+                    extraction_chain=extraction_chain,
+                    fusion_runner=fusion_runner,
+                    top_k_context=top_k_context,
+                )
+
+            rec = entity_records[entity.name]
+            rec.cells[attr.key]       = cell
+            rec.fused_cells[attr.key] = cell.fused_cell
+            rec.llm_input_tokens     += cell.llm_input_tokens
+            rec.llm_output_tokens    += cell.llm_output_tokens
+            rec.llm_cost_usd         += cell.llm_cost_usd
+            if cell.error and not rec.error:
+                # Keep the first cell-level error visible at the entity level
+                # without masking that other cells for this entity may have
+                # succeeded independently.
+                rec.error = f"{attr.key}: {cell.error}"
+
     total_filled = sum(
-        sum(1 for c in r.fused_cells.values() if not c.is_null)
-        for r in records.values()
+        sum(1 for c in r.fused_cells.values() if c is not None and not c.is_null)
+        for r in entity_records.values()
     )
-    total_cells  = sum(len(r.fused_cells) for r in records.values())
-    total_in     = sum(r.llm_input_tokens  for r in records.values())
-    total_out    = sum(r.llm_output_tokens for r in records.values())
-    total_cost   = sum(r.llm_cost_usd      for r in records.values())
-    total_tavily = sum(
-        len(cr) for cr in all_cell_retrievals.values()
-    )
+    total_cells = sum(len(r.fused_cells) for r in entity_records.values())
+    total_in    = sum(r.llm_input_tokens  for r in entity_records.values())
+    total_out   = sum(r.llm_output_tokens for r in entity_records.values())
+    total_cost  = sum(r.llm_cost_usd      for r in entity_records.values())
 
     logger.info(
         "Pipeline 1 complete | provider=%s | filled=%d/%d"
-        " | tavily_calls=%d | tokens in=%d out=%d | total_cost=$%.4f",
-        chain.provider, total_filled, total_cells,
-        total_tavily, total_in, total_out, total_cost,
+        " | tokens in=%d out=%d | total_cost=$%.4f",
+        extraction_chain.provider,
+        total_filled, total_cells,
+        total_in, total_out, total_cost,
     )
 
-    return records, all_cell_retrievals
+    return entity_records

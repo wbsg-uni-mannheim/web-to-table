@@ -1,137 +1,146 @@
 """
 models.py
 
-Output dataclasses for Pipeline 2.
-
-CandidateValue  — one extracted value from a single source document.
-FusedCell       — final resolved value for one (entity, attribute) cell.
-EntityRecord    — all fused cells for one entity, with retrieval + LLM provenance.
-
-These are the only types that cross module boundaries within p2_record_oriented.
-The Output Layer consumes EntityRecord via  in runner.py.
+Pydantic models for Pipeline 2 V2 — three-stage pipeline:
+    1. entity_match.py  — LLM filters sources to those describing the target entity
+    2. extraction.py    — LLM extracts + normalises candidates from all sources
+    3. fusion.py        — deterministic per-attribute fusion (no LLM call)
 """
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field
 
-from input_layer.models import CellValue
 
-VALID_FUSION_METHODS = {"majority_vote", "recency_precision", "recency"}
-
+MatchStatus = Literal["match", "conflict", "no_signal"]
 
 # ---------------------------------------------------------------------------
-# CandidateValue
+# Entity Matching Models
+# ---------------------------------------------------------------------------
+
+class SourceMatch(BaseModel):
+    """
+    Match decision for one source document (output of entity_match.py).
+    """
+    source_index:       int
+    source_url:         str
+    match_status:       MatchStatus
+    confidence:         float = Field(ge=0.0, le=1.0)
+    conflict_reason:    str = ""
+
+    @property
+    def is_match(self) -> bool:
+        """Only 'conflict' sources are dropped; 'match' and 'no_signal' pass through."""
+        return self.match_status != "conflict"
+
+class EntityMatchResult(BaseModel):
+    """
+    Output of entity_match.py: per-source match decisions for one entity.
+    """
+    source_matches:     List[SourceMatch] = Field(default_factory=list)
+    prompt:             Optional[str] = None
+    llm_input_tokens:   int   = 0
+    llm_output_tokens:  int   = 0
+    llm_cost_usd:       float = 0.0
+    error:              Optional[str] = None
+
+    @property
+    def matching_indices(self) -> set[int]:
+        return {m.source_index for m in self.source_matches if m.is_match}
+
+# ---------------------------------------------------------------------------
+# Extraction Models
 # ---------------------------------------------------------------------------
 
 class CandidateValue(BaseModel):
     """
-    A single value extracted from one source document.
+    One normalised candidate value from a single source document.
+    Mirrors P2-V1's CandidateValue for Output Layer compatibility.
     """
-    source_index: int                                           # 1-based, matching [Source N] in the prompt
-    source_url: str
-    raw_value: Any                                              # as extracted, before semantic normalisation
-    unit: Optional[str] = None
-    timestamp: Optional[str] = None                             # e.g. "2026", "Q1 2026"
+    source_index: int
+    source_url:   str
+    value:        Any            # semantically normalised by the LLM at extraction time
+    unit:         Optional[str] = None
+    timestamp:    Optional[str] = None   # in-text year the LLM extracted (data's own date)
+    rationale:    str = ""
+    match_status: Optional[MatchStatus] = None   # "match" | "no_signal" — set post-hoc
 
+class ExtractionResult(BaseModel):
+    """
+    Output of extraction.py.
+    Maps attr_key -> list of normalised candidates across all retrieved sources.
+    """
+    attributes:        Dict[str, List[CandidateValue]] = Field(default_factory=dict)
+    prompt:            Optional[str] = None
+    llm_input_tokens:  int   = 0
+    llm_output_tokens: int   = 0
+    llm_cost_usd:      float = 0.0
+    error:             Optional[str] = None
 
 # ---------------------------------------------------------------------------
-# FusedCell
+# Fusion Models
 # ---------------------------------------------------------------------------
 
 class FusedCell(BaseModel):
     """
-    The final resolved value for one (entity, attribute) cell.
-
-    value is None when:
-      - no source provided the information,
-      - sources conflicted irreconcilably, or
-      - confidence fell below the configured threshold.
+    Final resolved value for one (entity, attribute) cell.
     """
-    attr_key: str
-    value: Any                                                      # null-able; semantically normalised by LLM
-    confidence: float = Field(ge=0.0, le=1.0)
-    fusion_method: str
-    rationale: str                                                  # one-sentence explanation from LLM
-    winning_source_url: Optional[str] = None
-    candidates: List[CandidateValue] = Field(default_factory=list)
-    null_reason: Optional[str] = None                               # set whenever value is None
-
-    @field_validator("fusion_method")
-    @classmethod
-    def check_fusion_method(cls, v: str) -> str:
-        if v not in VALID_FUSION_METHODS:
-            raise ValueError(
-                f"fusion_method must be one of {VALID_FUSION_METHODS}, got {v!r}"
-            )
-        return v
-    
-    @classmethod
-    def null(
-        cls,
-        *,
-        attr_key: str,
-        fusion_method: str,
-        reason: str,
-    ) -> "FusedCell":
-        return cls(
-            attr_key=attr_key,
-            value=None,
-            confidence=0.0,
-            fusion_method=fusion_method,
-            rationale=reason,
-            winning_source_url=None,
-            null_reason=reason,
-        )
-
-    @model_validator(mode="after")
-    def null_reason_required_when_null(self) -> FusedCell:
-        if self.value is None and not self.null_reason:
-            raise ValueError("null_reason must be set when value is None")
-        return self
+    attr_key:            str
+    value:               Any
+    confidence:          float = Field(ge=0.0, le=1.0)
+    resolver:            str
+    fusion_reason:       str = ""
+    winning_source_url:  Optional[str] = None
+    candidates:          List[CandidateValue] = Field(default_factory=list)
 
     @property
     def is_null(self) -> bool:
         return self.value is None
 
-    def to_cell_value(self) -> CellValue:
-        """Convert to a CellValue for TableSpec injection."""
-        return CellValue(
-            value=self.value,
-            source=self.winning_source_url or "pipeline2",
-            confidence=self.confidence,
-        )
+    @classmethod
+    def null(cls, *, attr_key: str, resolver: str, fusion_reason: str) -> "FusedCell":
+        return cls(attr_key=attr_key, 
+                   value=None, 
+                   confidence=0.0,
+                   resolver=resolver, 
+                   fusion_reason=fusion_reason
+                   )
 
 
 # ---------------------------------------------------------------------------
-# EntityRecord
+# Per-entity record
 # ---------------------------------------------------------------------------
 
 class EntityRecord(BaseModel):
     """
-    All fused cells for one entity, plus retrieval and LLM provenance.
+    Complete P2-V2 output for one entity.
+    Carries all stage provenance so failures can be traced to a specific step.
     """
-    entity_name: str
-    fused_cells: Dict[str, FusedCell] = Field(default_factory=dict)
-    retrieval_query: str = ""
-    retrieval_cached: bool = False
+    entity_name:      str
+    fused_cells:      Dict[str, FusedCell] = Field(default_factory=dict)
+
+    # Stage provenance
+    entity_match: Optional[EntityMatchResult] = None
+    extraction:   Optional[ExtractionResult]  = None
+
+    # Retrieval provenance (mirrors P2-V1)
+    retrieval_query:   str   = ""
+    retrieval_cached:  bool  = False
     retrieval_time_ms: float = 0.0
-    llm_input_tokens: int = 0
-    llm_output_tokens: int = 0
-    llm_cost_usd: float = 0.0
-    error: Optional[str] = None
-    prompt: Optional[str] = None                                            # exact prompt string sent to the LLM
-    retrieval_context: Optional[str] = None                                 # formatted source docs injected into prompt
 
-# ---------------------------------------------------------------------------
-# ChainResult
-# ---------------------------------------------------------------------------
+    # Aggregate token / cost stats
+    llm_input_tokens:  int   = 0
+    llm_output_tokens: int   = 0
+    llm_cost_usd:      float = 0.0
 
-class ChainResult(BaseModel):
-    fused_cells: Dict[str, FusedCell]
-    input_tokens: int
-    output_tokens: int
-    cost_usd: float
-    prompt: str
+    # Debug
+    prompt:            Optional[str] = None
+    retrieval_context: Optional[str] = None
+    error:             Optional[str] = None
+
+    @property
+    def total_llm_cost_usd(self) -> float:
+        stages = [self.extraction, self.entity_match]
+        return sum(s.llm_cost_usd for s in stages if s is not None)

@@ -1,13 +1,10 @@
 """
-Stateless validation helpers for the Input Layer.
-
-Each function raises InputValidationError with structured metadata on
-failure and returns None on success.  No side effects.
+Validation helpers for the Input Layer.
 """
 
 from __future__ import annotations
 
-from typing import Any, List, Set
+from typing import Any, List, Optional, Set
 
 from .models import AttributeType, normalize_key
 
@@ -25,10 +22,27 @@ class InputValidationError(ValueError):
 
 
 # ---------------------------------------------------------------------------
+# Missing value handling
+# ---------------------------------------------------------------------------
+# Only one thing means "no value": JSON null (Python None).
+# Any other strings indicating confirmed-null is rejected at validation time.
+
+_MISSING_STRINGS = {"", "n/a", "na", "unknown", "-"}
+
+def is_missing_placeholder(value: Any) -> bool:
+    """
+    True for strings that look like a hand-written 'no value' stand-in.
+    Does not match None as None is the one legitimate way to say 'no value'.
+    """
+    return isinstance(value, str) and value.strip().lower() in _MISSING_STRINGS
+
+
+# ---------------------------------------------------------------------------
 # Attribute type
 # ---------------------------------------------------------------------------
 
 def validate_attribute_type(attr_type: str, field: str) -> None:
+    """attr_type must be a valid AttributeType."""
     try:
         AttributeType(attr_type.lower())
     except Exception:
@@ -41,11 +55,10 @@ def validate_attribute_type(attr_type: str, field: str) -> None:
 
 # ---------------------------------------------------------------------------
 # Duplicate checks
-# (called internally by validate_schema / validate_entity_list, but also
-#  exported so callers can invoke them independently if needed)
 # ---------------------------------------------------------------------------
 
 def validate_no_duplicate_entities(names: List[str]) -> None:
+    """Entity names (case-insensitive) must not be duplicates."""
     seen: Set[str] = set()
     for name in names:
         key = name.strip().lower()
@@ -58,7 +71,7 @@ def validate_no_duplicate_entities(names: List[str]) -> None:
 
 def validate_no_duplicate_attribute_keys(keys: List[str]) -> None:
     """
-    keys may be raw attribute names or already-normalized keys;
+    Keys may be raw attribute names or already-normalized keys;
     normalization is applied defensively before comparison.
     """
     seen: Set[str] = set()
@@ -76,6 +89,7 @@ def validate_no_duplicate_attribute_keys(keys: List[str]) -> None:
 # ---------------------------------------------------------------------------
 
 def validate_schema(schema: Any) -> None:
+    """Schema must be a valid list of attribute descriptors."""
     if not isinstance(schema, list):
         raise InputValidationError(
             "schema must be a list of attribute descriptors.",
@@ -114,11 +128,29 @@ def validate_schema(schema: Any) -> None:
     ])
 
 
+def attribute_keys_from_schema(schema: List[Any]) -> Set[str]:
+    """
+    Derive the set of normalized attribute keys a schema will produce,
+    the same way the Normalizer's _coerce_attribute()/AttributeSchema
+    derivation will. Used to check that an entity's prefilled 'values'
+    only reference attributes that actually exist in the schema.
+    """
+    return {
+        normalize_key(a["name"] if isinstance(a, dict) else a)
+        for a in schema
+    }
+
+
 # ---------------------------------------------------------------------------
 # Entity list
 # ---------------------------------------------------------------------------
 
-def validate_entity_list(entities: Any) -> None:
+def validate_entity_list(entities: Any, attr_keys: Optional[Set[str]] = None) -> None:
+    """
+    Validate a flat entity list, where each entity is either a bare name
+    (str) or a dict with a required 'name' and an optional 'values' dict
+    of already-known cell values (Type II input).
+    """
     if not isinstance(entities, list):
         raise InputValidationError(
             "entities must be a list.", field="entities", value=entities,
@@ -141,6 +173,32 @@ def validate_entity_list(entities: Any) -> None:
                     f"Entity dict at index {i} is missing a non-empty 'name'.",
                     field=f"entities[{i}]", value=e,
                 )
+            if "values" in e:
+                values = e["values"]
+                if not isinstance(values, dict):
+                    raise InputValidationError(
+                        f"Entity '{e['name']}' at index {i}: 'values' must be a dict.",
+                        field=f"entities[{i}].values", value=values,
+                    )
+                if attr_keys is not None:
+                    unknown = {normalize_key(k) for k in values.keys()} - attr_keys
+                    if unknown:
+                        raise InputValidationError(
+                            f"Entity '{e['name']}' contains unknown attributes in "
+                            f"'values': {sorted(unknown)}.",
+                            field=f"entities[{i}].values", value=unknown,
+                        )
+                placeholder_keys = [
+                    k for k, v in values.items() if is_missing_placeholder(v)
+                ]
+                if placeholder_keys:
+                    raise InputValidationError(
+                        f"Entity '{e['name']}' uses placeholder string(s) for "
+                        f"{sorted(placeholder_keys)}. Use JSON null for a confirmed "
+                        f"'no value' cell, or omit the key entirely to leave it "
+                        f"unfilled — do not use \"\", \"N/A\", \"unknown\", or \"-\".",
+                        field=f"entities[{i}].values", value=placeholder_keys,
+                    )
         else:
             raise InputValidationError(
                 f"Entity at index {i} must be a string or dict.",
@@ -153,49 +211,3 @@ def validate_entity_list(entities: Any) -> None:
         for e in entities
     ]
     validate_no_duplicate_entities(names)
-
-
-# ---------------------------------------------------------------------------
-# Partial table
-# ---------------------------------------------------------------------------
-
-def validate_partial_table(table: Any) -> None:
-    if not isinstance(table, dict):
-        raise InputValidationError(
-            "partial_table must be a dict with 'schema' and 'entities'.",
-            field="partial_table", value=table,
-        )
-    if "schema" not in table:
-        raise InputValidationError(
-            "Missing 'schema' in partial_table.", field="partial_table.schema",
-        )
-    if "entities" not in table:
-        raise InputValidationError(
-            "Missing 'entities' in partial_table.", field="partial_table.entities",
-        )
-
-    # Reuse full schema and entity-list validators — catches empty lists,
-    # malformed entries, duplicate keys, and invalid attribute types before
-    # we attempt to build attr_keys below.
-    validate_schema(table["schema"])
-    validate_entity_list(table["entities"])
-
-    attr_keys: Set[str] = {
-        normalize_key(a["name"] if isinstance(a, dict) else a)
-        for a in table["schema"]
-    }
-
-    for i, row in enumerate(table["entities"]):
-        # Shape already guaranteed by validate_entity_list above.
-        values = row.get("values", {}) if isinstance(row, dict) else {}
-        if not isinstance(values, dict):
-            raise InputValidationError(
-                "'values' must be a dict.",
-                field=f"partial_table.entities[{i}].values",
-            )
-        unknown = {normalize_key(k) for k in values.keys()} - attr_keys
-        if unknown:
-            raise InputValidationError(
-                f"Row '{row['name']}' contains unknown attributes: {sorted(unknown)}.",
-                field=f"partial_table.entities[{i}].values", value=unknown,
-            )

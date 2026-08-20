@@ -10,7 +10,14 @@ python scripts/run_p2_v2.py `
     --input berlin_type_i.json `
     --output berlin_results.json `
     --provider openrouter `
-    --model tencent/hy3:free
+    --model poolside/laguna-m.1:free
+
+python scripts/run_p2_v2.py `
+    --dataset city `
+    --input subset_type_i.json `
+    --output subset_type_i_results.json `
+    --provider openrouter `
+    --model poolside/laguna-m.1:free
 """
 
 from __future__ import annotations
@@ -249,7 +256,7 @@ def main() -> None:
         "  provider=%s | model=%s | top_k=%d | confidence=%.2f | match_threshold=%.2f",
         args.provider, args.model, args.top_k, args.confidence, args.match_threshold,
     )
-    from pipelines.p2_v2 import run_pipeline2_v2
+    from pipelines.p2_record_oriented import run_pipeline2_v2
 
     started_at = datetime.now(timezone.utc)
 

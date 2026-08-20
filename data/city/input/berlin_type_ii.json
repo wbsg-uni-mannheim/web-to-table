@@ -5,8 +5,14 @@
     {
       "name": "Berlin",
       "values": {
-        "country": "Germany",
-        "population": 3.685
+        "country": "Germany"
+      }
+    },
+    {
+      "name": "Berlin (New Hampshire)",
+      "values": {
+        "country": "United States",
+        "population": 0.009
       }
     }
   ]

@@ -58,10 +58,7 @@ Classify each source as:
 
 For each source also record:
 - confidence: 0.0-1.0, reflecting how certain you are in the classification.
-- match_reason: a compact (one sentence) explaining the decision, referencing the
-  specific text that drove it.
-- found_identifier: the exact identifier found in the source that drove
-  your decision, null if there's nothing specific to point to.
+- conflict_reason: a compact (one sentence) explaining the conflict reason if any.
 
 Return ONLY JSON (no markdown fences, no commentary):
 {{
@@ -71,8 +68,7 @@ Return ONLY JSON (no markdown fences, no commentary):
       "source_url": "<str>",
       "match_status": "match"|"conflict"|"no_signal",
       "confidence": <float>,
-      "match_reason": "<str>",
-      "found_identifier": <str|null>
+      "conflict_reason": "<str>"
     }}
   ]
 }}
@@ -121,8 +117,7 @@ class _MatchOut(BaseModel):
     source_url:       str
     match_status:     str  # "match" | "conflict" | "no_signal"
     confidence:       float
-    match_reason:     str = ""
-    found_identifier: Optional[str] = None
+    conflict_reason:  str = ""
 
 
 class _EntityMatchOut(BaseModel):
@@ -224,8 +219,7 @@ class EntityMatchChain:
                 source_url=m.source_url,
                 match_status=m.match_status,
                 confidence=m.confidence,
-                match_reason=m.match_reason,
-                found_identifier=m.found_identifier,
+                conflict_reason=m.conflict_reason
             )
             for m in llm_out.source_matches
         ]

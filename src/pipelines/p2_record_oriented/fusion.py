@@ -1,12 +1,27 @@
 """
 fusion.py
 
-Stage 3 of P2-V2: fusion via PyDI's DataFusionEngine/DataFusionStrategy.
+Stage 3 of P2-V2: fusion.
+
+Two resolution paths:
+  1. "most_recent" attributes — resolved directly in Python (see
+     _resolve_most_recent). PyDI's built-in most_recent() sorts `values`
+     itself as dates (confirmed via inspect: "Select the most recent date
+     value", **kwargs explicitly ignored) — it has no mechanism to pick a
+     VALUE based on a SEPARATE timestamp column. Since CandidateValue
+     already carries `timestamp` per candidate, resolving recency ourselves
+     is simpler and correctness-verified, rather than forcing a
+     value-vs-date mismatch through PyDI's engine.
+  2. All other resolvers (median, voting, average, longest_string,
+     most_complete, weighted_voting, prefer_higher_trust) — these operate
+     on the candidate VALUES directly (or a trust column), which matches
+     what PyDI's DataFusionEngine expects, so those still go through PyDI.
 """
 
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 import pandas as pd
@@ -15,7 +30,6 @@ from PyDI.fusion import (
     DataFusionStrategy,
     DataFusionEngine,
     median,
-    most_recent,
     voting,
     weighted_voting,
     prefer_higher_trust,
@@ -30,11 +44,11 @@ from .helpers import resolver_name_for, TYPE_DEFAULT_RESOLVER
 
 logger = logging.getLogger(__name__)
 
+# NOTE: most_recent intentionally excluded — handled locally, never sent to PyDI.
 _RESOLVER_MAP = {
     "majority_vote":        voting,
     "voting":               voting,
     "median":               median,
-    "most_recent":          most_recent,
     "weighted_voting":      weighted_voting,
     "prefer_higher_trust":  prefer_higher_trust,
     "longest_string":       longest_string,
@@ -42,8 +56,6 @@ _RESOLVER_MAP = {
     "average":              average,
 }
 
-# Resolvers needing a trust_key kwarg — now resolved to a PER-ATTRIBUTE column
-# (f"{attr_key}__trust"), not a single shared column. See _build_dataframe.
 _TRUST_BASED_RESOLVERS = {"prefer_higher_trust", "weighted_voting"}
 
 NULL_REASON_NOT_IN_SOURCES = "not_in_sources"
@@ -52,21 +64,18 @@ NULL_REASON_NO_CONSENSUS   = "no_consensus"
 
 
 def _trust_score(match_status: Optional[str]) -> float:
-    """
-    Placeholder trust signal — currently match_status only (match=1.0,
-    no_signal=0.5). Multi-factor trust (entity-match confidence × source
-    reliability × recency × validator confidence) needs SourceMatch data
-    threaded into FusionRunner.run(), which it doesn't currently receive.
-    TODO: extend FusionRunner.run() to accept EntityMatchResult alongside
-    candidates once that design is settled.
-    """
     return {"match": 1.0, "no_signal": 0.5}.get(match_status or "", 0.5)
 
 
 def _resolver_fn_name(schema: AttributeSchema) -> str:
-    """Resolve to a name guaranteed to exist in _RESOLVER_MAP."""
+    """
+    Resolve schema.fusion_resolver to a usable name. "most_recent" is a
+    valid return value here even though it's absent from _RESOLVER_MAP —
+    callers must check for it BEFORE looking it up in _RESOLVER_MAP (see
+    FusionRunner.run's bucketing).
+    """
     name = resolver_name_for(schema)
-    if name in _RESOLVER_MAP:
+    if name == "most_recent" or name in _RESOLVER_MAP:
         return name
     logger.warning(
         "Unknown fusion_resolver %r for attribute %r — falling back to type default.",
@@ -76,33 +85,96 @@ def _resolver_fn_name(schema: AttributeSchema) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Dataset construction
+# Timestamp parsing — for the local most_recent path
+# ---------------------------------------------------------------------------
+
+def _parse_timestamp(ts: Optional[str]) -> Optional[datetime]:
+    """
+    Parse a candidate's timestamp string into a comparable datetime.
+    Handles bare years ("2024"), year-month, and ISO-like full dates
+    ("2025-12-31"). Returns None if unparseable so the candidate is
+    excluded from recency comparison rather than crashing or sorting
+    ambiguously.
+    """
+    if not ts:
+        return None
+    ts = ts.strip()
+    for fmt in ("%Y-%m-%d", "%Y-%m", "%Y"):
+        try:
+            return datetime.strptime(ts, fmt)
+        except ValueError:
+            continue
+    logger.debug("Unparseable timestamp %r — excluded from recency comparison.", ts)
+    return None
+
+
+def _resolve_most_recent(
+    schema: AttributeSchema,
+    cands: List[CandidateValue],
+) -> FusedCell:
+    """
+    Pick the candidate value whose OWN timestamp is most recent — resolved
+    directly here rather than via PyDI (see module docstring for why).
+    """
+    dated = [(c, _parse_timestamp(c.timestamp)) for c in cands]
+    dated_with_ts = [(c, ts) for c, ts in dated if ts is not None]
+
+    if not dated_with_ts:
+        c = cands[0]
+        return FusedCell(
+            attr_key=schema.key,
+            value=c.value,
+            confidence=0.3,
+            resolver="most_recent",
+            fusion_reason="No parseable timestamps among candidates — used first candidate as fallback.",
+            winning_source_url=c.source_url,
+            candidates=cands,
+        )
+
+    best_c, _ = max(dated_with_ts, key=lambda pair: pair[1])
+    n_dated  = len(dated_with_ts)
+    n_total  = len(cands)
+    confidence = 1.0 if n_dated == n_total else 0.7
+
+    return FusedCell(
+        attr_key=schema.key,
+        value=best_c.value,
+        confidence=confidence,
+        resolver="most_recent",
+        fusion_reason=(
+            f"Most recent candidate (timestamp={best_c.timestamp!r}) "
+            f"selected among {n_total} candidate(s)."
+        ),
+        winning_source_url=best_c.source_url,
+        candidates=cands,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Dataset construction (PyDI path only — most_recent never reaches this)
 # ---------------------------------------------------------------------------
 
 def _build_dataframe(
     entity_name: str,
-    attrs_with_candidates: List[AttributeSchema],
+    attrs: List[AttributeSchema],
     candidates: Dict[str, List[CandidateValue]],
 ) -> pd.DataFrame:
-    """One row per unique source_index; one column per attribute (value +
-    that attribute's own trust/timestamp columns — no shared trust column)."""
     all_indices = sorted({
         c.source_index
-        for schema in attrs_with_candidates
+        for schema in attrs
         for c in candidates[schema.key]
     })
 
     rows = []
     for idx in all_indices:
         row: Dict[str, Any] = {"_id": entity_name, "_source_index": idx}
-        for schema in attrs_with_candidates:
+        for schema in attrs:
             match = next(
                 (c for c in candidates[schema.key] if c.source_index == idx),
                 None,
             )
             row[schema.key] = match.value if match else None
             row[f"{schema.key}__trust"] = _trust_score(match.match_status) if match else None
-            row[f"{schema.key}__timestamp"] = match.timestamp if match else None
         rows.append(row)
 
     df = pd.DataFrame(rows)
@@ -126,7 +198,7 @@ def _parse_fused_row(
 
     if value is None or (isinstance(value, float) and pd.isna(value)):
         reason = NULL_REASON_NO_CONSENSUS
-        conf   = conf or 0.0
+        conf   = 0.0   # FIX: was `conf or 0.0`, which left conf=1.0 untouched (truthy) on null values
     elif conf is not None and conf < threshold:
         reason = NULL_REASON_LOW_CONFIDENCE
         value  = None
@@ -148,13 +220,13 @@ def _parse_fused_row(
 
 class FusionRunner:
     """
-    Fuses all candidates for one entity via PyDI's DataFusionEngine.
+    Fuses all candidates for one entity.
 
-    Strategy/Engine are cached per distinct (attr_key, resolver) combination
-    — since schemas are the same across every entity in a TableSpec (this
-    runner is instantiated once and reused across the entity loop in
-    runner.py), rebuilding them per entity was pure waste. DataFrame + engine.run()
-    still happen per entity, since candidate data is genuinely per-entity.
+    Four buckets per attribute:
+      - zero candidates      -> null, no fusion
+      - one candidate        -> that value, no fusion needed
+      - resolver=most_recent -> resolved locally via _resolve_most_recent
+      - everything else      -> sent to PyDI's DataFusionEngine
     """
 
     def __init__(self, confidence_threshold: float = 0.5):
@@ -162,20 +234,20 @@ class FusionRunner:
         self._cache: Dict[frozenset, Tuple[DataFusionStrategy, DataFusionEngine]] = {}
 
     def _get_strategy_and_engine(
-        self, attrs_with_candidates: List[AttributeSchema]
+        self, attrs: List[AttributeSchema]
     ) -> Tuple[DataFusionStrategy, DataFusionEngine]:
-        cache_key = frozenset((s.key, _resolver_fn_name(s)) for s in attrs_with_candidates)
+        cache_key = frozenset((s.key, _resolver_fn_name(s)) for s in attrs)
         cached = self._cache.get(cache_key)
         if cached is not None:
             return cached
 
         strategy = DataFusionStrategy(f"p2v2_strategy_{len(self._cache)}")
-        for schema in attrs_with_candidates:
+        for schema in attrs:
             resolver_name = _resolver_fn_name(schema)
             resolver_fn   = _RESOLVER_MAP[resolver_name]
             kwargs: Dict[str, Any] = {}
             if resolver_name in _TRUST_BASED_RESOLVERS:
-                kwargs["trust_key"] = f"{schema.key}__trust"  # per-attribute, not shared
+                kwargs["trust_key"] = f"{schema.key}__trust"
             strategy.add_attribute_fuser(schema.key, resolver_fn, **kwargs)
 
         engine = DataFusionEngine(strategy, debug=False)
@@ -191,9 +263,14 @@ class FusionRunner:
     ) -> Dict[str, FusedCell]:
         fused: Dict[str, FusedCell] = {}
 
-        attrs_without  = [s for s in schemas if not candidates.get(s.key)]
-        attrs_single   = [s for s in schemas if len(candidates.get(s.key, [])) == 1]
-        attrs_multiple = [s for s in schemas if len(candidates.get(s.key, [])) > 1]
+        attrs_without = [s for s in schemas if not candidates.get(s.key)]
+        attrs_single  = [s for s in schemas if len(candidates.get(s.key, [])) == 1]
+        attrs_rest    = [s for s in schemas if len(candidates.get(s.key, [])) > 1]
+
+        # Split attrs_rest by resolver: most_recent goes local, everything
+        # else goes to PyDI.
+        attrs_most_recent = [s for s in attrs_rest if _resolver_fn_name(s) == "most_recent"]
+        attrs_multiple    = [s for s in attrs_rest if _resolver_fn_name(s) != "most_recent"]
 
         for schema in attrs_without:
             fused[schema.key] = FusedCell(
@@ -204,7 +281,7 @@ class FusionRunner:
                 fusion_reason="No candidates found in any entity-matched source.",
                 candidates=[],
             )
-        
+
         for schema in attrs_single:
             only = candidates[schema.key][0]
             fused[schema.key] = FusedCell(
@@ -217,20 +294,18 @@ class FusionRunner:
                 candidates=[only],
             )
 
+        for schema in attrs_most_recent:
+            fused[schema.key] = _resolve_most_recent(schema, candidates[schema.key])
+
         if not attrs_multiple:
             return fused
 
         df = _build_dataframe(entity_name, attrs_multiple, candidates)
 
-        # Trivial self-correspondence — every row already confirmed as one
-        # entity by Stage 1. NOTE: unverified whether PyDI's engine.run()
-        # requires this arg for single-dataset self-fusion, or whether it
-        # can be omitted — check inspect.signature(DataFusionEngine.run)
-        # before assuming this is required.
         correspondences = pd.DataFrame({
             "id1": [entity_name],
             "id2": [entity_name],
-            "score": [1.0],   # trivial self-correspondence — always maximally confident
+            "score": [1.0],
         })
 
         strategy, engine = self._get_strategy_and_engine(attrs_multiple)

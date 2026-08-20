@@ -9,13 +9,11 @@ from .models import (
     Entity,
     InputMode,
     TableSpec,
-    is_missing_raw,
     normalize_key,
 )
-from .validators import InputValidationError
+from .validators import InputValidationError, is_missing_placeholder
 from .normalizer import (
-    from_partial_table,
-    from_schema_entity_list,
+    from_schema_and_entities,
     normalize,
 )
 from .json_loader import from_json_file, from_json_string
@@ -29,13 +27,11 @@ __all__ = [
     "CellValue",
     "InputMode",
     "normalize_key",
-    "is_missing_raw",
-    # Serialization
-    "TableSpec.from_dict",   # TableSpec.from_dict is a classmethod; imported via TableSpec
+    # Validation helpers
+    "is_missing_placeholder",
     # Dict / API entry points
+    "from_schema_and_entities",
     "normalize",
-    "from_schema_entity_list",
-    "from_partial_table",
     # JSON entry points
     "from_json_file",
     "from_json_string",

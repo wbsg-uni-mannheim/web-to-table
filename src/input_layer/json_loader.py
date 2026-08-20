@@ -97,9 +97,9 @@ def _merge_schema_and_entities(
     entities_raw: Dict[str, Any],
 ) -> Dict[str, Any]:
     """
-    Merge a standalone schema.json dict into an entities-only dict
-    (Type I or Type II), producing the same shape normalize() expects.
-    entities_raw's own table_title/entity_type win if present.
+    Merge a standalone schema.json dict into an entities-only dict,
+    producing the flat shape normalize() expects. entities_raw's own
+    table_title/entity_type win if present.
     """
     merged = dict(entities_raw)
     merged.setdefault("table_title", schema_raw.get("table_title", ""))
@@ -110,15 +110,7 @@ def _merge_schema_and_entities(
             "schema.json missing required 'schema' field.", field="schema"
         )
 
-    if "partial_table" in merged:
-        # Type II: schema belongs inside partial_table
-        partial = dict(merged["partial_table"])
-        partial["schema"] = schema_raw["schema"]
-        merged["partial_table"] = partial
-    else:
-        # Type I: schema at top level
-        merged["schema"] = schema_raw["schema"]
-
+    merged["schema"] = schema_raw["schema"]
     return merged
 
 
@@ -133,10 +125,10 @@ def from_json_file(
     Load a TableSpec from a JSON file.
 
     If `schema_source` is given, `source` is treated as an entities-only
-    file (Type I or Type II, minus "schema") and is merged with the
+    file — flat shape, Type I or Type II alike, the only difference being
+    whether each entity carries a "values" dict — and is merged with the
     schema file before normalization. If `schema_source` is omitted,
-    `source` must be a self-contained file with an inline "schema"
-    (backward-compatible with old combined files).
+    `source` must be a self-contained file with an inline "schema".
     """
     path = Path(source)
     if not path.exists():

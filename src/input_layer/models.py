@@ -1,7 +1,5 @@
 """
 Input Layer Models.
-Pydantic v2 — validation, serialization, and round-trip from_dict are handled
-by the framework; no manual __post_init__ bookkeeping needed.
 """
 
 from __future__ import annotations
@@ -32,15 +30,6 @@ class InputMode(str, Enum):
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-_MISSING_STRINGS = {"", "n/a", "na", "unknown", "none", "-", "null"}
-
-def is_missing_raw(value: Any) -> bool:
-    if value is None:
-        return True
-    if isinstance(value, str):
-        return value.strip().lower() in _MISSING_STRINGS
-    return False
 
 def normalize_key(name: str) -> str:
     """
@@ -74,14 +63,6 @@ class CellValue(BaseModel):
             raise ValueError(f"confidence must be in [0, 1], got {v}.")
         return v
 
-    def is_missing(self) -> bool:
-        return is_missing_raw(self.value)
-
-    # Pydantic v2 generates model_dump() automatically; to_dict() is a thin
-    # alias so the rest of the codebase doesn't need to change.
-    def to_dict(self) -> Dict[str, Any]:
-        return self.model_dump()
-
 
 # ---------------------------------------------------------------------------
 # AttributeSchema
@@ -102,9 +83,6 @@ class AttributeSchema(BaseModel):
         if not self.key:
             self.key = normalize_key(self.name)
         return self
-
-    def to_dict(self) -> Dict[str, Any]:
-        return self.model_dump()
 
 
 # ---------------------------------------------------------------------------
@@ -135,11 +113,10 @@ class Entity(BaseModel):
         self.prefilled_values[attribute_key] = value
 
     def is_prefilled(self, attr_key: str) -> bool:
-        cell = self.get_cell(attr_key)
-        return cell is not None and not cell.is_missing()
-
-    def to_dict(self) -> Dict[str, Any]:
-        return self.model_dump()
+        """True if the cell exists, whether it holds a real value or a
+        confirmed null (value=None), both count as "provided". Only an
+        absent key (no cell at all) is not prefilled."""
+        return self.get_cell(attr_key) is not None
 
 
 # ---------------------------------------------------------------------------
@@ -152,13 +129,13 @@ class TableSpec(BaseModel):
     input_mode: InputMode
     table_title: str = ""
     entity_type: str = ""
-    metadata: Dict[str, Any] = Field(default_factory=dict)
 
     # Private lookup index — excluded from serialization.
     _entity_index: Dict[str, Entity] = {}
 
     def model_post_init(self, __context: Any) -> None:
-        """Build the O(1) entity lookup index after construction."""
+        """Build the entity lookup index after construction.
+        The index allows set_cell() to find entities efficiently."""
         object.__setattr__(
             self,
             "_entity_index",
@@ -194,9 +171,15 @@ class TableSpec(BaseModel):
     # ------------------------------------------------------------------
 
     def _is_missing(self, cell: Optional[CellValue]) -> bool:
-        return cell is None or cell.is_missing()
+        """
+        A cell counts as "to fill" iff it's absent entirely, matches
+        Entity.is_prefilled()'s notion. A confirmed null (value=None) is
+        present and therefore NOT missing.
+        """
+        return cell is None
 
     def get_prefilled_density(self) -> float:
+        """Return fraction of cells that are prefilled (incl. confirmed nulls)."""
         total = self.n_entities * self.n_attributes
         if total == 0:
             return 0.0
@@ -209,6 +192,7 @@ class TableSpec(BaseModel):
         return filled / total
 
     def cells_to_fill(self) -> List[tuple]:
+        """Return a list of (entity_name, attribute_key) pairs for missing cells."""
         return [
             (e.name, a.key)
             for e in self.entities
@@ -217,26 +201,16 @@ class TableSpec(BaseModel):
         ]
 
     def set_cell(self, entity_name: str, attr_key: str, value: CellValue) -> None:
+        """Set a cell's value for a given entity and attribute key."""
         entity = self._entity_index.get(entity_name.strip().lower())
         if entity is None:
             raise KeyError(f"Entity '{entity_name}' not found in TableSpec.")
         entity.set_cell(attr_key, value)
 
     def add_entity(self, entity: Entity) -> None:
+        """Add a new entity to the TableSpec, checking for duplicates."""
         key = entity.name.strip().lower()
         if key in self._entity_index:
             raise ValueError(f"Duplicate entity '{entity.name}'.")
         self.entities.append(entity)
         self._entity_index[key] = entity
-
-    # ------------------------------------------------------------------
-    # Serialization — round-trip via Pydantic
-    # ------------------------------------------------------------------
-
-    def to_dict(self) -> Dict[str, Any]:
-        return self.model_dump()
-
-    @classmethod
-    def from_dict(cls, d: Dict[str, Any]) -> "TableSpec":
-        """Reconstruct a TableSpec from a previously serialized dict or JSON payload."""
-        return cls.model_validate(d)

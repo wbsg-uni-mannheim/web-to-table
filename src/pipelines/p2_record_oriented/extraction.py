@@ -62,8 +62,7 @@ Type: {entity_type}
      - value        : value AFTER semantic normalisation
      - unit         : the normalised unit, null if not applicable
      - timestamp    : year or date qualifier if mentioned, null if absent
-     - rationale    : a compact (one sentence) explanation of how you arrived at the value
-     - excerpt      : exact snippet (≤ 30 words) supporting the value, null if not applicable
+     - rationale    : a compact explanation of how you arrived at the value (e.g., "Explicitly stated", "Derived from X and Y", etc.)
 
 2. SEMANTIC NORMALISATION (perform inside value, not separately):
    Convert to the target unit/scale/format from the attribute description.
@@ -76,8 +75,7 @@ Type: {entity_type}
    rather than extracting one explicit value. You may derive a value only when:
      - every fact the derivation depends on is explicitly stated in that source,
      - the computation is deterministic and requires no assumptions 
-     (arithmetic, counting, unit conversion, normalization, or direct comparison),
-     - all supporting facts are captured in the excerpt.
+     (arithmetic, counting, unit conversion, normalization, or direct comparison).
    Do not derive values by combining facts across multiple sources.
 
 5. EVIDENCE PRIORITY: Every value or derivation must be traceable to facts
@@ -95,8 +93,7 @@ Return ONLY a JSON object (no markdown fences, no preamble):
         "value": <any>,
         "unit": <str|null>,
         "timestamp": <str|null>,
-        "rationale": "<str>",
-        "excerpt": "<str|null>"
+        "rationale": "<str>"
       }}
     ]
   }}
@@ -118,7 +115,6 @@ class _CandidateOut(BaseModel):
     unit:         Optional[str] = None
     timestamp:    Optional[str] = None
     rationale:    str
-    excerpt:      Optional[str] = None
 
 
 class _ExtractionOut(BaseModel):
@@ -233,7 +229,6 @@ class ExtractionChain:
                     unit=c.unit,
                     timestamp=c.timestamp,
                     rationale=c.rationale,
-                    excerpt=c.excerpt,
                     match_status=status_by_idx.get(c.source_index),
                 )
                 for c in cands
