@@ -4,9 +4,9 @@ web_retrieval.py
 Public facade for the Web Retrieval Module.
 
 Pipelines import only this file.  They never touch ExaRetriever,
-QueryConfig, or build_*_query directly.
+QueryConfig, build_*_query, or url_to_exclude_entry directly.
 
-Two pipeline-oriented entry points:
+Three pipeline-oriented entry points:
 
     retrieve_for_cells(spec, retriever, ...)
         → Dict[entity_name, Dict[attr_key, RetrievalResult]]
@@ -15,23 +15,52 @@ Two pipeline-oriented entry points:
     retrieve_for_entities(spec, retriever, ...)
         → Dict[entity_name, RetrievalResult]
         Used by Pipeline 2 (record-oriented IE+DI) and
-        Pipeline 3 (agentic deep research).
+        Pipeline 3 (agentic deep research) for their initial per-entity query.
+
+    retrieve_single_query(query, retriever, ...)
+        → RetrievalResult
+        Used by Pipeline 3's iterative search loop to re-issue a
+        follow-up query, optionally excluding domains already seen in an
+        earlier turn. Kept here (rather than P3 calling ExaRetriever and
+        url_to_exclude_entry directly) so this file stays the only
+        pipeline-facing surface of the module.
+
+Reputation scoring: ExaRetriever.search() never attaches reputation_score
+itself (see retriever.py's module docstring) — it's batched here instead,
+once per call to any of the three entry points above, across every
+SearchResult the call produced. This lets ReputationScorer.score_urls()
+dedupe domains and use OpenPageRank's 100-domain bulk endpoint, instead of
+scoring ~top_k domains at a time per query.
 """
 
 from __future__ import annotations
 
 import logging
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
 from input_layer.models import TableSpec
 from .query_builder import QueryConfig, build_queries_for_spec
-from .retriever import ExaRetriever, RetrievalResult
+from .retriever import ExaRetriever, RetrievalResult, url_to_exclude_entry
 
 logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Pipeline 1 entry point: per-cell retrieval
+# Internal helper
+# ---------------------------------------------------------------------------
+
+def _attach_reputation_batch(retriever: ExaRetriever, retrievals: List[RetrievalResult]) -> None:
+    """
+    Flatten every SearchResult across a batch of RetrievalResults and
+    attach reputation in one call, so score_urls() sees the whole batch's
+    domains at once rather than one query's worth at a time.
+    """
+    all_results = [sr for rr in retrievals for sr in rr.results]
+    retriever.attach_reputation(all_results)
+
+
+# ---------------------------------------------------------------------------
+# Per-cell retrieval
 # ---------------------------------------------------------------------------
 
 def retrieve_for_cells(
@@ -40,6 +69,7 @@ def retrieve_for_cells(
     *,
     config: Optional[QueryConfig] = None,
     top_k: Optional[int] = None,
+    exclude_urls: Optional[List[str]] = None,
     start_published_date: Optional[str] = None,
     end_published_date: Optional[str] = None,
 ) -> Dict[str, Dict[str, RetrievalResult]]:
@@ -72,6 +102,7 @@ def retrieve_for_cells(
         Optional YYYY-MM-DD bounds applied to every cell query in this call.
     """
     cfg = config or QueryConfig()
+    extra_exclude = [url_to_exclude_entry(u) for u in (exclude_urls or [])] or None
     cell_queries: Dict[str, Dict[str, str]] = build_queries_for_spec(
         spec, mode="cell", config=cfg
     )
@@ -84,16 +115,21 @@ def retrieve_for_cells(
         results[entity_name] = {}
         for attr_key, query in attr_queries.items():
             logger.debug(
-                "P1 retrieval [%d/%d] entity=%r attr=%r query=%r",
+                "Per-cell retrieval [%d/%d] entity=%r attr=%r query=%r",
                 done + 1, total, entity_name, attr_key, query,
             )
             results[entity_name][attr_key] = retriever.search(
                 query,
                 top_k=top_k,
+                extra_exclude_domains=extra_exclude,
                 start_published_date=start_published_date,
                 end_published_date=end_published_date,
             )
             done += 1
+
+    _attach_reputation_batch(
+        retriever, [rr for attr_map in results.values() for rr in attr_map.values()]
+    )
 
     logger.info(
         "retrieve_for_cells complete: %d entities, %d queries issued.",
@@ -104,7 +140,7 @@ def retrieve_for_cells(
 
 
 # ---------------------------------------------------------------------------
-# Pipeline 2 / 3 entry point: per-entity retrieval
+# Per-entity retrieval
 # ---------------------------------------------------------------------------
 
 def retrieve_for_entities(
@@ -113,6 +149,7 @@ def retrieve_for_entities(
     *,
     config: Optional[QueryConfig] = None,
     top_k: Optional[int] = None,
+    exclude_urls: Optional[List[str]] = None,
     start_published_date: Optional[str] = None,
     end_published_date: Optional[str] = None,
 ) -> Dict[str, RetrievalResult]:
@@ -140,6 +177,7 @@ def retrieve_for_entities(
         Optional YYYY-MM-DD bounds applied to every entity query in this call.
     """
     cfg = config or QueryConfig()
+    extra_exclude = [url_to_exclude_entry(u) for u in (exclude_urls or [])] or None
     entity_queries: Dict[str, str] = build_queries_for_spec(
         spec, mode="entity", config=cfg
     )
@@ -149,15 +187,18 @@ def retrieve_for_entities(
 
     for i, (entity_name, query) in enumerate(entity_queries.items(), start=1):
         logger.debug(
-            "P2/P3 retrieval [%d/%d] entity=%r query=%r",
+            "Per-entity retrieval [%d/%d] entity=%r query=%r",
             i, total, entity_name, query,
         )
         results[entity_name] = retriever.search(
             query,
             top_k=top_k,
+            extra_exclude_domains=extra_exclude,
             start_published_date=start_published_date,
             end_published_date=end_published_date,
         )
+
+    _attach_reputation_batch(retriever, list(results.values()))
 
     logger.info(
         "retrieve_for_entities complete: %d entities, %d queries issued.",

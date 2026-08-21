@@ -55,7 +55,7 @@ components.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from input_layer.models import AttributeSchema, Entity, TableSpec
 
@@ -81,12 +81,6 @@ class QueryConfig:
 
 _DEFAULT_CONFIG = QueryConfig()
 
-# Sentinel for "no attribute to exclude" — used by build_entity_query when
-# collecting disambiguation context for the whole entity rather than for
-# one specific cell. Not a value normalize_key() can ever produce, since
-# AttributeSchema.name is validated non-empty.
-_NO_EXCLUDE = "__entity_level__"
-
 
 # ---------------------------------------------------------------------------
 # Internal helpers
@@ -94,9 +88,9 @@ _NO_EXCLUDE = "__entity_level__"
 
 def _context_values(
     entity: Entity,
-    exclude_key: str,
     attr_key_map: Dict[str, AttributeSchema],
     max_cells: int,
+    exclude_key: Optional[str],
 ) -> List[str]:
     """
     Collect up to `max_cells` prefilled sibling "name value" strings usable
@@ -202,14 +196,15 @@ def _year_clause(entity_type: str, config: QueryConfig) -> str:
 
 def _disambiguation_suffix(
     entity: Entity,
-    exclude_key: str,
     attr_key_map: Dict[str, AttributeSchema],
     config: QueryConfig,
+    *,
+    exclude_key: Optional[str] = None,
 ) -> str:
     """Shared 'For disambiguation: ...' suffix for both query modes."""
     if config.max_context_cells <= 0:
         return ""
-    ctx_values = _context_values(entity, exclude_key, attr_key_map, config.max_context_cells)
+    ctx_values = _context_values(entity, attr_key_map, config.max_context_cells, exclude_key)
     if not ctx_values:
         return ""
     return f" For disambiguation: {', '.join(ctx_values)}."
@@ -243,7 +238,7 @@ def build_cell_query(
     clause = _boolean_clause(attr) if attr.attr_type == "boolean" else attr.name
 
     sentence = f"Provide {clause} for {subject}" + _year_clause(entity.entity_type, config) + "."
-    sentence += _disambiguation_suffix(entity, attr.key, attr_key_map, config)
+    sentence += _disambiguation_suffix(entity, attr_key_map, config, exclude_key=attr.key)
     return sentence
 
 
@@ -297,7 +292,7 @@ def build_entity_query(
         sentence += f"{', '.join(attr_names)}"
     sentence += "."
 
-    sentence += _disambiguation_suffix(entity, _NO_EXCLUDE, attr_key_map, config)
+    sentence += _disambiguation_suffix(entity, attr_key_map, config, exclude_key=None)
     return sentence
 
 

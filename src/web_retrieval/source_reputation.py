@@ -47,7 +47,7 @@ logger = logging.getLogger(__name__)
 
 _OPR_BASE_URL = "https://openpagerank.keywordseverywhere.com"
 _OPR_BATCH_LIMIT = 100                  # domains per bulk request (OpenPageRank's limit)
-_DEFAULT_TTL_SECONDS = 30 * 24 * 3600   # 30 days ~ OpenPageRank's monthly refresh cadence
+# _DEFAULT_TTL_SECONDS = 30 * 24 * 3600   # 30 days ~ OpenPageRank's monthly refresh cadence
 
 
 def _hostname(url: str) -> Optional[str]:
@@ -76,8 +76,7 @@ def _hostname(url: str) -> Optional[str]:
 
 class ReputationStore:
     """
-    Flat JSON disk cache: {domain: {"score": float|None, "found": bool,
-    "fetched_at": float}}.
+    Flat JSON disk cache: {domain: {"score": float|None, "fetched_at": float}}.
 
     Domain counts for this project are small (a few hundred to low
     thousands across all three datasets), so the whole store is kept in
@@ -107,16 +106,16 @@ class ReputationStore:
         except Exception as e:
             logger.warning("Reputation cache write failed: %s", e)
 
-    def get(self, domain: str, ttl_seconds: int) -> Optional[dict]:
+    def get(self, domain: str, ttl_seconds: Optional[int]) -> Optional[dict]:
         entry = self._data.get(domain)
         if entry is None:
             return None
-        if time.time() - entry.get("fetched_at", 0) > ttl_seconds:
+        if ttl_seconds is not None and time.time() - entry.get("fetched_at", 0) > ttl_seconds:
             return None  # stale -> treat as a miss, caller will refetch
         return entry
 
-    def set(self, domain: str, score: Optional[float], found: bool) -> None:
-        self._data[domain] = {"score": score, "found": found, "fetched_at": time.time()}
+    def set(self, domain: str, score: Optional[float]) -> None:
+        self._data[domain] = {"score": score, "fetched_at": time.time()}
         self._save()
 
 
@@ -145,7 +144,7 @@ class ReputationScorer:
         api_key: Optional[str] = None,
         *,
         cache_path: Optional[str | Path] = ".reputation_cache/domains.json",
-        ttl_seconds: int = _DEFAULT_TTL_SECONDS,
+        ttl_seconds: Optional[int] = None,   # None = cache forever (default, for reproducibility)
         timeout_s: float = 10.0,
     ) -> None:
         self._api_key = api_key or os.environ.get("OPR_API_KEY", "")
@@ -195,23 +194,21 @@ class ReputationScorer:
             fetched = self._fetch_batch(batch)
             for d in batch:
                 if d not in fetched:
-                    # Transient failure for this domain: surface as unknown,
-                    # deliberately not cached so the next run retries it.
-                    result[d] = None
+                    result[d] = None   # transient miss, not cached
                     continue
-                score, found = fetched[d]
+                score = fetched[d]
                 result[d] = score
                 if self._store:
-                    self._store.set(d, score, found)
+                    self._store.set(d, score)
 
         return result
 
-    def _fetch_batch(self, domains: List[str]) -> Dict[str, Tuple[Optional[float], bool]]:
+    def _fetch_batch(self, domains: List[str]) -> Dict[str, Optional[float]]:
         """
-        Returns {domain: (score_or_None, found_bool)} for domains the API
-        actually responded about. On any request-level failure, returns
-        an empty dict -- the caller then treats every domain in the batch
-        as an uncached transient miss.
+        Returns {domain: score_or_None} for domains OpenPageRank actually
+        answered about. A domain absent from this dict (vs. present with
+        score=None) is what distinguishes a transient failure from a real
+        "unindexed" answer -- callers check dict membership, not a flag.
         """
         if not domains:
             return {}
@@ -231,12 +228,11 @@ class ReputationScorer:
             logger.warning("OpenPageRank batch lookup failed for %d domains: %s", len(domains), e)
             return {}
 
-        out: Dict[str, Tuple[Optional[float], bool]] = {}
+        out: Dict[str, Optional[float]] = {}
         for r in payload.get("results", []):
             domain = r.get("domain")
             if not domain:
                 continue
             found = bool(r.get("found", False))
-            score = (r.get("open_page_rank", 0) / 10.0) if found else None
-            out[domain] = (score, found)
+            out[domain] = (r.get("open_page_rank", 0) / 10.0) if found else None
         return out

@@ -3,18 +3,16 @@ retriever.py
 
 Exa API client for the current unified `/search` endpoint.
 
-`search_and_contents()` is Exa's legacy call shape — the SDK now exposes a
-single `search(query, contents={...})` method that does retrieval and
-content extraction in one request. This module only ever calls `search()`.
-
   - type="auto" (Exa's recommended general-purpose default)
   - contents={"highlights": True} — LLM-selected relevant excerpts per
     result, a good fit for our single-attribute / entity-attribute lookups
     and more token-efficient than pulling full page text for every source
   - Published-date metadata on every result (the reason we moved off Tavily)
-  - Domain-level reputation score on every result, via OpenPageRank
-    (source_reputation.py) — see "Note on source reputation" below
-  - Two-tier source exclusion (global + dataset-specific)
+  - Domain-level reputation score, attached via attach_reputation() (see
+    "Note on source reputation" below) — NOT done automatically inside
+    search(), so callers can batch it across many queries at once
+  - Two-tier source exclusion (global + dataset-specific), plus a
+    helper for excluding previously-seen domain
   - Disk-backed result cache (keyed on query + config hash)
   - Configurable top-k results
   - Pydantic-validated result models consumed by all three pipelines
@@ -58,22 +56,31 @@ is NOT used to filter or drop results.
 
 Note on source reputation
 --------------------------
-Every result also carries a best-effort `reputation_score` in [0, 1],
-sourced from OpenPageRank's link-graph-derived domain score (see
-source_reputation.py). This is intentionally a *separate* concern from
-retrieval and lives in its own module with its own domain-keyed cache:
-a domain's reputation doesn't depend on the query that surfaced it, so it
-is looked up once per domain and reused everywhere, on a much longer TTL
-than any single RetrievalCache entry. Like detected_language, a missing
-or failed lookup is informational (None), never used to filter or drop a
-result, and never blocks retrieval — see ReputationScorer's docstring for
-why "unscored" is deliberately not conflated with "low quality".
+Every SearchResult carries a `reputation_score` field, sourced from
+OpenPageRank's link-graph-derived domain score (see source_reputation.py),
+but ExaRetriever.search() does NOT populate it automatically. Reputation
+scoring is a *separate* concern from retrieval — a domain's reputation
+doesn't depend on the query that surfaced it — and OpenPageRank's bulk
+endpoint scores up to 100 domains per request. Attaching it per-query
+(≤top_k domains at a time) would waste that batching: across a run with
+many first-seen domains, that's the difference between a handful of bulk
+calls and dozens of tiny ones.
 
-Reputation is attached on *both* the cache-hit and live-call paths in
-search() below (not persisted as part of the RetrievalCache entry), so
-reputation scores are always current relative to their own store's TTL
-even for a query that was cached before reputation scoring existed —
-no Exa re-query, no RetrievalCache version bump required.
+So attachment is left to the caller via the public attach_reputation()
+method below. The expected workflow lives in web_retrieval.py: collect
+every SearchResult across a whole retrieve_for_cells()/retrieve_for_entities()
+batch, then call attach_reputation() once on the combined list. score_urls()
+dedupes domains and chunks into 100-domain bulk requests internally, so a
+single batched call is both correct and efficient regardless of how many
+queries fed into it.
+
+Like detected_language, a missing or failed lookup is informational
+(None), never used to filter or drop a result, and never blocks retrieval
+— see ReputationScorer's docstring for why "unscored" is deliberately not
+conflated with "low quality". Because reputation isn't part of the cached
+RetrievalResult's meaning (it's attached after the fact, on demand), a
+query cached long before reputation scoring existed works identically to
+one cached yesterday — no Exa re-query, no RetrievalCache version bump.
 """
 
 from __future__ import annotations
@@ -85,6 +92,7 @@ import os
 import time
 from pathlib import Path
 from typing import Dict, List, Optional
+from urllib.parse import urlparse
 
 from pydantic import BaseModel, Field
 
@@ -137,6 +145,19 @@ def build_exclusion_list(entity_type: str = "") -> List[str]:
             result.append(d)
     return result
 
+def url_to_exclude_entry(url: str) -> str:
+    """
+    Convert a result URL into a bare domain for Exa's exclude_domains,
+    e.g. "https://x.com/a/b" -> "x.com". Domain-level (not path-level):
+    a page's info is often repeated site-wide, so excluding just the one
+    URL risks the same content resurfacing on another page of that site.
+    """
+    try:
+        parsed = urlparse(url)
+    except Exception:
+        return url
+    return parsed.netloc or url
+
 
 # ---------------------------------------------------------------------------
 # Best-effort language detection (informational, never filters results)
@@ -177,7 +198,9 @@ class SearchResult(BaseModel):
     published_date: Optional[str] = None           # e.g. "2025-03-14T00:00:00.000Z"
     author: Optional[str] = None
     detected_language: Optional[str] = None        # best-effort, informational only
-    reputation_score: Optional[float] = None        # OpenPageRank-derived, in [0, 1]; None if unscored/unavailable
+    reputation_score: Optional[float] = None       # OpenPageRank-derived, in [0, 1];
+                                                    # None until attach_reputation() is
+                                                    # called, or if unscored/unavailable
 
 
 class RetrievalResult(BaseModel):
@@ -217,9 +240,9 @@ class RetrievalCache:
     stale cache hits.
 
     Note: reputation_score is NOT part of the cache key or a reason to
-    bump cache_version — it's attached fresh on every read (see
-    ExaRetriever.search()), so it can evolve independently of what's
-    persisted here.
+    bump cache_version — it's never populated by this cache in the first
+    place. attach_reputation() is applied by the caller after a read (see
+    ExaRetriever), so it can evolve independently of what's persisted here.
 
     Files stored as <cache_dir>/<hex_key>.json.
     """
@@ -334,11 +357,13 @@ class ExaRetriever:
         `langdetect` package — silently no-ops (leaves the field None) if
         it isn't installed.
     score_reputation:
-        If True, attach a best-effort OpenPageRank-derived reputation
-        score to each result via source_reputation.ReputationScorer.
-        Informational only; never filters results. If no OpenPageRank key
-        is available (see reputation_api_key), scoring is silently
-        disabled for this instance rather than raising.
+        If True, this instance is able to score reputation via
+        attach_reputation() using source_reputation.ReputationScorer.
+        search() itself never calls this — see module docstring "Note on
+        source reputation" for why attachment is left to the caller to
+        batch. If no OpenPageRank key is available (see
+        reputation_api_key), scoring is silently disabled for this
+        instance rather than raising.
     reputation_api_key:
         OpenPageRank API key. Falls back to the OPR_API_KEY environment
         variable.
@@ -346,7 +371,8 @@ class ExaRetriever:
         Directory for the domain-level reputation cache. Pass None to
         disable reputation caching (not recommended). Separate from
         cache_dir since it has a different key space (domain, not
-        query+config) and a much longer TTL.
+        query+config) and — per source_reputation.py — is cached
+        permanently by default rather than on a query-cache-like TTL.
     """
 
     def __init__(
@@ -379,7 +405,8 @@ class ExaRetriever:
         # Reputation scoring is best-effort and independent of Exa: a
         # missing key or import problem disables it for this instance
         # rather than blocking retrieval, matching the detect_language
-        # graceful-degradation pattern above.
+        # graceful-degradation pattern above. Note this only prepares the
+        # scorer — nothing here calls it; see attach_reputation() below.
         self.score_reputation = score_reputation
         self._reputation = None
         if self.score_reputation:
@@ -412,26 +439,28 @@ class ExaRetriever:
         )
 
     # ------------------------------------------------------------------
-    # Internal
+    # Public
     # ------------------------------------------------------------------
 
-    def _attach_reputation(self, results: List[SearchResult]) -> None:
+    def attach_reputation(self, results: List[SearchResult]) -> None:
         """
         Attach a best-effort reputation_score to each result, in place.
-        No-op if reputation scoring is disabled or there are no results.
-        Called on both the cache-hit and live-call paths in search(), so
-        a query cached before reputation scoring existed still gets
-        scored on next read, without touching Exa again.
+
+        Not called automatically by search() — callers should collect
+        SearchResults across a whole batch of queries (e.g. everything
+        from one retrieve_for_cells()/retrieve_for_entities() call) and
+        call this once on the combined list. ReputationScorer.score_urls()
+        dedupes domains and batches lookups up to OpenPageRank's 100-domain
+        bulk limit internally, so one call over many queries' worth of
+        results is both correct and far more efficient than attaching
+        per-query. No-op if reputation scoring is disabled or there are no
+        results.
         """
         if not (self.score_reputation and self._reputation and results):
             return
         scores = self._reputation.score_urls([r.url for r in results])
         for r in results:
             r.reputation_score = scores.get(r.url)
-
-    # ------------------------------------------------------------------
-    # Public
-    # ------------------------------------------------------------------
 
     def search(
         self,
@@ -454,8 +483,13 @@ class ExaRetriever:
         top_k:
             Override the instance-level top_k for this call only.
         extra_exclude_domains:
-            Additional domains to exclude for this call only, merged with
-            the instance exclusion list at call time.
+            Additional entries to exclude for this call only, merged with
+            the instance exclusion list at call time. Accepts bare domains
+            by url_to_exclude_entry() to exclude specific previously-seen
+            pages (e.g. P3 re-searching the same attribute). Excluding a 
+            previous source means next query will hit a different website 
+            and not different webpage on the same site, as the same erroneous 
+            information might appear on multiple pages of the same site. 
         start_published_date / end_published_date:
             Optional ISO 8601 date bounds on Exa's published_date filter
             (e.g. "2023-01-01" or the full "2023-01-01T00:00:00.000Z").
@@ -467,9 +501,11 @@ class ExaRetriever:
         -------
         RetrievalResult
             Up to top_k SearchResult objects, in the relevance order Exa
-            returned them, each carrying a best-effort reputation_score.
-            On API error, returns a RetrievalResult with error set and an
-            empty results list — never raises.
+            returned them. reputation_score is left as None on every
+            result — call attach_reputation() (ideally batched, see
+            module docstring) to populate it. On API error, returns a
+            RetrievalResult with error set and an empty results list —
+            never raises.
         """
         k = top_k if top_k is not None else self.top_k
         exclude = list(self._exclude_domains)
@@ -485,7 +521,6 @@ class ExaRetriever:
             )
             if cached is not None:
                 logger.debug("Cache hit: %r", query)
-                self._attach_reputation(cached.results)
                 return cached
 
         # --- Live call ---
@@ -518,8 +553,6 @@ class ExaRetriever:
                         detected_language=lang,
                     )
                 )
-
-            self._attach_reputation(results)
 
             retrieval = RetrievalResult(
                 query=query,
@@ -564,7 +597,9 @@ class ExaRetriever:
 
         Exa's /search endpoint has no batch mode, so calls are issued one
         at a time. Each call goes through the cache independently — cached
-        queries cost nothing regardless of batch size.
+        queries cost nothing regardless of batch size. Reputation is still
+        NOT attached here — call attach_reputation() once on the combined
+        results across all returned RetrievalResults.
 
         Returns a dict mapping query string → RetrievalResult.
         """
