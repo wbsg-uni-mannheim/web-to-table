@@ -1,7 +1,13 @@
 """
-extraction.py
+core/extraction.py
 
-Stage 2 of P2-V2: combined extraction + semantic normalisation.
+Pipeline-agnostic combined extraction + semantic normalisation. Shared as
+a single implementation by P1 (per-cell, cross-source reasoning allowed)
+and P2 (per-record, no cross-source reasoning per record's design), and
+reusable by P3 for both its entity-level and cell-level turns — call/retry/
+stamping logic is identical across all of them; only prompt_template and
+few_shot differ, and both are supplied by the caller rather than
+hardcoded here. Pipeline ends here — fusion happens in the Output Layer.
 """
 
 from __future__ import annotations
@@ -14,51 +20,60 @@ from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
 from input_layer.models import AttributeSchema, Entity
-from .models import CandidateValue, ExtractionResult, SourceMatch
-from .few_shots import get_few_shot
-from .helpers import (
+from core.models import CandidateValue, ExtractionResult, SourceMatch
+from core.llm import (
     TokenCountHandler,
     build_llm,
-    build_prefilled_block,
-    build_schema_block,
     estimate_cost,
     invoke_structured_with_fallback,
     _DEFAULT_MODELS,
     MAX_TOKENS,
 )
+from core.source_context import SourceMeta
+from core.prompt_helpers import build_prefilled_block, build_schema_block
 
 load_dotenv()
 logger = logging.getLogger(__name__)
 
-# Note: no confidence-threshold constant here — P2-V2 fusion is deterministic
-# (fusion.py), not LLM-gated like P2-V1's chain.py. Confidence thresholding
-# belongs in fusion.py, not this stage.
+# Note: no confidence-threshold constant here — fusion (Output Layer) is
+# deterministic and not LLM-gated. Confidence thresholding belongs there,
+# not this stage.
 
-_PROMPT_TEMPLATE = """\
-You are a structured data extraction assistant.
-
-Your task is to extract and normalise candidate values for the attributes listed below from
-the provided web sources.
-
+# Shared prefix (entity + prefilled values + sources) is placed first,
+# with wording identical to entity_match.py's template, so OpenAI's
+# prefix-based prompt caching can hit across the entity_match ->
+# extraction handoff for the same entity, instead of only within repeated
+# calls to this chain. Role-specific instructions/schema/few-shot go
+# after the divergence point.
+#
+# CAVEAT: this only caches if `context` here is byte-identical to what
+# EntityMatchChain.run() received for the same entity — see that file's
+# note on filter_context().
+#
+# P2: extract all target_attrs from full record context, no cross-source
+# reasoning — each attribute is grounded in a single source at a time.
+RECORD_ORIENTED_TEMPLATE = """\
 ## Entity
 Name: {entity_name}
 Type: {entity_type}
 
-## Already-known values (do NOT re-extract these)
+## Known/prefilled values
 {prefilled_block}
-
-## Attributes to extract
-{schema_block}
 
 ## Retrieved sources
 {context}
+
+---
+
+## Task
+You are a structured data extraction assistant. Extract and normalise
+candidate values for the attributes listed below from the sources above.
 
 ## Instructions
 
 1. EXTRACTION: Scan ALL sources for every attribute.
    For each value found, record:
      - source_index : the [Source N] number
-     - source_url   : URL of that source
      - value        : value AFTER semantic normalisation
      - unit         : the normalised unit, null if not applicable
      - timestamp    : year or date qualifier if mentioned, null if absent
@@ -74,12 +89,12 @@ Type: {entity_type}
 4. DETERMINISTIC DERIVATIONS: Some attributes may require computing a value
    rather than extracting one explicit value. You may derive a value only when:
      - every fact the derivation depends on is explicitly stated in that source,
-     - the computation is deterministic and requires no assumptions 
+     - the computation is deterministic and requires no assumptions
      (arithmetic, counting, unit conversion, normalization, or direct comparison).
    Do not derive values by combining facts across multiple sources.
 
 5. EVIDENCE PRIORITY: Every value or derivation must be traceable to facts
-   stated in the sources above. Do NOT use prior/world knowledge to fill
+   stated in the sources provided. Do NOT use prior/world knowledge to fill
    gaps, estimate missing figures, or guess. If the sources do not contain
    the information, return null instead.
 
@@ -89,7 +104,6 @@ Return ONLY a JSON object (no markdown fences, no preamble):
     "<attr_key>": [
       {{
         "source_index": <int>,
-        "source_url": "<str>",
         "value": <any>,
         "unit": <str|null>,
         "timestamp": <str|null>,
@@ -104,13 +118,28 @@ Include every attribute key even if its candidate list is empty ([]).
 ## Example
 {few_shot}
 
+## Attributes to extract
+{schema_block}
+
 Now extract values for entity: {entity_name!r}
 """
+
+# P1: extract one attribute, cross-source reasoning across all provided
+# sources allowed — a value may be resolved by comparing/reconciling
+# multiple sources for that single attribute.
+# TODO(P1): author the cell-oriented instruction text — P1's runner.py and
+# few_shots.py are not yet implemented (see project doc), so this is left
+# as an explicit placeholder rather than guessed at. Must keep the same
+# shared prefix as RECORD_ORIENTED_TEMPLATE (## Entity / ## Known/
+# prefilled values / ## Retrieved sources, in that order, byte-identical
+# wording) so entity_match -> extraction caching still hits for P1;
+# {{few_shot}} / {{schema_block}} and role instructions go after the
+# "---" divergence point, same as P2's template.
+CELL_ORIENTED_TEMPLATE: Optional[str] = None
 
 
 class _CandidateOut(BaseModel):
     source_index: int
-    source_url:   str
     value:        Any
     unit:         Optional[str] = None
     timestamp:    Optional[str] = None
@@ -126,9 +155,15 @@ class ExtractionChain:
     One LLM call that extracts AND semantically normalises all candidate
     values for one entity from entity-matched (pre-filtered) web sources.
 
-    Expects context to already be filtered via entity_match.filter_context().
+    Expects context to already be filtered via core.source_context.filter_context().
     source_matches (from the same EntityMatchResult) is required to stamp
     match_status onto each resulting CandidateValue for downstream fusion.
+    source_index supplies source_url and reputation_score post-hoc — the
+    LLM is never asked to reproduce either.
+
+    prompt_template selects the instruction text (RECORD_ORIENTED_TEMPLATE
+    by default, or CELL_ORIENTED_TEMPLATE / a caller-supplied template for
+    P1/P3); run()'s call/retry/stamping logic is identical regardless.
     """
 
     def __init__(
@@ -138,10 +173,12 @@ class ExtractionChain:
         api_key: Optional[str] = None,
         model: Optional[str] = None,
         max_tokens: int = MAX_TOKENS,
+        prompt_cache_key: Optional[str] = None,
+        prompt_template: Optional[str] = None,
     ) -> None:
         provider = provider.strip().lower()
-        self._llm     = build_llm(provider, api_key, model, max_tokens)
-        self._prompt  = ChatPromptTemplate.from_template(_PROMPT_TEMPLATE)
+        self._llm     = build_llm(provider, api_key, model, max_tokens, prompt_cache_key=prompt_cache_key)
+        self._prompt  = ChatPromptTemplate.from_template(prompt_template or RECORD_ORIENTED_TEMPLATE)
         self.provider = provider
         self.model    = model or _DEFAULT_MODELS[provider]
         logger.info("ExtractionChain ready | provider=%s | model=%s", self.provider, self.model)
@@ -155,11 +192,18 @@ class ExtractionChain:
         context: str,
         entity_type: str,
         source_matches: List[SourceMatch],
+        source_index: Dict[int, SourceMeta],
+        few_shot: str,
     ) -> ExtractionResult:
         """
         Extract and normalise candidates for all target attributes. Empty
         candidates mean the sources didn't mention that attribute (a
         retrieval gap), not an entity mismatch.
+
+        few_shot is supplied by the caller (P1's few_shots.get_few_shot()
+        is per-attribute-type; P2's is per-entity-type) — this stage never
+        selects its own examples, so it stays reusable across pipelines
+        with different few-shot granularities.
         """
         if not context.strip():
             logger.info("Extraction %r | no matched sources — returning empty candidates", entity.name)
@@ -174,7 +218,7 @@ class ExtractionChain:
             "prefilled_block": build_prefilled_block(entity, attr_key_map),
             "schema_block":    build_schema_block(target_attrs),
             "context":         context,
-            "few_shot":        get_few_shot(entity_type),
+            "few_shot":        few_shot,
         }
 
         prompt_value = self._prompt.invoke(prompt_vars)
@@ -200,19 +244,21 @@ class ExtractionChain:
         except Exception as exc:
             error = str(exc)
 
-        in_tok  = handler.input_tokens
-        out_tok = handler.output_tokens
-        cost    = estimate_cost(self.model, in_tok, out_tok)
+        in_tok     = handler.input_tokens
+        out_tok    = handler.output_tokens
+        cached_tok = handler.cached_input_tokens
+        cost       = estimate_cost(self.model, in_tok, out_tok, cached_tok)
 
         logger.info(
-            "ExtractionChain %r | in=%d out=%d tokens | cost=$%.6f",
-            entity.name, in_tok, out_tok, cost,
+            "ExtractionChain %r | in=%d (cached=%d) out=%d tokens | cost=$%.6f",
+            entity.name, in_tok, cached_tok, out_tok, cost,
         )
 
         if error or llm_out is None:
             return ExtractionResult(
                 prompt=prompt_value.to_messages()[0].content,
                 llm_input_tokens=in_tok,
+                llm_cached_input_tokens=cached_tok,
                 llm_output_tokens=out_tok,
                 llm_cost_usd=cost,
                 error=error or "LLM returned no output",
@@ -224,12 +270,16 @@ class ExtractionChain:
             attributes[attr_key] = [
                 CandidateValue(
                     source_index=c.source_index,
-                    source_url=c.source_url,
+                    source_url=(source_index.get(c.source_index).url if c.source_index in source_index else None),
                     value=c.value,
                     unit=c.unit,
                     timestamp=c.timestamp,
                     rationale=c.rationale,
                     match_status=status_by_idx.get(c.source_index),
+                    reputation_score=(
+                        source_index.get(c.source_index).reputation_score
+                        if c.source_index in source_index else None
+                    ),
                 )
                 for c in cands
             ]
@@ -248,6 +298,7 @@ class ExtractionChain:
             attributes=attributes,
             prompt=prompt_value.to_messages()[0].content,
             llm_input_tokens=in_tok,
+            llm_cached_input_tokens=cached_tok,
             llm_output_tokens=out_tok,
             llm_cost_usd=cost,
         )

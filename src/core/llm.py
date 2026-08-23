@@ -1,10 +1,13 @@
 """
-helpers.py
+core/llm.py
 
-Shared infrastructure for P2-V2 stages (entity_match.py, extraction.py):
-LLM factory, retry/backoff, token counting, cost estimation, structured-output
-+ raw-JSON fallback, and prompt-building helpers common to both stages.
+Shared LLM infrastructure used by any pipeline stage (P1 per-cell, P2
+entity_match/extraction, P3 agentic loop): provider factory, retry/backoff,
+token counting, cost estimation, and structured-output-with-raw-fallback.
 
+Lives in core/, not a pipeline module, since P1/P3 need the identical
+provider selection and retry semantics — duplicating this per pipeline
+risks the retry logic and pricing table drifting out of sync.
 """
 
 from __future__ import annotations
@@ -13,56 +16,60 @@ import logging
 import os
 import re
 import time
-from typing import Callable, Dict, List, Optional, TypeVar
+from typing import Callable, Dict, Optional, TypeVar
 
 from langchain_core.callbacks import BaseCallbackHandler
 from pydantic import BaseModel
-
-from input_layer.models import AttributeSchema, AttributeType, Entity
 
 logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
 # ---------------------------------------------------------------------------
 # Defaults / provider config
+#
+# Only "openai" and "openrouter" are supported providers (direct Anthropic
+# provider support was dropped); gpt-5.2 is the official default, OpenRouter
+# kept only for free-model test runs.
 # ---------------------------------------------------------------------------
 
 DEFAULT_OPENROUTER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
-DEFAULT_OPENAI_MODEL     = "gpt-5-nano-2025-08-07"
-DEFAULT_ANTHROPIC_MODEL  = "claude-haiku-4-5-20251001"
+DEFAULT_OPENAI_MODEL     = "gpt-5.2"
 MAX_TOKENS               = 16000
 
 _ENV_KEYS = {
     "openrouter": "OPENROUTER_API_KEY",
-    "anthropic":  "ANTHROPIC_API_KEY",
     "openai":     "OPENAI_API_KEY",
 }
 _DEFAULT_MODELS = {
     "openrouter": DEFAULT_OPENROUTER_MODEL,
-    "anthropic":  DEFAULT_ANTHROPIC_MODEL,
     "openai":     DEFAULT_OPENAI_MODEL,
 }
 
 # ---------------------------------------------------------------------------
-# Pricing — USD per 1M tokens, verified June 2026.
+# Pricing — USD per 1M tokens.
 # ---------------------------------------------------------------------------
 
-_PRICE_PER_M: Dict[str, tuple[float, float]] = {
-    "nvidia/nemotron-3-ultra-550b-a55b:free":   (0,     0),
-    "gpt-5-nano-2025-08-07":                    (0.05,  0.40),
-    "gpt-5.4-nano":                             (0.20,  1.25),
-    "gpt-5.4":                                  (2.50, 15.00),
-    "claude-haiku-4-5-20251001":                (1.00,  5.00),
-    "claude-sonnet-4-6":                        (3.00, 15.00),
+# (input_rate, cached_input_rate, output_rate) — USD per 1M tokens.
+_PRICE_PER_M: Dict[str, tuple[float, float, float]] = {
+    "nvidia/nemotron-3-ultra-550b-a55b:free": (0,   0,   0),
+    "gpt-5.2":                                (1.75, 0.175, 14.00),
 }
 
 
-def estimate_cost(model: str, input_tokens: int, output_tokens: int) -> float:
+def estimate_cost(model: str, input_tokens: int, output_tokens: int, cached_input_tokens: int = 0) -> float:
+    """cached_input_tokens must be a subset of input_tokens (OpenAI's
+    prompt_tokens already includes cache hits) — billed at the cached
+    rate, with the remainder billed at the full input rate."""
     prices = _PRICE_PER_M.get(model)
     if prices is None:
         logger.warning("No pricing entry for model %r — cost reported as $0.00.", model)
         return 0.0
-    return (input_tokens / 1_000_000) * prices[0] + (output_tokens / 1_000_000) * prices[1]
+    uncached_input = max(input_tokens - cached_input_tokens, 0)
+    return (
+        (uncached_input / 1_000_000) * prices[0]
+        + (cached_input_tokens / 1_000_000) * prices[1]
+        + (output_tokens / 1_000_000) * prices[2]
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -70,16 +77,27 @@ def estimate_cost(model: str, input_tokens: int, output_tokens: int) -> float:
 # ---------------------------------------------------------------------------
 
 class TokenCountHandler(BaseCallbackHandler):
+    """
+    Accumulates (not overwrites) across every on_llm_end firing. A single
+    handler instance is commonly reused across more than one real API
+    call — e.g. invoke_structured_with_fallback's structured attempt
+    followed by its raw fallback, or multiple retries in
+    invoke_with_retry — and every one of those calls incurs real token
+    cost that must be counted, not just the last call to complete.
+    """
     def __init__(self) -> None:
         super().__init__()
-        self.input_tokens:  int = 0
-        self.output_tokens: int = 0
+        self.input_tokens:        int = 0
+        self.output_tokens:       int = 0
+        self.cached_input_tokens: int = 0  # subset of input_tokens billed at OpenAI's cached rate
 
     def on_llm_end(self, response, **kwargs) -> None:
         llm_output = response.llm_output or {}
         usage = llm_output.get("usage") or llm_output.get("token_usage") or {}
-        self.input_tokens  = int(usage.get("input_tokens")  or usage.get("prompt_tokens")    or 0)
-        self.output_tokens = int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
+        self.input_tokens  += int(usage.get("input_tokens")  or usage.get("prompt_tokens")    or 0)
+        self.output_tokens += int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
+        details = usage.get("prompt_tokens_details") or usage.get("input_tokens_details") or {}
+        self.cached_input_tokens += int(details.get("cached_tokens") or 0)
 
 
 # ---------------------------------------------------------------------------
@@ -133,7 +151,19 @@ def invoke_with_retry(
 # LLM factory
 # ---------------------------------------------------------------------------
 
-def build_llm(provider: str, api_key: Optional[str], model: Optional[str], max_tokens: int):
+def build_llm(
+    provider: str,
+    api_key: Optional[str],
+    model: Optional[str],
+    max_tokens: int,
+    *,
+    prompt_cache_key: Optional[str] = None,
+):
+    """
+    prompt_cache_key only applies to OpenAI's automatic prompt caching.
+    Gated here (not left to callers) since OpenRouter backends vary per
+    free model and won't honor it consistently.
+    """
     resolved_key   = api_key or os.environ.get(_ENV_KEYS[provider], "")
     resolved_model = model or _DEFAULT_MODELS[provider]
 
@@ -148,14 +178,9 @@ def build_llm(provider: str, api_key: Optional[str], model: Optional[str], max_t
         kwargs: dict = {"model": resolved_model, "api_key": resolved_key, "max_tokens": max_tokens}
         if provider == "openrouter":
             kwargs["base_url"] = "https://openrouter.ai/api/v1"
+        if prompt_cache_key and provider == "openai":
+            kwargs["model_kwargs"] = {"prompt_cache_key": prompt_cache_key}
         return ChatOpenAI(**kwargs)
-
-    if provider == "anthropic":
-        try:
-            from langchain_anthropic import ChatAnthropic
-        except ImportError as e:
-            raise ImportError("pip install langchain-anthropic") from e
-        return ChatAnthropic(model=resolved_model, api_key=resolved_key, max_tokens=max_tokens)
 
     raise ValueError(f"Unknown provider '{provider}'. Supported: {sorted(_ENV_KEYS)}")
 
@@ -189,6 +214,9 @@ def invoke_structured_with_fallback(
     schema), fall back to a raw call on llm and hand-parse the JSON. The
     whole attempt is retried end-to-end on transient errors via
     invoke_with_retry, so a 429 hitting either call still gets retried.
+    handler accumulates tokens across both the structured attempt and the
+    raw fallback (see TokenCountHandler) so a failed-but-billed structured
+    call is never dropped from cost tracking.
     """
 
     def _attempt_invoke() -> T:
@@ -231,54 +259,3 @@ def invoke_structured_with_fallback(
                 ) from final_exc
 
     return invoke_with_retry(_attempt_invoke, entity_name=entity_name, stage=stage)
-
-
-# ---------------------------------------------------------------------------
-# Fusion method lookup
-# ---------------------------------------------------------------------------
-
-TYPE_DEFAULT_RESOLVER: Dict[str, str] = {
-    "categorical": "voting",
-    "numerical":   "median",
-    "temporal":    "most_recent",
-}
-
-
-def resolver_name_for(schema: AttributeSchema) -> str:
-    """
-    Resolve the fusion resolver name for one attribute: explicit
-    schema.fusion_resolver wins if set, else fall back to the type default.
-    fusion.py's _resolve_resolver_name should call this too, rather than
-    keeping its own copy, so the two stages never drift apart again.
-    """
-    explicit = getattr(schema, "fusion_resolver", None)
-    if explicit:
-        return explicit.strip().lower()
-    return TYPE_DEFAULT_RESOLVER.get(schema.attr_type.value, "voting")
-
-
-# ---------------------------------------------------------------------------
-# Shared prompt-building
-# ---------------------------------------------------------------------------
-
-def build_schema_block(attributes: List[AttributeSchema]) -> str:
-    lines: List[str] = []
-    for attr in attributes:
-        header = f"- {attr.name} (key: {attr.key}, type: {attr.attr_type.value}"
-        if attr.unit:
-            header += f", unit: {attr.unit}"
-        header += ")"
-        lines.append(header)
-        if attr.description:
-            lines.append(f"  {attr.description}")
-    return "\n".join(lines)
-
-
-def build_prefilled_block(entity: Entity, attr_key_map: Dict[str, AttributeSchema]) -> str:
-    lines: List[str] = []
-    for key, cell in entity.prefilled_values.items():
-        if cell.is_missing():
-            continue
-        label = attr_key_map[key].name if key in attr_key_map else key
-        lines.append(f"  {label}: {cell.value}")
-    return "\n".join(lines) if lines else "  (none)"

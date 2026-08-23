@@ -6,6 +6,7 @@ ground_truth_building/
 .env
 .venv
 .retrieval_cache/
+.reputation_cache/
 .pytest_cache/
 __pycache__/
 dist/

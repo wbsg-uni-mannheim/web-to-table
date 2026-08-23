@@ -1,49 +1,68 @@
 """
-entity_match.py
+core/entity_match.py
 
-Stage 1 of P2-V2: entity matching.
+Pipeline-agnostic: matching a source against a target entity doesn't
+depend on how many attributes get extracted afterward, so this is shared
+as-is by P1, P2, and P3's entity-level turns — not owned by any one
+pipeline.
 """
 
 from __future__ import annotations
 
 import logging
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional
 
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
 from input_layer.models import AttributeSchema, Entity
-from .models import EntityMatchResult, SourceMatch
-from .helpers import (
+from core.llm import (
     TokenCountHandler,
     build_llm,
-    build_prefilled_block,
     estimate_cost,
     invoke_structured_with_fallback,
     _DEFAULT_MODELS,
     MAX_TOKENS,
 )
+from core.source_context import SourceMeta, filter_context, split_sources  # re-exported for callers
+from core.models import EntityMatchResult, SourceMatch
+from core.prompt_helpers import build_prefilled_block
 
 load_dotenv()
 logger = logging.getLogger(__name__)
 
 DEFAULT_MATCH_THRESHOLD = 0.5   # conservative: uncertain conflicts are dropped
 
+# Shared prefix (entity + prefilled values + sources) is placed first,
+# with wording identical to extraction.py's template, so OpenAI's
+# prefix-based prompt caching can hit across the entity_match ->
+# extraction handoff for the same entity — not just within repeated
+# calls to this chain. Role-specific instructions/schema go after the
+# divergence point, since anything after the first differing token gets
+# no cache benefit either way.
+#
+# CAVEAT: this only caches if `context` here is byte-identical to what
+# ExtractionChain.run() receives for the same entity. If your runner
+# filters context (e.g. via filter_context()) before calling extraction
+# but passes the unfiltered context here, the prefixes diverge and the
+# cache never hits.
 _PROMPT_TEMPLATE = """\
-You are an entity-disambiguation expert.
-
-## Target entity
+## Entity
 Name: {entity_name}
 Type: {entity_type}
-Known context (for disambiguation):
-{prefill_block}
 
-## Sources to evaluate
+## Known/prefilled values
+{prefilled_block}
+
+## Retrieved sources
 {context}
 
+---
+
 ## Task
-For each source, decide whether it references the target entity above.
+You are an entity-disambiguation expert. For each source, decide
+whether it references the target entity described above.
 
 Classify each source as:
 - "conflict": the source POSITIVELY indicates a DIFFERENT entity (e.g.
@@ -58,14 +77,14 @@ Classify each source as:
 
 For each source also record:
 - confidence: 0.0-1.0, reflecting how certain you are in the classification.
-- conflict_reason: a compact (one sentence) explaining the conflict reason if any.
+- conflict_reason: one compact sentence, ONLY if match_status is "conflict";
+  empty string otherwise.
 
 Return ONLY JSON (no markdown fences, no commentary):
 {{
   "source_matches": [
     {{
       "source_index": <int>,
-      "source_url": "<str>",
       "match_status": "match"|"conflict"|"no_signal",
       "confidence": <float>,
       "conflict_reason": "<str>"
@@ -75,49 +94,11 @@ Return ONLY JSON (no markdown fences, no commentary):
 """
 
 
-def _split_sources(context: str) -> Dict[int, str]:
-    """Parse a flat context string into {source_index: full_block_text}.
-    Shared block-splitting logic used both here and by filter_context() —
-    keeps source numbering consistent across stages."""
-    blocks: Dict[int, List[str]] = {}
-    current_lines: List[str] = []
-    current_index: Optional[int] = None
-
-    def _flush():
-        if current_lines and current_index is not None:
-            blocks[current_index] = current_lines[:]
-
-    for line in context.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("[Source "):
-            _flush()
-            try:
-                current_index = int(stripped.split("]")[0].replace("[Source ", ""))
-            except ValueError:
-                current_index = None
-            current_lines = [line]
-        else:
-            current_lines.append(line)
-    _flush()
-
-    return {idx: "\n".join(lines) for idx, lines in blocks.items()}
-
-
-def filter_context(context: str, matching_indices: Set[int]) -> str:
-    """Return only the sources whose index is in matching_indices, preserving
-    numbering so extraction prompts stay consistent with entity_match provenance."""
-    if not matching_indices:
-        return ""
-    blocks = _split_sources(context)
-    return "\n\n".join(blocks[idx] for idx in sorted(blocks) if idx in matching_indices)
-
-
 class _MatchOut(BaseModel):
-    source_index:     int
-    source_url:       str
-    match_status:     str  # "match" | "conflict" | "no_signal"
-    confidence:       float
-    conflict_reason:  str = ""
+    source_index:    int
+    match_status:    str  # "match" | "conflict" | "no_signal"
+    confidence:      float
+    conflict_reason: str = ""
 
 
 class _EntityMatchOut(BaseModel):
@@ -130,6 +111,12 @@ class EntityMatchChain:
     the FULL source text so identifying markers anywhere in the page can be
     found. Sources classified "conflict" are dropped; "match" and "no_signal"
     both pass through to extraction.
+
+    match_threshold gates trust in the LLM's own "conflict" calls: a
+    "conflict" reported below threshold confidence is downgraded to
+    "no_signal" rather than trusted outright, since a low-confidence
+    conflict claim is exactly the case where wrongly dropping a genuinely
+    matching source is worse than keeping an ambiguous one.
     """
 
     def __init__(
@@ -140,9 +127,10 @@ class EntityMatchChain:
         model: Optional[str] = None,
         max_tokens: int = MAX_TOKENS,
         match_threshold: float = DEFAULT_MATCH_THRESHOLD,
+        prompt_cache_key: Optional[str] = None,
     ) -> None:
         provider        = provider.strip().lower()
-        self._llm       = build_llm(provider, api_key, model, max_tokens)
+        self._llm       = build_llm(provider, api_key, model, max_tokens, prompt_cache_key=prompt_cache_key)
         self._prompt    = ChatPromptTemplate.from_template(_PROMPT_TEMPLATE)
         self.provider   = provider
         self.model      = model or _DEFAULT_MODELS[provider]
@@ -159,19 +147,22 @@ class EntityMatchChain:
         entity_type: str,
         context: str,
         all_attrs: List[AttributeSchema],
+        source_index: Dict[int, SourceMeta],
     ) -> EntityMatchResult:
         """
         Label each source in context as match / conflict / no_signal against
-        the target entity.
+        the target entity. source_index (built once per entity via
+        core.source_context.build_source_index) supplies source_url —
+        the LLM is never asked to reproduce URLs.
         """
         attr_key_map  = {a.key: a for a in all_attrs}
-        prefill_block = build_prefilled_block(entity, attr_key_map)
+        prefilled_block = build_prefilled_block(entity, attr_key_map)
 
         prompt_vars = {
-            "entity_name":   entity.name,
-            "entity_type":   entity_type or "unknown",
-            "prefill_block": prefill_block,
-            "context":       context,
+            "entity_name":     entity.name,
+            "entity_type":     entity_type or "unknown",
+            "prefilled_block": prefilled_block,
+            "context":         context,
         }
         prompt_value   = self._prompt.invoke(prompt_vars)
         handler        = TokenCountHandler()
@@ -195,34 +186,47 @@ class EntityMatchChain:
         except Exception as exc:
             error = str(exc)
 
-        in_tok  = handler.input_tokens
-        out_tok = handler.output_tokens
-        cost    = estimate_cost(self.model, in_tok, out_tok)
+        in_tok     = handler.input_tokens
+        out_tok    = handler.output_tokens
+        cached_tok = handler.cached_input_tokens
+        cost       = estimate_cost(self.model, in_tok, out_tok, cached_tok)
 
         logger.info(
-            "EntityMatchChain %r | in=%d out=%d tokens | cost=$%.6f",
-            entity.name, in_tok, out_tok, cost,
+            "EntityMatchChain %r | in=%d (cached=%d) out=%d tokens | cost=$%.6f",
+            entity.name, in_tok, cached_tok, out_tok, cost,
         )
 
         if error or llm_out is None:
             return EntityMatchResult(
                 prompt=prompt_value.to_messages()[0].content,
                 llm_input_tokens=in_tok,
+                llm_cached_input_tokens=cached_tok,
                 llm_output_tokens=out_tok,
                 llm_cost_usd=cost,
                 error=error or "LLM returned no output",
             )
 
-        source_matches = [
-            SourceMatch(
-                source_index=m.source_index,
-                source_url=m.source_url,
-                match_status=m.match_status,
-                confidence=m.confidence,
-                conflict_reason=m.conflict_reason
+        source_matches: List[SourceMatch] = []
+        for m in llm_out.source_matches:
+            match_status    = m.match_status
+            conflict_reason = m.conflict_reason
+            if match_status == "conflict" and m.confidence < self._threshold:
+                logger.info(
+                    "EntityMatch %r | source %d — low-confidence conflict (%.2f < %.2f), downgrading to no_signal",
+                    entity.name, m.source_index, m.confidence, self._threshold,
+                )
+                match_status    = "no_signal"
+                conflict_reason = ""
+
+            source_matches.append(
+                SourceMatch(
+                    source_index=m.source_index,
+                    source_url=(source_index.get(m.source_index).url if m.source_index in source_index else None),
+                    match_status=match_status,
+                    confidence=m.confidence,
+                    conflict_reason=conflict_reason,
+                )
             )
-            for m in llm_out.source_matches
-        ]
 
         n_match = sum(1 for m in source_matches if m.is_match)
         logger.info(
@@ -234,6 +238,7 @@ class EntityMatchChain:
             source_matches=source_matches,
             prompt=prompt_value.to_messages()[0].content,
             llm_input_tokens=in_tok,
+            llm_cached_input_tokens=cached_tok,
             llm_output_tokens=out_tok,
             llm_cost_usd=cost,
         )
