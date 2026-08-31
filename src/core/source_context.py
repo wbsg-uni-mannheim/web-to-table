@@ -1,5 +1,5 @@
 """
-source_context.py
+core/source_context.py
 
 Shared parsing/indexing over Web Retrieval Module output. Any pipeline
 that consumes format_context_for_prompt()'s formatted string, or needs to
@@ -23,25 +23,20 @@ Two entry points:
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
 from typing import Dict, List, Optional, Set
 
+from .models import SourceMeta, source_meta_from_result
+
 logger = logging.getLogger(__name__)
-
-
-@dataclass(frozen=True)
-class SourceMeta:
-    url:               Optional[str]
-    published_date:    Optional[str]
-    reputation_score:  Optional[float]
-    detected_language: Optional[str]
 
 
 def build_source_index(retrieval_result, *, top_k: Optional[int] = None) -> Dict[int, SourceMeta]:
     """
     1-indexed to match [Source N] numbering produced by
     format_context_for_prompt(). Reads directly off
-    retrieval_result.results.
+    retrieval_result.results via source_meta_from_result() — the single
+    shared constructor (also used by web_retrieval adapters), so
+    SourceMeta field coverage never drifts between call sites.
 
     top_k must match whatever top_k was passed to
     format_context_for_prompt() for this same retrieval_result — if
@@ -49,23 +44,14 @@ def build_source_index(retrieval_result, *, top_k: Optional[int] = None) -> Dict
     retrieval_result.results contains, an unmatched top_k here silently
     produces index entries with no corresponding [Source N] block in the
     text. Pass top_k explicitly to keep the two in sync; a mismatch logs
-    a warning rather than failing silently.
+    a warning.
     """
     results = retrieval_result.results
-    if top_k is not None:
-        if len(results) > top_k:
-            logger.debug("build_source_index: truncating %d results to top_k=%d", len(results), top_k)
+    if top_k is not None and len(results) > top_k:
+        logger.warning("build_source_index: truncating %d results to top_k=%d", len(results), top_k)
         results = results[:top_k]
 
-    index: Dict[int, SourceMeta] = {}
-    for i, r in enumerate(results):
-        index[i + 1] = SourceMeta(
-            url=getattr(r, "url", None),
-            published_date=getattr(r, "published_date", None),
-            reputation_score=getattr(r, "reputation_score", None),
-            detected_language=getattr(r, "detected_language", None),
-        )
-    return index
+    return {i + 1: source_meta_from_result(r) for i, r in enumerate(results)}
 
 
 def split_sources(context: str) -> Dict[int, str]:

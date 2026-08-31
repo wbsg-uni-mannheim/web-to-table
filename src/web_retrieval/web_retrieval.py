@@ -209,6 +209,45 @@ def retrieve_for_entities(
 
 
 # ---------------------------------------------------------------------------
+# Single ad hoc query (P3's iterative re-search entry point)
+# ---------------------------------------------------------------------------
+
+def retrieve_single_query(
+    query: str,
+    retriever: ExaRetriever,
+    *,
+    seen_urls: Optional[List[str]] = None,
+    top_k: Optional[int] = None,
+    start_published_date: Optional[str] = None,
+    end_published_date: Optional[str] = None,
+) -> RetrievalResult:
+    """
+    Issue one already-built query. Unlike retrieve_for_cells /
+    retrieve_for_entities, which build queries from a TableSpec, the
+    query here is fully formed by the caller — P3's agent-generated
+    free-form query for a cell-level turn, or a P2-style entity-level
+    query for P3's current batch of attributes. This function just runs
+    it and attaches reputation; it does no query construction itself.
+
+    seen_urls excludes domains already seen in an earlier turn for this
+    entity (P3's Memory) so back-to-back turns don't keep resurfacing the
+    same pages. Reputation is attached per-call rather than batched,
+    since a lone query has no other SearchResults in this call to batch
+    against (see module docstring on _attach_reputation_batch).
+    """
+    extra_exclude = [url_to_exclude_entry(u) for u in (seen_urls or [])] or None
+    result = retriever.search(
+        query,
+        top_k=top_k,
+        extra_exclude_domains=extra_exclude,
+        start_published_date=start_published_date,
+        end_published_date=end_published_date,
+    )
+    retriever.attach_reputation(result.results)
+    return result
+
+
+# ---------------------------------------------------------------------------
 # Convenience: format retrieved context for prompt injection
 # ---------------------------------------------------------------------------
 

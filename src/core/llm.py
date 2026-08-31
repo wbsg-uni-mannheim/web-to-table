@@ -45,6 +45,10 @@ _DEFAULT_MODELS = {
     "openai":     DEFAULT_OPENAI_MODEL,
 }
 
+def default_model_for(provider: str) -> str:
+    return _DEFAULT_MODELS[provider]
+
+
 # ---------------------------------------------------------------------------
 # Pricing — USD per 1M tokens.
 # ---------------------------------------------------------------------------
@@ -52,6 +56,7 @@ _DEFAULT_MODELS = {
 # (input_rate, cached_input_rate, output_rate) — USD per 1M tokens.
 _PRICE_PER_M: Dict[str, tuple[float, float, float]] = {
     "nvidia/nemotron-3-ultra-550b-a55b:free": (0,   0,   0),
+    "minimax/minimax-m3:free":                (0.0, 0.0, 0.0),
     "gpt-5.2":                                (1.75, 0.175, 14.00),
 }
 
@@ -105,9 +110,10 @@ class TokenCountHandler(BaseCallbackHandler):
 # ---------------------------------------------------------------------------
 
 def _is_retryable(exc: Exception) -> bool:
-    msg = str(exc).lower()
-    if any(code in msg for code in ("429", "500", "502", "503", "504")):
+    status = getattr(exc, "status_code", None) or getattr(getattr(exc, "response", None), "status_code", None)
+    if status in (429, 500, 502, 503, 504):
         return True
+    msg = str(exc).lower()
     if "rate_limit" in msg or "rate limit" in msg:
         return True
     if "temporarily" in msg or "overloaded" in msg:
@@ -166,6 +172,12 @@ def build_llm(
     """
     resolved_key   = api_key or os.environ.get(_ENV_KEYS[provider], "")
     resolved_model = model or _DEFAULT_MODELS[provider]
+
+    if resolved_model not in _PRICE_PER_M:
+        raise ValueError(
+            f"No pricing entry for model {resolved_model!r} in _PRICE_PER_M — "
+            f"add one before running, or cost tracking will silently report $0.00."
+        )
 
     if not resolved_key:
         raise ValueError(f"{provider.capitalize()} API key not provided. Pass api_key= or set {_ENV_KEYS[provider]}.")

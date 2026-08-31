@@ -1,7 +1,7 @@
 """
 few_shots.py
 
-Type-conditional few-shot examples for P2-V2's combined extraction + normalisation prompt.
+Type-conditional few-shot examples for P2's combined extraction + normalisation prompt.
 ...
 """
 

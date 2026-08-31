@@ -1,19 +1,22 @@
 """
 run_p1.py
 
-End-to-end Pipeline 1 runner: reads a JSON input file, runs the cell-level
-pipeline (retrieve -> extract+entity-check -> fuse, per cell), and writes a
-structured output JSON with full provenance for evaluation.
+End-to-end Pipeline 1 (Value-Oriented) runner: reads a JSON input file,
+runs the two-stage pipeline per (entity, attribute) cell
+(entity_match -> extraction, cross-source reasoning within each cell),
+hands the extracted candidates to the Output Layer for fusion + assembly,
+and writes the single canonical run trace (JSON + CSV) for evaluation.
 
-Mirrors scripts/run_p2_v2.py's CLI shape exactly, minus the
---match-threshold flag (P1 has no separate entity-matching stage — see
-pipelines/p1/extraction.py's docstring for why the entity check is folded
-into the single per-cell extraction call instead).
+All provenance flattening (candidates, prompts, tokens, cost, fused
+cells) lives in output_layer.trace + pipelines.p1_value_oriented's own
+build_stage_calls()/build_retrieval_meta() adapters -- this script only
+orchestrates the steps and supplies run-level metadata (CLI args, git
+commit, timestamps) via the shared RunInfo model.
 
 python scripts/run_p1.py `
     --dataset city `
     --input berlin_type_i.json `
-    --output berlin_results.json `
+    --output berlin_results `
     --provider openrouter `
     --model nvidia/nemotron-3-ultra-550b-a55b:free
 """
@@ -21,15 +24,14 @@ python scripts/run_p1.py `
 from __future__ import annotations
 
 import argparse
-import json
 import logging
 import os
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
-import subprocess
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR      = PROJECT_ROOT / "src"
@@ -44,6 +46,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger("run_p1")
 
+PIPELINE_LABEL = "p1_value_oriented"
+
 
 # ---------------------------------------------------------------------------
 # CLI
@@ -51,7 +55,7 @@ logger = logging.getLogger("run_p1")
 
 def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Run Pipeline 1 (cell-level, value-oriented) end-to-end from a JSON input file."
+        description="Run Pipeline 1 (Value-Oriented) end-to-end from a JSON input file."
     )
 
     p.add_argument("--dataset", required=True,
@@ -59,25 +63,29 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--input",  required=True,
                    help="Input filename under data/<dataset>/input/ (e.g. berlin_type_i.json).")
     p.add_argument("--output", required=True,
-                   help="Output filename, written under data/<dataset>/output/<dataset>_p1_<date>/.")
+                   help="Output filename stem, written as "
+                        "data/<dataset>/output/<dataset>_p1_<date>/<output>.json "
+                        "and .csv. Any extension you pass is stripped.")
 
-    p.add_argument("--task-name", default="p1_run")
-    p.add_argument("--task-desc", default="")
+    p.add_argument("--task-name", default="p1_value_oriented_run")
     p.add_argument("--notes",     default="")
 
     p.add_argument("--provider", default="openrouter",
-                   choices=["openai", "anthropic", "openrouter"])
-    p.add_argument("--model",          default="openai/gpt-oss-120b:free")
+                   choices=["openai", "openrouter"])
+    p.add_argument("--model",          default="nvidia/nemotron-3-ultra-550b-a55b:free")
     p.add_argument("--openrouter-key", default=os.environ.get("OPENROUTER_API_KEY", ""))
     p.add_argument("--openai-key",     default=os.environ.get("OPENAI_API_KEY",     ""))
-    p.add_argument("--anthropic-key",  default=os.environ.get("ANTHROPIC_API_KEY",  ""))
     p.add_argument("--exa-key",        default=os.environ.get("EXA_API_KEY",        ""))
 
-    p.add_argument("--top-k",      type=int,   default=5)
-    p.add_argument("--confidence", type=float, default=0.5,
-                   help="Fusion confidence threshold — cells below this are null (default 0.5).")
+    p.add_argument("--top-k",           type=int,   default=5)
+    p.add_argument("--match-threshold", type=float, default=0.6,
+                   help="Entity match confidence threshold — 'conflict' sources at or above "
+                        "this confidence are dropped (default 0.6).")
     p.add_argument("--no-cache",  action="store_true", help="Disable retriever disk cache.")
     p.add_argument("--cache-dir", default=".retrieval_cache")
+    p.add_argument("--prompt-cache-key", default=None,
+                   help="OpenAI prompt-cache key, shared across cells in this run "
+                        "(ignored for provider=openrouter).")
 
     return p.parse_args()
 
@@ -87,77 +95,6 @@ def _git_commit() -> str:
         return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     except Exception:
         return "unknown"
-
-
-# ---------------------------------------------------------------------------
-# Output builder
-# ---------------------------------------------------------------------------
-
-def _build_output(
-    args: argparse.Namespace,
-    spec,
-    retrieval_results: dict,
-    records: dict,
-    started_at: datetime,
-    finished_at: datetime,
-) -> dict:
-    duration_s   = (finished_at - started_at).total_seconds()
-    total_filled = sum(
-        sum(1 for c in r.fused_cells.values() if c is not None and not c.is_null)
-        for r in records.values()
-    )
-    total_cells = sum(len(r.fused_cells) for r in records.values())
-    fill_rate   = (total_filled / total_cells) if total_cells > 0 else 0.0
-    total_in    = sum(r.llm_input_tokens  for r in records.values())
-    total_out   = sum(r.llm_output_tokens for r in records.values())
-    total_cost  = sum(r.llm_cost_usd      for r in records.values())
-
-    return {
-        "run_info": {
-            "task_name":            args.task_name,
-            "task_desc":            args.task_desc,
-            "dataset":              args.dataset,
-            "notes":                args.notes,
-            "pipeline":             "p1_cell_level",
-            "provider":             args.provider,
-            "model":                args.model,
-            "input_file":           str(Path(args.input).resolve()),
-            "output_file":          str(Path(args.output).resolve()),
-            "git_commit":           _git_commit(),
-            "started_at":           started_at.isoformat(),
-            "finished_at":          finished_at.isoformat(),
-            "duration_s":           round(duration_s, 3),
-            "top_k":                args.top_k,
-            "confidence_threshold": args.confidence,
-        },
-
-        "run_summary": {
-            "n_entities":          spec.n_entities,
-            "n_attributes":        spec.n_attributes,
-            "filled_cells":        total_filled,
-            "null_cells":          total_cells - total_filled,
-            "fill_rate":           round(fill_rate, 4),
-            "total_input_tokens":  total_in,
-            "total_output_tokens": total_out,
-            "total_cost_usd":      round(total_cost, 6),
-        },
-
-        "input_layer": spec.model_dump(),
-
-        "retrieval": {
-            f"{entity_name}::{attr_key}": result.model_dump()
-            for (entity_name, attr_key), result in retrieval_results.items()
-        },
-
-        # Each EntityRecord carries full per-cell provenance under `cells`:
-        #   cells[attr_key].extraction.candidates / prompt / llm_*
-        #   fused_cells[attr_key] — resolved FusedCell (candidates, confidence,
-        #                           resolver, fusion_reason, winning_source_url)
-        "records": {
-            name: record.model_dump()
-            for name, record in records.items()
-        },
-    }
 
 
 # ---------------------------------------------------------------------------
@@ -175,9 +112,6 @@ def main() -> None:
     if args.provider == "openai":
         api_key = args.openai_key
         env_var = "OPENAI_API_KEY"
-    elif args.provider == "anthropic":
-        api_key = args.anthropic_key
-        env_var = "ANTHROPIC_API_KEY"
     else:  # openrouter
         api_key = args.openrouter_key or os.environ.get("OPENROUTER_API_KEY", "")
         env_var = "OPENROUTER_API_KEY"
@@ -201,7 +135,7 @@ def main() -> None:
     run_dir_name = f"{args.dataset}_p1_{run_date}"
     output_dir   = Path("data") / args.dataset / "output" / run_dir_name
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / args.output
+    stem = Path(args.output).stem
 
     # ------------------------------------------------------------------ #
     # 1. Load TableSpec
@@ -216,7 +150,7 @@ def main() -> None:
     )
 
     # ------------------------------------------------------------------ #
-    # 2. Web retrieval — Exa, per (entity, attribute) cell
+    # 2. Web retrieval — Exa, one query per (entity, attribute) cell
     # ------------------------------------------------------------------ #
     logger.info("=== Step 2: Web retrieval ===")
     from web_retrieval.retriever import ExaRetriever
@@ -231,98 +165,173 @@ def main() -> None:
 
     retrieval_results = retrieve_for_cells(spec, retriever)
 
-    n_errors = sum(1 for r in retrieval_results.values() if r.error)
-    logger.info(
-        "Retrieved %d cells (%d with errors)", len(retrieval_results), n_errors,
-    )
+    n_cells_retrieved = sum(len(cells) for cells in retrieval_results.values())
+    n_errors = 0
+    for entity_name, cells in retrieval_results.items():
+        for attr_key, result in cells.items():
+            if result.error:
+                n_errors += 1
+                logger.warning("Retrieval error for %r/%r: %s", entity_name, attr_key, result.error)
+            else:
+                logger.info(
+                    "  %r/%r → %d docs | query=%r | cached=%s | %.0f ms",
+                    entity_name, attr_key, len(result.results),
+                    result.query, result.cached, result.retrieval_time_ms,
+                )
+    logger.info("Retrieval complete | %d cells | %d errors", n_cells_retrieved, n_errors)
 
     # ------------------------------------------------------------------ #
-    # 3. Run Pipeline 1
+    # 3. Run Pipeline 1 (Value-Oriented) — ends at extracted candidates
     # ------------------------------------------------------------------ #
-    logger.info("=== Step 3: Running Pipeline 1 ===")
+    logger.info("=== Step 3: Running Pipeline 1 (Value-Oriented) ===")
     logger.info(
-        "  provider=%s | model=%s | top_k=%d | confidence=%.2f",
-        args.provider, args.model, args.top_k, args.confidence,
+        "  provider=%s | model=%s | top_k=%d | match_threshold=%.2f",
+        args.provider, args.model, args.top_k, args.match_threshold,
     )
-    from pipelines.p1 import run_pipeline1
+    from pipelines.p1_value_oriented import (
+        run_pipeline1_value_oriented,
+        candidates_by_entity,
+        build_stage_calls,
+        build_retrieval_meta,
+    )
 
     started_at = datetime.now(timezone.utc)
 
-    records = run_pipeline1(
+    records = run_pipeline1_value_oriented(
         spec,
         retriever,
         retrieval_results=retrieval_results,
         llm_provider=args.provider,
         model=args.model,
-        confidence_threshold=args.confidence,
+        match_threshold=args.match_threshold,
         top_k_context=args.top_k,
+        prompt_cache_key=args.prompt_cache_key,
     )
 
     finished_at = datetime.now(timezone.utc)
 
-    for entity_name, record in records.items():
-        n_filled = sum(1 for c in record.fused_cells.values() if c is not None and not c.is_null)
-        n_total  = len(record.fused_cells)
-        status   = f"ERROR: {record.error}" if record.error else "ok"
-        logger.info(
-            "  %r | filled=%d/%d | %s | cost=$%.6f",
-            entity_name, n_filled, n_total, status, record.llm_cost_usd,
-        )
+    for entity_name, cells in records.items():
+        for attr_key, record in cells.items():
+            if record.error:
+                logger.warning("  %r/%r — ERROR: %s", entity_name, attr_key, record.error)
+                continue
+
+            n_candidates = (
+                len(record.extraction.attributes.get(attr_key, []))
+                if record.extraction else 0
+            )
+
+            if record.entity_match and not record.entity_match.error:
+                n_match   = len(record.entity_match.matching_indices)
+                n_sources = len(record.entity_match.source_matches)
+                match_str = f"{n_match}/{n_sources} sources matched"
+            elif record.entity_match and record.entity_match.error:
+                match_str = f"entity_match error: {record.entity_match.error}"
+            else:
+                match_str = "entity_match skipped"
+
+            logger.info(
+                "  %r/%r | candidates=%d | %s | tokens in=%d (cached=%d) | cost=$%.6f",
+                entity_name, attr_key, n_candidates, match_str,
+                record.llm_input_tokens, record.llm_cached_input_tokens, record.llm_cost_usd,
+            )
 
     # ------------------------------------------------------------------ #
-    # 4. Assemble and write run JSON (full provenance)
-    # ------------------------------------------------------------------ #
-    logger.info("=== Step 4: Writing run JSON ===")
-    output = _build_output(args, spec, retrieval_results, records, started_at, finished_at)
-
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(output, f, indent=2, ensure_ascii=False, default=str)
-
-    logger.info("Run JSON written → %s", output_path)
-
-    # ------------------------------------------------------------------ #
-    # 5. Output Layer — assemble + write table outputs.
+    # 4. Output Layer — fusion + assembly.
     #
-    # NOTE (mirrors run_p2_v2.py's Step 5 note): fusion already happened
-    # once, per cell, inside pipelines/p1/fusion.py's resolve_cell(). No
-    # second fusion pass is run here.
+    # Fusion happens exactly once, here — never inside the pipeline. This
+    # is the only place candidates get resolved into final values, shared
+    # across P1/P2/P3.
     # ------------------------------------------------------------------ #
-    logger.info("=== Step 5: Output Layer ===")
-    from output_layer import assemble, write_all, to_dataframe
+    logger.info("=== Step 4: Output Layer (fusion + assembly) ===")
+    from output_layer import assemble, to_dataframe
 
-    PIPELINE_LABEL = "p1_cell_level"
-    assembled_table = assemble(spec, records, pipeline=PIPELINE_LABEL)
-
-    stem        = f"{Path(args.input).stem}_p1"
-    table_paths = write_all(assembled_table, output_dir=output_path.parent, stem=stem)
+    assembled_table = assemble(
+        spec,
+        candidates_by_entity(records),
+        pipeline=PIPELINE_LABEL,
+    )
 
     df = to_dataframe(assembled_table, use_display_names=True)
     logger.info("\n=== Filled Table ===\n%s", df.to_string())
 
     # ------------------------------------------------------------------ #
-    # 6. Terminal summary
+    # 5. Build + write the run trace (single canonical JSON + CSV).
+    #
+    # build_stage_calls()/build_retrieval_meta() are P1's own adapters
+    # (its runner.py), flattening Dict[entity_name, Dict[attr_key,
+    # CellRecord]] into the pipeline-agnostic List[StageCall] /
+    # Dict[str, List[RetrievalCallMeta]] the trace needs — everything
+    # past that point is pipeline-agnostic.
     # ------------------------------------------------------------------ #
-    s = output["run_summary"]
+    logger.info("=== Step 5: Writing run trace ===")
+    from core.models import RunInfo
+    from output_layer import build_run_trace, write_run_trace
+
+    run_info = RunInfo(
+        pipeline=PIPELINE_LABEL,
+        dataset=spec.entity_type,
+        table_title=spec.table_title,
+        input_mode=str(spec.input_mode),
+        llm_provider=args.provider,
+        llm_model=args.model,
+        config_hash=_git_commit(),
+        started_at=started_at.isoformat(),
+        finished_at=finished_at.isoformat(),
+        extra={
+            "task_name":        args.task_name,
+            "notes":            args.notes,
+            "input_file":       str(input_path.resolve()),
+            "output_dir":       str(output_dir.resolve()),
+            "duration_s":       round((finished_at - started_at).total_seconds(), 3),
+            "top_k":            args.top_k,
+            "match_threshold":  args.match_threshold,
+            "prompt_cache_key": args.prompt_cache_key,
+        },
+    )
+
+    calls     = build_stage_calls(records)
+    retrieval = build_retrieval_meta(records)
+
+    trace = build_run_trace(
+        run_info=run_info,
+        spec=spec,
+        assembled_table=assembled_table,
+        calls=calls,
+        retrieval=retrieval,
+    )
+    paths = write_run_trace(trace, assembled_table, output_dir=output_dir, stem=stem)
+
+    # ------------------------------------------------------------------ #
+    # 6. Terminal summary — read straight off trace.run_summary, no
+    # recomputation here.
+    # ------------------------------------------------------------------ #
+    s = trace.run_summary
     logger.info(
         "\n=== Run complete ===\n"
         "  task:             %s\n"
-        "  pipeline:         p1_cell_level\n"
+        "  pipeline:         %s\n"
         "  model:            %s (%s)\n"
         "  entities:         %d  |  attributes: %d\n"
+        "  candidates:       %d (pre-fusion)\n"
         "  filled:           %d / %d cells  (fill rate %.1f%%)\n"
-        "  tokens:           in=%d  out=%d\n"
+        "  retrieval calls:  %d  |  distinct sources: %d\n"
+        "  tokens:           in=%d (cached=%d)  out=%d\n"
         "  cost:             $%.6f\n"
         "  duration:         %.1fs\n"
-        "  output:           %s",
-        args.task_name,
+        "  json:             %s\n"
+        "  csv:              %s",
+        args.task_name, PIPELINE_LABEL,
         args.model, args.provider,
         s["n_entities"], s["n_attributes"],
-        s["filled_cells"], s["filled_cells"] + s["null_cells"],
+        s["total_candidates"],
+        s["filled_cells"], s["total_cells"],
         s["fill_rate"] * 100,
-        s["total_input_tokens"], s["total_output_tokens"],
+        s["n_retrieval_calls"], s["n_distinct_sources"],
+        s["total_input_tokens"], s["total_cached_input_tokens"], s["total_output_tokens"],
         s["total_cost_usd"],
-        output["run_info"]["duration_s"],
-        output_path,
+        run_info.extra["duration_s"],
+        paths["json"], paths["csv"],
     )
 
 

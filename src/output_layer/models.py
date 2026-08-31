@@ -3,16 +3,10 @@ models.py
 
 Output Layer data models.
 
-FusedCell       — one resolved (entity, attribute) cell, output of fusion.py.
+FusedCell       — one fused (entity, attribute) cell, output of fusion.py.
 AssembledCell   — one final cell in the assembled table, with optional provenance.
 AssembledRow    — one entity row: dict of attr_key -> AssembledCell.
 AssembledTable  — the complete output table, ready for serialization.
-
-CandidateValue/MatchStatus are NOT defined here — they live in
-shared/candidate.py so pipelines can depend on them without depending on
-Output Layer (see shared/candidate.py docstring for the dependency-graph
-rationale). Re-exported below for convenience so existing
-`from output_layer.models import CandidateValue` call sites still work.
 """
 
 from __future__ import annotations
@@ -33,10 +27,10 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 class FusedCell(BaseModel):
-    """Final resolved value for one (entity, attribute) cell."""
+    """Final fused value for one (entity, attribute) cell.
+    """
     attr_key:            str
     value:               Any
-    confidence:          float = Field(ge=0.0, le=1.0)
     resolver:            str
     fusion_reason:       str = ""
     winning_source_url:  Optional[str] = None
@@ -48,8 +42,7 @@ class FusedCell(BaseModel):
 
     @classmethod
     def null(cls, *, attr_key: str, resolver: str, fusion_reason: str) -> "FusedCell":
-        return cls(attr_key=attr_key, value=None, confidence=0.0,
-                    resolver=resolver, fusion_reason=fusion_reason)
+        return cls(attr_key=attr_key, value=None, resolver=resolver, fusion_reason=fusion_reason)
 
 
 # ---------------------------------------------------------------------------
@@ -63,9 +56,8 @@ class AssembledCell(BaseModel):
     value          — the cast, normalized cell value (None if null).
     raw_value      — the value as returned by the pipeline before casting.
     source         — "input" for prefilled cells, pipeline label for LLM-filled.
-    confidence     — from the pipeline's FusedCell; None for prefilled.
     fusion_method  — resolver name (voting / median / most_recent /
-                     prefer_higher_reputation / *+reputation_fallback / ...).
+                     *+reputation_fallback / ...); None for prefilled.
     rationale      — one-sentence fusion rationale; None for prefilled.
     winning_url    — winning source URL from the pipeline; None for prefilled/null.
     null_reason    — set when value is None.
@@ -74,7 +66,6 @@ class AssembledCell(BaseModel):
     value: Any
     raw_value: Any               = None
     source: str                  = "unknown"
-    confidence: Optional[float]  = None
     fusion_method: Optional[str] = None
     rationale: Optional[str]     = None
     winning_url: Optional[str]   = None
@@ -99,10 +90,6 @@ class AssembledRow(BaseModel):
         """Flat {attr_key: value} dict for serialization / evaluation."""
         return {k: c.value for k, c in self.cells.items()}
 
-    def to_provenance_dict(self) -> Dict[str, Any]:
-        """Full provenance dict per attribute for the provenance output format."""
-        return {k: c.model_dump() for k, c in self.cells.items()}
-
 
 # ---------------------------------------------------------------------------
 # AssembledTable
@@ -115,7 +102,7 @@ class AssembledTable(BaseModel):
     rows            — ordered list of AssembledRows (entity order preserved).
     attribute_keys  — ordered list of attribute keys (column order preserved).
     attribute_names — display names matching attribute_keys.
-    pipeline        — "p1_value_oriented" / "p2_record_oriented" / "p3_agentic_oriented".
+    pipeline        — "p1_value_oriented" / "p2_record_oriented" / "p3_agent_oriented".
     entity_type     — from TableSpec (city, product, athlete…).
     table_title     — from TableSpec.
     """
@@ -152,6 +139,7 @@ class AssembledTable(BaseModel):
             1
             for row in self.rows
             for key in self.attribute_keys
-            if not row.cells.get(key, AssembledCell(value=None)).is_null
+            for cell in [row.cells.get(key)]
+            if cell is not None and not cell.is_null
         )
         return filled / total

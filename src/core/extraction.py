@@ -24,6 +24,7 @@ from core.models import CandidateValue, ExtractionResult, SourceMatch
 from core.llm import (
     TokenCountHandler,
     build_llm,
+    default_model_for,
     estimate_cost,
     invoke_structured_with_fallback,
     _DEFAULT_MODELS,
@@ -57,7 +58,7 @@ RECORD_ORIENTED_TEMPLATE = """\
 Name: {entity_name}
 Type: {entity_type}
 
-## Known/prefilled values
+## Known values
 {prefilled_block}
 
 ## Retrieved sources
@@ -126,16 +127,104 @@ Now extract values for entity: {entity_name!r}
 
 # P1: extract one attribute, cross-source reasoning across all provided
 # sources allowed — a value may be resolved by comparing/reconciling
-# multiple sources for that single attribute.
-# TODO(P1): author the cell-oriented instruction text — P1's runner.py and
-# few_shots.py are not yet implemented (see project doc), so this is left
-# as an explicit placeholder rather than guessed at. Must keep the same
-# shared prefix as RECORD_ORIENTED_TEMPLATE (## Entity / ## Known/
-# prefilled values / ## Retrieved sources, in that order, byte-identical
-# wording) so entity_match -> extraction caching still hits for P1;
-# {{few_shot}} / {{schema_block}} and role instructions go after the
-# "---" divergence point, same as P2's template.
-CELL_ORIENTED_TEMPLATE: Optional[str] = None
+# multiple sources for that single attribute. Keeps the same shared
+# prefix as RECORD_ORIENTED_TEMPLATE (## Entity / ## Known/prefilled
+# values / ## Retrieved sources, byte-identical wording) so
+# entity_match -> extraction caching still hits for P1.
+CELL_ORIENTED_TEMPLATE = """\
+## Entity
+Name: {entity_name}
+Type: {entity_type}
+
+## Known values
+{prefilled_block}
+
+## Retrieved sources
+{context}
+
+---
+
+## Task
+You are a structured data extraction assistant. Extract and normalise a
+single candidate value for the ONE attribute listed below, from the
+sources above.
+
+## Instructions
+
+1. EXTRACTION: Scan ALL sources for the target attribute. Unlike a
+   record-level extraction, you MAY and SHOULD reason across sources: if
+   two or more sources disagree, or one source is more specific/recent
+   than another, resolve this explicitly and record your reasoning in
+   `rationale`. If sources agree, a single candidate reflecting that
+   agreement is sufficient — do not emit one redundant candidate per
+   agreeing source.
+   For each candidate you emit, record:
+     - source_index : the [Source N] number of the PRIMARY source this
+       candidate is grounded in (if reconciled across sources, cite the
+       source you judged most reliable)
+     - value        : value AFTER semantic normalisation
+     - unit         : the normalised unit, null if not applicable
+     - timestamp    : year or date qualifier if mentioned, null if absent
+     - rationale    : a compact explanation of how you arrived at the
+       value, INCLUDING how any cross-source disagreement was resolved
+       (e.g., "Source 1 and Source 3 agree", "Source 2 is more recent
+       (2026) than Source 1 (2023), preferred", "Derived from Source 1
+       and Source 4")
+
+2. SEMANTIC NORMALISATION (perform inside value, not separately):
+   Convert to the target unit/scale/format from the attribute description.
+   If a source context is non-English, translate to English before normalising.
+
+3. NULL HANDLING: If no source mentions the attribute, return an empty
+   candidate list. Do not invent values.
+
+4. DETERMINISTIC DERIVATIONS: You may derive a value only when every fact
+   the derivation depends on is explicitly stated in the sources, and the
+   computation is deterministic and requires no assumptions (arithmetic,
+   counting, unit conversion, normalization, or direct comparison). A
+   derivation may combine facts from multiple sources for this attribute,
+   provided each fact used is explicitly stated (this differs from
+   record-level extraction, where derivations are restricted to a single
+   source).
+
+5. EVIDENCE PRIORITY: Every value or derivation must be traceable to facts
+   stated in the sources provided. Do NOT use prior/world knowledge to fill
+   gaps, estimate missing figures, or guess. If the sources do not contain
+   the information, return an empty candidate list instead.
+
+6. MULTIPLE CANDIDATES: If sources genuinely conflict and cannot be
+   reconciled (e.g., two authoritative sources report different values
+   with no basis to prefer one), you may emit more than one candidate,
+   one per source, rather than guessing which is correct. Only do this
+   when reconciliation is genuinely impossible — prefer a single resolved
+   candidate whenever the sources support one.
+
+Return ONLY a JSON object (no markdown fences, no preamble):
+{{
+  "attributes": {{
+    "<attr_key>": [
+      {{
+        "source_index": <int>,
+        "value": <any>,
+        "unit": <str|null>,
+        "timestamp": <str|null>,
+        "rationale": "<str>"
+      }}
+    ]
+  }}
+}}
+
+The "attributes" object must contain exactly one key: the target
+attribute below. Include it even if its candidate list is empty ([]).
+
+## Example
+{few_shot}
+
+## Attribute to extract
+{schema_block}
+
+Now extract the value for entity: {entity_name!r}
+"""
 
 
 class _CandidateOut(BaseModel):
@@ -180,7 +269,7 @@ class ExtractionChain:
         self._llm     = build_llm(provider, api_key, model, max_tokens, prompt_cache_key=prompt_cache_key)
         self._prompt  = ChatPromptTemplate.from_template(prompt_template or RECORD_ORIENTED_TEMPLATE)
         self.provider = provider
-        self.model    = model or _DEFAULT_MODELS[provider]
+        self.model    = model or default_model_for(provider)
         logger.info("ExtractionChain ready | provider=%s | model=%s", self.provider, self.model)
 
     def run(
@@ -265,8 +354,19 @@ class ExtractionChain:
             )
 
         status_by_idx = {m.source_index: m.match_status for m in source_matches}
+        target_keys = {a.key for a in target_attrs}
         attributes: Dict[str, List[CandidateValue]] = {}
+
+        unknown_keys = set(llm_out.attributes) - target_keys
+        if unknown_keys:
+            logger.warning(
+                "Extraction %r | LLM returned unrequested attribute key(s), dropping: %s",
+                entity.name, sorted(unknown_keys),
+            )
+
         for attr_key, cands in llm_out.attributes.items():
+            if attr_key not in target_keys:
+                continue
             attributes[attr_key] = [
                 CandidateValue(
                     source_index=c.source_index,

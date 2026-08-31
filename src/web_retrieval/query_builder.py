@@ -235,7 +235,7 @@ def build_cell_query(
     """
     subject = f"the {entity.entity_type} {entity.name}" if entity.entity_type else entity.name
 
-    clause = _boolean_clause(attr) if attr.attr_type == "boolean" else attr.name
+    clause = _boolean_clause(attr) if attr.attr_type == "boolean" else f"the {attr.name}"
 
     sentence = f"Provide {clause} for {subject}" + _year_clause(entity.entity_type, config) + "."
     sentence += _disambiguation_suffix(entity, attr_key_map, config, exclude_key=attr.key)

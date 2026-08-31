@@ -2,37 +2,35 @@
 run_p2.py
 
 End-to-end Pipeline 2 (Record-Oriented) runner: reads a JSON input file,
-runs the two-stage pipeline (entity_match → extraction), hands the
+runs the two-stage pipeline (entity_match -> extraction), hands the
 extracted candidates to the Output Layer for fusion + assembly, and
-writes a structured output JSON with full provenance for evaluation.
+writes the single canonical run trace (JSON + CSV) for evaluation.
+
+All provenance flattening (candidates, prompts, tokens, cost, fused
+cells) lives in output_layer.trace + pipelines.p2_record_oriented's own
+build_stage_calls()/build_retrieval_meta() adapters -- this script only
+orchestrates the steps and supplies run-level metadata (CLI args, git
+commit, timestamps) via the shared RunInfo model.
 
 python scripts/run_p2.py `
     --dataset city `
     --input berlin_type_i.json `
-    --output berlin_results.json `
+    --output berlin_results `
     --provider openrouter `
-    --model nvidia/nemotron-nano-9b-v2:free
-
-python scripts/run_p2.py `
-    --dataset city `
-    --input subset_type_i.json `
-    --output subset_type_i_results.json `
-    --provider openrouter `
-    --model nvidia/nemotron-nano-9b-v2:free
+    --model nvidia/nemotron-3-ultra-550b-a55b:free
 """
 
 from __future__ import annotations
 
 import argparse
-import json
 import logging
 import os
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
-import subprocess
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR      = PROJECT_ROOT / "src"
@@ -46,6 +44,8 @@ logging.basicConfig(
     datefmt="%H:%M:%S",
 )
 logger = logging.getLogger("run_p2")
+
+PIPELINE_LABEL = "p2_record_oriented"
 
 
 # ---------------------------------------------------------------------------
@@ -62,24 +62,21 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--input",  required=True,
                    help="Input filename under data/<dataset>/input/ (e.g. berlin_type_i.json).")
     p.add_argument("--output", required=True,
-                   help="Output filename, written under data/<dataset>/output/<dataset>_p2ro_<date>/.")
+                   help="Output filename stem, written as "
+                        "data/<dataset>/output/<dataset>_p2_<date>/<output>.json "
+                        "and .csv. Any extension you pass is stripped.")
 
     p.add_argument("--task-name", default="p2_record_oriented_run")
-    p.add_argument("--task-desc", default="")
     p.add_argument("--notes",     default="")
 
     p.add_argument("--provider", default="openrouter",
                    choices=["openai", "openrouter"])
-    p.add_argument("--model",          default="openai/gpt-oss-120b:free")
+    p.add_argument("--model",          default="nvidia/nemotron-3-ultra-550b-a55b:free")
     p.add_argument("--openrouter-key", default=os.environ.get("OPENROUTER_API_KEY", ""))
     p.add_argument("--openai-key",     default=os.environ.get("OPENAI_API_KEY",     ""))
     p.add_argument("--exa-key",        default=os.environ.get("EXA_API_KEY",        ""))
 
     p.add_argument("--top-k",           type=int,   default=5)
-    p.add_argument("--confidence",      type=float, default=0.5,
-                   help="Output Layer fusion confidence threshold — cells below this "
-                        "are null (default 0.5). Applied at assembly time, not inside "
-                        "the pipeline.")
     p.add_argument("--match-threshold", type=float, default=0.6,
                    help="Entity match confidence threshold — 'conflict' sources at or above "
                         "this confidence are dropped (default 0.6).")
@@ -97,88 +94,6 @@ def _git_commit() -> str:
         return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     except Exception:
         return "unknown"
-
-
-# ---------------------------------------------------------------------------
-# Output builder
-# ---------------------------------------------------------------------------
-
-def _build_output(
-    args: argparse.Namespace,
-    spec,
-    retrieval_results: dict,
-    records: dict,
-    assembled_table,
-    started_at: datetime,
-    finished_at: datetime,
-) -> dict:
-    duration_s = (finished_at - started_at).total_seconds()
-
-    # Candidate counts (pre-fusion) — a record's extraction stage may have
-    # produced zero, one, or many candidates per attribute; this is
-    # informational, not a fill rate. Fill rate is only meaningful after
-    # fusion, which happens in the Output Layer (see assembled_table below).
-    total_candidates = sum(
-        len(c)
-        for r in records.values() if r.extraction
-        for c in r.extraction.attributes.values()
-    )
-    total_in   = sum(r.llm_input_tokens  for r in records.values())
-    total_out  = sum(r.llm_output_tokens for r in records.values())
-    total_cost = sum(r.llm_cost_usd      for r in records.values())
-
-    return {
-        "run_info": {
-            "task_name":            args.task_name,
-            "task_desc":            args.task_desc,
-            "dataset":              args.dataset,
-            "notes":                args.notes,
-            "pipeline":             "p2_record_oriented",
-            "provider":             args.provider,
-            "model":                args.model,
-            "input_file":           str(Path(args.input).resolve()),
-            "output_file":          str(Path(args.output).resolve()),
-            "git_commit":           _git_commit(),
-            "started_at":           started_at.isoformat(),
-            "finished_at":          finished_at.isoformat(),
-            "duration_s":           round(duration_s, 3),
-            "top_k":                args.top_k,
-            "confidence_threshold": args.confidence,
-            "match_threshold":      args.match_threshold,
-        },
-
-        "run_summary": {
-            "n_entities":           spec.n_entities,
-            "n_attributes":         spec.n_attributes,
-            "total_candidates":     total_candidates,
-            "filled_cells":         sum(
-                1 for row in assembled_table.rows
-                for key in assembled_table.attribute_keys
-                if not row.cells.get(key).is_null
-            ),
-            "total_cells":          assembled_table.n_rows * assembled_table.n_cols,
-            "fill_rate":            round(assembled_table.fill_rate(), 4),
-            "total_input_tokens":   total_in,
-            "total_output_tokens":  total_out,
-            "total_cost_usd":       round(total_cost, 6),
-        },
-
-        "input_layer": spec.model_dump(),
-
-        "retrieval": {
-            entity_name: result.model_dump()
-            for entity_name, result in retrieval_results.items()
-        },
-
-        # Each EntityRecord carries stage provenance only (no fused_cells —
-        # fusion happens in the Output Layer):
-        #   entity_match.prompt / source_matches / llm_*
-        #   extraction.prompt / attributes (candidates) / llm_*
-        "records": {
-            name: record.model_dump()
-            for name, record in records.items()
-        },
-    }
 
 
 # ---------------------------------------------------------------------------
@@ -216,10 +131,10 @@ def main() -> None:
         sys.exit(1)
 
     run_date     = datetime.now(timezone.utc).strftime("%d%m%Y")
-    run_dir_name = f"{args.dataset}_p2ro_{run_date}"
+    run_dir_name = f"{args.dataset}_p2_{run_date}"
     output_dir   = Path("data") / args.dataset / "output" / run_dir_name
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / args.output
+    stem = Path(args.output).stem
 
     # ------------------------------------------------------------------ #
     # 1. Load TableSpec
@@ -270,6 +185,8 @@ def main() -> None:
     from pipelines.p2_record_oriented import (
         run_pipeline2_record_oriented,
         candidates_by_entity,
+        build_stage_calls,
+        build_retrieval_meta,
     )
 
     started_at = datetime.now(timezone.utc)
@@ -304,8 +221,9 @@ def main() -> None:
             match_str = "entity_match skipped"
 
         logger.info(
-            "  %r | candidates=%d | %s | cost=$%.6f",
-            entity_name, n_candidates, match_str, record.llm_cost_usd,
+            "  %r | candidates=%d | %s | tokens in=%d (cached=%d) | cost=$%.6f",
+            entity_name, n_candidates, match_str,
+            record.llm_input_tokens, record.llm_cached_input_tokens, record.llm_cost_usd,
         )
 
     # ------------------------------------------------------------------ #
@@ -316,59 +234,99 @@ def main() -> None:
     # across P1/P2/P3.
     # ------------------------------------------------------------------ #
     logger.info("=== Step 4: Output Layer (fusion + assembly) ===")
-    from output_layer import assemble, write_all, to_dataframe
+    from output_layer import assemble, to_dataframe
 
-    PIPELINE_LABEL = "p2_record_oriented"
     assembled_table = assemble(
         spec,
         candidates_by_entity(records),
         pipeline=PIPELINE_LABEL,
-        confidence_threshold=args.confidence,
     )
-
-    stem        = f"{Path(args.input).stem}_p2ro"
-    table_paths = write_all(assembled_table, output_dir=output_path.parent, stem=stem)
 
     df = to_dataframe(assembled_table, use_display_names=True)
     logger.info("\n=== Filled Table ===\n%s", df.to_string())
 
     # ------------------------------------------------------------------ #
-    # 5. Write run JSON (full provenance)
+    # 5. Build + write the run trace (single canonical JSON + CSV).
+    #
+    # build_stage_calls()/build_retrieval_meta() are P2's own adapters
+    # (its runner.py), flattening EntityRecord into the pipeline-agnostic
+    # List[StageCall] / Dict[str, List[RetrievalCallMeta]] the trace
+    # needs — everything past that point is pipeline-agnostic.
+    #
+    # RunInfo is the shared identity model every scripts/run_pN.py fills
+    # in identically; anything script-specific that doesn't belong in the
+    # eval framework's shared schema (task_name, notes, cli knobs, git
+    # commit, paths) goes into RunInfo.extra instead of inventing new
+    # top-level fields.
     # ------------------------------------------------------------------ #
-    logger.info("=== Step 5: Writing run JSON ===")
-    output = _build_output(args, spec, retrieval_results, records, assembled_table, started_at, finished_at)
+    logger.info("=== Step 5: Writing run trace ===")
+    from core.models import RunInfo
+    from output_layer import build_run_trace, write_run_trace
 
-    with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(output, f, indent=2, ensure_ascii=False, default=str)
+    run_info = RunInfo(
+        pipeline=PIPELINE_LABEL,
+        dataset=spec.entity_type,
+        table_title=spec.table_title,
+        input_mode=str(spec.input_mode),
+        llm_provider=args.provider,
+        llm_model=args.model,
+        config_hash=_git_commit(),
+        started_at=started_at.isoformat(),
+        finished_at=finished_at.isoformat(),
+        extra={
+            "task_name":        args.task_name,
+            "notes":            args.notes,
+            "input_file":       str(input_path.resolve()),
+            "output_dir":       str(output_dir.resolve()),
+            "duration_s":       round((finished_at - started_at).total_seconds(), 3),
+            "top_k":            args.top_k,
+            "match_threshold":  args.match_threshold,
+            "prompt_cache_key": args.prompt_cache_key,
+        },
+    )
 
-    logger.info("Run JSON written → %s", output_path)
+    calls     = build_stage_calls(records)
+    retrieval = build_retrieval_meta(records)
+
+    trace = build_run_trace(
+        run_info=run_info,
+        spec=spec,
+        assembled_table=assembled_table,
+        calls=calls,
+        retrieval=retrieval,
+    )
+    paths = write_run_trace(trace, assembled_table, output_dir=output_dir, stem=stem)
 
     # ------------------------------------------------------------------ #
-    # 6. Terminal summary
+    # 6. Terminal summary — read straight off trace.run_summary, no
+    # recomputation here.
     # ------------------------------------------------------------------ #
-    s = output["run_summary"]
+    s = trace.run_summary
     logger.info(
         "\n=== Run complete ===\n"
         "  task:             %s\n"
-        "  pipeline:         p2_record_oriented\n"
+        "  pipeline:         %s\n"
         "  model:            %s (%s)\n"
         "  entities:         %d  |  attributes: %d\n"
         "  candidates:       %d (pre-fusion)\n"
         "  filled:           %d / %d cells  (fill rate %.1f%%)\n"
-        "  tokens:           in=%d  out=%d\n"
+        "  retrieval calls:  %d  |  distinct sources: %d\n"
+        "  tokens:           in=%d (cached=%d)  out=%d\n"
         "  cost:             $%.6f\n"
         "  duration:         %.1fs\n"
-        "  output:           %s",
-        args.task_name,
+        "  json:             %s\n"
+        "  csv:              %s",
+        args.task_name, PIPELINE_LABEL,
         args.model, args.provider,
         s["n_entities"], s["n_attributes"],
         s["total_candidates"],
         s["filled_cells"], s["total_cells"],
         s["fill_rate"] * 100,
-        s["total_input_tokens"], s["total_output_tokens"],
+        s["n_retrieval_calls"], s["n_distinct_sources"],
+        s["total_input_tokens"], s["total_cached_input_tokens"], s["total_output_tokens"],
         s["total_cost_usd"],
-        output["run_info"]["duration_s"],
-        output_path,
+        run_info.extra["duration_s"],
+        paths["json"], paths["csv"],
     )
 
 

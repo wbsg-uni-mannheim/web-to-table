@@ -6,11 +6,11 @@ Pydantic models for Pipeline 2 (P2 Record-Oriented)
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from core.models import EntityMatchResult, ExtractionResult
+from core.models import EntityMatchResult, ExtractionResult, SourceMeta
 
 
 # ---------------------------------------------------------------------------
@@ -26,13 +26,14 @@ class EntityRecord(BaseModel):
     presented elsewhere.
     """
     entity_name:      str
-
+    target_attr_keys: List[str] = Field(default_factory=list)
     entity_match: Optional[EntityMatchResult] = None
     extraction:   Optional[ExtractionResult]  = None
 
     retrieval_query:   str   = ""
     retrieval_cached:  bool  = False
     retrieval_time_ms: float = 0.0
+    retrieval_sources: List[SourceMeta] = Field(default_factory=list)
 
     llm_input_tokens:        int   = 0
     llm_cached_input_tokens: int   = 0

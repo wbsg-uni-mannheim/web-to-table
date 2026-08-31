@@ -5,14 +5,11 @@
     {
       "name": "Berlin",
       "values": {
-        "country": "Germany"
-      }
-    },
-    {
-      "name": "Berlin (New Hampshire)",
-      "values": {
-        "country": "United States",
-        "population": 0.009
+        "country": "Germany",
+        "population": 3.913644,
+        "population_density": 4392,
+        "mayor": "Kai Wegner",
+        "population_exceeds_national_capital": false
       }
     }
   ]

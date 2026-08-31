@@ -8,47 +8,21 @@ downstream import.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Literal, Optional, Dict, List
-
-from pydantic import BaseModel, Field
+from dateutil import parser as dateutil_parser
+from typing import Any, Dict, List, Literal, Optional
+from pydantic import BaseModel, Field, computed_field
 
 MatchStatus = Literal["match", "conflict", "no_signal"]
 
+# Anchor for partial dates ("March 2026" etc.) missing a day-of-month or
+# similar. Deliberately NOT datetime.now() — dateutil defaults missing
+# fields to the anchor's, and "now" would make a partial date look
+# artificially fresh for the 2025/2026 recency check.
+_PARSE_ANCHOR = datetime(1900, 1, 1)
 
-class CandidateValue(BaseModel):
-    """
-    One normalised candidate value from a single source document.
-
-    source_index      — the [Source N] number from the retrieval context.
-    source_url        — stamped in post-hoc from retrieval, not passing
-                         through the LLM.
-    value             — semantically normalised by the LLM at extraction time.
-    unit              — normalised unit, None if not applicable.
-    timestamp         — raw in-text date/year the LLM extracted (data's own
-                         date, distinct from the source's published_date).
-    parsed_timestamp  — stamped post-hoc by parsing `timestamp` into a
-                         datetime where possible; None if unparseable/absent.
-                         Kept separate from `timestamp` so downstream logic
-                         (e.g. P3's "fresh 2025-2026 timestamp" check) never
-                         has to re-parse free-form LLM output itself.
-    rationale         — compact explanation of how the value was arrived at.
-    match_status      — "match" | "conflict" | "no_signal", set post-hoc from
-                         entity matching.
-    reputation_score  — domain-level OpenPageRank-derived score in [0, 1],
-                         set post-hoc from Web Retrieval's SearchResult.
-                         None means unscored/failed, NOT low quality —
-                         fusion must treat None and 0.0 differently.
-    """
-    source_index:     int
-    source_url:       Optional[str] = None
-    value:            Any
-    unit:             Optional[str] = None
-    timestamp:        Optional[str] = None
-    parsed_timestamp: Optional[datetime] = None
-    rationale:        str = ""
-    match_status:     Optional[MatchStatus] = None
-    reputation_score: Optional[float] = None
-
+KNOWN_RESOLVERS = frozenset({
+    "median", "average", "maximum", "minimum", "voting", "most_recent",
+})
 
 # ---------------------------------------------------------------------------
 # Entity Matching Models
@@ -93,6 +67,50 @@ class EntityMatchResult(BaseModel):
 # ---------------------------------------------------------------------------
 # Extraction Models
 # ---------------------------------------------------------------------------
+class CandidateValue(BaseModel):
+    """
+    One normalised candidate value from a single source document.
+
+    source_index      — the [Source N] number from the retrieval context.
+    source_url        — stamped in post-hoc from retrieval, not passing
+                         through the LLM.
+    value             — semantically normalised by the LLM at extraction time.
+    unit              — normalised unit, None if not applicable.
+    timestamp         — raw in-text date/year the LLM extracted (data's own
+                         date, distinct from the source's published_date).
+    parsed_timestamp  — computed field parsing `timestamp` into a datetime for recency comparisons.
+    rationale         — compact explanation of how the value was arrived at.
+    match_status      — "match" | "conflict" | "no_signal", set post-hoc from
+                         entity matching.
+    reputation_score  — domain-level OpenPageRank-derived score in [0, 1],
+                         set post-hoc from Web Retrieval's SearchResult.
+                         None means unscored/failed, NOT low quality —
+                         fusion must treat None and 0.0 differently.
+    """
+    source_index:     int
+    source_url:       Optional[str] = None
+    value:            Any
+    unit:             Optional[str] = None
+    timestamp:        Optional[str] = None
+    rationale:        str = ""
+    match_status:     Optional[MatchStatus] = None
+    reputation_score: Optional[float] = None
+
+    @computed_field
+    @property
+    def parsed_timestamp(self) -> Optional[datetime]:
+        """Best-effort parse of `timestamp` for recency comparisons.
+        fuzzy=False: LLM-extracted timestamp text should already be a
+        date-like string, not prose to mine a date out of — a wrong
+        guessed date is worse than no date for a recency tiebreak.
+        Returns None on missing/unparseable input, never raises."""
+        if not self.timestamp:
+            return None
+        try:
+            return dateutil_parser.parse(self.timestamp, default=_PARSE_ANCHOR, fuzzy=False)
+        except (ValueError, OverflowError, TypeError):
+            return None
+
 
 class ExtractionResult(BaseModel):
     """
@@ -108,3 +126,159 @@ class ExtractionResult(BaseModel):
     llm_output_tokens:        int   = 0
     llm_cost_usd:             float = 0.0
     error:                    Optional[str] = None
+
+
+# ---------------------------------------------------------------------------
+# RunInfo — one shared shape for run identity, populated identically by
+# every scripts/run_pN.py so the evaluation framework never branches on
+# which pipeline produced a trace.
+# ---------------------------------------------------------------------------
+
+class RunInfo(BaseModel):
+    pipeline:      Literal["p1_value_oriented", "p2_record_oriented", "p3_agent_oriented"]
+    dataset:       str            # entity_type, e.g. "city" / "athlete" / "product"
+    table_title:   str
+    input_mode:    str            # TableSpec.input_mode, stringified
+    llm_provider:  str
+    llm_model:     str
+    prompt_version: Optional[str] = None
+    config_hash:   Optional[str] = None
+    started_at:    str            # ISO 8601
+    finished_at:   str            # ISO 8601
+    extra:         Dict[str, Any] = Field(default_factory=dict)  # pipeline-specific escape hatch
+
+
+# ---------------------------------------------------------------------------
+# RetrievalCallMeta — one shared shape for a single Exa search call, so
+# "number of retrieval calls" / "distinct sources visited" are computed by
+# one generic function in the eval framework, not per-pipeline parsers.
+# ---------------------------------------------------------------------------
+
+class SourceMeta(BaseModel):
+    url: Optional[str] = None
+    title: Optional[str] = None
+    content: Optional[str] = None
+    published_date: Optional[str] = None
+    reputation_score: Optional[float] = None
+    detected_language: Optional[str] = None
+
+class RetrievalCallMeta(BaseModel):
+    entity_name:       str
+    query:             str
+    cached:            bool
+    n_results:         int
+    sources:           List[SourceMeta] = Field(default_factory=list)
+    retrieval_time_ms: float = 0.0
+    turn_index:        int = 0
+    query_mode:        Optional[Literal["entity_level", "cell_level"]] = None
+
+    @property
+    def urls(self) -> List[str]:
+        return [s.url for s in self.sources if s.url]
+
+def source_meta_from_result(result: Any) -> SourceMeta:
+    """Build a SourceMeta from a web_retrieval SearchResult (or anything with
+    the same attributes).
+    """
+    return SourceMeta(
+        url=getattr(result, "url", None),
+        title=getattr(result, "title", None),
+        content=getattr(result, "content", None),
+        published_date=getattr(result, "published_date", None),
+        reputation_score=getattr(result, "reputation_score", None),
+        detected_language=getattr(result, "detected_language", None),
+    )
+
+
+def sources_from_results(results: Optional[List[Any]]) -> List[SourceMeta]:
+    """Convenience batch wrapper -- the common case at every call site is
+    converting RetrievalResult.results wholesale when building a
+    RetrievalCallMeta. Returns [] for None so callers don't need a guard
+    for empty/error RetrievalResults.
+    """
+    if not results:
+        return []
+    return [source_meta_from_result(r) for r in results]
+
+
+# ---------------------------------------------------------------------------
+# StageCall — one actual LLM call (entity_match or extraction).
+# ---------------------------------------------------------------------------
+
+class StageCall(BaseModel):
+    """
+    One actual LLM call: either an entity_match call or an extraction
+    call. attr_keys lists every attribute this call's result pertains to
+    -- a single attribute for P1 (per-cell calls), potentially several for
+    P2 (per-entity calls covering all outstanding attributes at once),
+    and a variable set for P3 (depends on the E/C tags for that turn).
+
+    turn_index distinguishes repeated calls to the same (entity, stage)
+    across an agentic loop -- always 0 for P1/P2 (one call per stage per
+    entity), 0..N for P3. call_id is built from (entity_name, turn_index,
+    stage) rather than (entity_name, stage) alone so P3's repeated calls
+    don't collide.
+
+    query_mode records whether the query that produced this call was
+    entity-level (P2-style) or cell-level/free-form (P1-style). None for
+    P1 (always cell-level, not worth repeating) and P2 (always
+    entity-level); always set for P3, which mixes both per turn.
+
+    Lives in core, not output_layer, because it's a shared data contract
+    between pipelines and the Output Layer -- each pipeline's runner.py
+    builds a List[StageCall] via its own build_stage_calls() adapter, and
+    output_layer.trace consumes it.
+
+    This is the ONLY place CandidateValue and SourceMatch data is meant
+    to be serialised in a run's trace -- output_layer.trace.CellReport
+    references calls by id rather than embedding this data again.
+    """
+    call_id:     str
+    stage:       Literal["entity_match", "extraction", "query_generation"]
+    entity_name: str
+    attr_keys:   List[str] = Field(default_factory=list)
+
+    turn_index:  int = 0
+    query_mode:  Optional[Literal["entity_level", "cell_level"]] = None
+
+    prompt: Optional[str] = None
+
+    # entity_match calls only:
+    source_matches: List[SourceMatch] = Field(default_factory=list)
+    # extraction calls only, keyed by attr_key (single key for P1, one
+    # entry per extracted attribute for P2/P3):
+    candidates_by_attr: Dict[str, List[CandidateValue]] = Field(default_factory=dict)
+
+    llm_input_tokens:        int   = 0
+    llm_cached_input_tokens: int   = 0
+    llm_output_tokens:       int   = 0
+    llm_cost_usd:            float = 0.0
+    error:                   Optional[str] = None
+
+
+# ---------------------------------------------------------------------------
+# AgentTurn — P3's deterministic Evaluation-step output, one per turn per
+# entity. Empty/absent for P1 and P2. Not a StageCall: tagging E/C and
+# deciding to stop is not an LLM call, it's the agent loop's own bookkeeping.
+# ---------------------------------------------------------------------------
+
+class AgentTurn(BaseModel):
+    entity_name:      str
+    turn_index:       int
+    tagged:           Dict[str, Literal["entity_level", "cell_level", "done"]] = Field(default_factory=dict)
+    queries_issued:   int = 0
+    budget_remaining: int = 0
+    stop_reason:      Optional[str] = None  # "sufficient_evidence" | "budget_exhausted" | None
+
+
+# ---------------------------------------------------------------------------
+# Free-form Query Generation Results.
+# ---------------------------------------------------------------------------
+class QueryGenerationResult(BaseModel):
+    query: str
+    prompt: Optional[str] = None
+    llm_input_tokens: int = 0
+    llm_cached_input_tokens: int = 0
+    llm_output_tokens: int = 0
+    llm_cost_usd: float = 0.0
+    error: Optional[str] = None

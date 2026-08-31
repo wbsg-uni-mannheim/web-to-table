@@ -54,14 +54,14 @@ def normalize_key(name: str) -> str:
 class CellValue(BaseModel):
     value: Any
     source: str = "input"
-    confidence: Optional[float] = None
+    # confidence: Optional[float] = None
 
-    @field_validator("confidence")
-    @classmethod
-    def confidence_in_range(cls, v: Optional[float]) -> Optional[float]:
-        if v is not None and not (0.0 <= v <= 1.0):
-            raise ValueError(f"confidence must be in [0, 1], got {v}.")
-        return v
+    # @field_validator("confidence")
+    # @classmethod
+    # def confidence_in_range(cls, v: Optional[float]) -> Optional[float]:
+    #     if v is not None and not (0.0 <= v <= 1.0):
+    #         raise ValueError(f"confidence must be in [0, 1], got {v}.")
+    #     return v
 
 
 # ---------------------------------------------------------------------------

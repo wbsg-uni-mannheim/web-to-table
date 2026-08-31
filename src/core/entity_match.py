@@ -20,9 +20,9 @@ from input_layer.models import AttributeSchema, Entity
 from core.llm import (
     TokenCountHandler,
     build_llm,
+    default_model_for,
     estimate_cost,
     invoke_structured_with_fallback,
-    _DEFAULT_MODELS,
     MAX_TOKENS,
 )
 from core.source_context import SourceMeta, filter_context, split_sources  # re-exported for callers
@@ -52,7 +52,7 @@ _PROMPT_TEMPLATE = """\
 Name: {entity_name}
 Type: {entity_type}
 
-## Known/prefilled values
+## Known values
 {prefilled_block}
 
 ## Retrieved sources
@@ -133,7 +133,7 @@ class EntityMatchChain:
         self._llm       = build_llm(provider, api_key, model, max_tokens, prompt_cache_key=prompt_cache_key)
         self._prompt    = ChatPromptTemplate.from_template(_PROMPT_TEMPLATE)
         self.provider   = provider
-        self.model      = model or _DEFAULT_MODELS[provider]
+        self.model = model or default_model_for(provider)
         self._threshold = match_threshold
         logger.info(
             "EntityMatchChain ready | provider=%s | model=%s | threshold=%.2f",
@@ -210,10 +210,20 @@ class EntityMatchChain:
         for m in llm_out.source_matches:
             match_status    = m.match_status
             conflict_reason = m.conflict_reason
-            if match_status == "conflict" and m.confidence < self._threshold:
+            confidence      = max(0.0, min(1.0, m.confidence))
+
+            if match_status not in ("match", "conflict", "no_signal"):
+                logger.warning(
+                    "EntityMatch %r | source %d — invalid match_status %r, downgrading to no_signal",
+                    entity.name, m.source_index, match_status,
+                )
+                match_status    = "no_signal"
+                conflict_reason = ""
+
+            if match_status == "conflict" and confidence < self._threshold:
                 logger.info(
                     "EntityMatch %r | source %d — low-confidence conflict (%.2f < %.2f), downgrading to no_signal",
-                    entity.name, m.source_index, m.confidence, self._threshold,
+                    entity.name, m.source_index, confidence, self._threshold,
                 )
                 match_status    = "no_signal"
                 conflict_reason = ""
@@ -223,7 +233,7 @@ class EntityMatchChain:
                     source_index=m.source_index,
                     source_url=(source_index.get(m.source_index).url if m.source_index in source_index else None),
                     match_status=match_status,
-                    confidence=m.confidence,
+                    confidence=confidence,
                     conflict_reason=conflict_reason,
                 )
             )

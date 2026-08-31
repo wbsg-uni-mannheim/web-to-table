@@ -80,7 +80,7 @@ def _coerce_prefilled_values(raw_values: Dict[str, Any]) -> Dict[str, CellValue]
     or JSON null (confirmed "no value"), both stored as-is.
     """
     return {
-        normalize_key(raw_key): CellValue(value=value, source="input", confidence=None)
+        normalize_key(raw_key): CellValue(value=value, source="input") #, confidence=None
         for raw_key, value in raw_values.items()
     }
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Any, List, Optional, Set
 
 from .models import AttributeType, normalize_key
+from core.models import KNOWN_RESOLVERS
 
 
 class InputValidationError(ValueError):
@@ -115,6 +116,19 @@ def validate_schema(schema: Any) -> None:
                 )
             if "attr_type" in attr:
                 validate_attribute_type(attr["attr_type"], field=f"schema[{i}].attr_type")
+
+            resolver = str(attr.get("fusion_resolver", "")).strip().lower()
+            if not resolver:
+                raise InputValidationError(
+                    f"Attribute {attr['name']!r} at index {i} has no fusion_resolver set.",
+                    field=f"schema[{i}].fusion_resolver", value=attr.get("fusion_resolver"),
+                )
+            if resolver not in KNOWN_RESOLVERS:
+                raise InputValidationError(
+                    f"Attribute {attr['name']!r} at index {i} has unknown fusion_resolver "
+                    f"{resolver!r}; expected one of {sorted(KNOWN_RESOLVERS)}.",
+                    field=f"schema[{i}].fusion_resolver", value=attr.get("fusion_resolver"),
+                )
         else:
             raise InputValidationError(
                 f"Attribute at index {i} must be a string or dict.",

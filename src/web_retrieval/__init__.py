@@ -12,6 +12,7 @@ Public surface:
         SearchResult,
         retrieve_for_cells,
         retrieve_for_entities,
+        retrieve_single_query,
         format_context_for_prompt,
         build_exclusion_list,
         GLOBAL_EXCLUSION_LIST,
@@ -33,6 +34,7 @@ from .web_retrieval import (
     format_context_for_prompt,
     retrieve_for_cells,
     retrieve_for_entities,
+    retrieve_single_query
 )
 
 __all__ = [
@@ -53,5 +55,6 @@ __all__ = [
     # Pipeline-facing
     "retrieve_for_cells",
     "retrieve_for_entities",
+    "retrieve_single_query",
     "format_context_for_prompt",
 ]

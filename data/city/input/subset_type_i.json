@@ -4,13 +4,8 @@
   "entities": [
     {"name": "New York"},
     {"name": "Singapore"},
-    {"name": "Tokyo"},
-    {"name": "Berlin"},
     {"name": "Milan"},
     {"name": "Beijing"},
-    {"name": "Istanbul"},
-    {"name": "Ulaanbaatar"},
-    {"name": "Berlin (New Hampshire)"},
-    {"name": "Milan (Tennessee)"}
+    {"name": "Berlin (New Hampshire)"}
   ]
 }

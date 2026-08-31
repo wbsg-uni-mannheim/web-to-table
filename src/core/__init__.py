@@ -10,12 +10,10 @@ core imports from a pipeline or from output_layer. See each submodule's
 docstring for the specific rationale.
 
 models.py          — CandidateValue, MatchStatus, SourceMatch,
-                      EntityMatchResult, ExtractionResult: the shared
-                      contracts between any pipeline's matching/extraction
-                      stages and Output Layer's fusion.
-resolver.py        — resolver_name_for, TYPE_DEFAULT_RESOLVER: schema ->
-                      fusion-resolver lookup, needed by fusion.py but
-                      depends only on input_layer.
+                      EntityMatchResult, ExtractionResult, and the
+                      run/trace contracts (RunInfo, RetrievalCallMeta,
+                      StageCall, AgentTurn, QueryGenerationResult) shared
+                      between pipelines and Output Layer's trace.py.
 llm.py             — provider factory, retry/backoff, token counting,
                       cost estimation, structured-output-with-fallback.
                       Identical across every pipeline's LLM calls.
@@ -34,18 +32,32 @@ extraction.py      — ExtractionChain: extraction + semantic normalisation
                       and few_shot are supplied by the caller (P1 supplies
                       CELL_ORIENTED_TEMPLATE, P2 supplies
                       RECORD_ORIENTED_TEMPLATE, both defined here).
+query_gen.py       — QueryGenerationChain: P3-only free-form query
+                      planner for cell-level turns. Not reused by P1/P2
+                      (they use query_builder's deterministic templates),
+                      but lives in core since it shares entity_match.py /
+                      extraction.py's exact call/retry/stamping shape.
 """
 
 from .models import (
     CandidateValue,
     MatchStatus,
+    KNOWN_RESOLVERS,
     SourceMatch,
     EntityMatchResult,
     ExtractionResult,
+    SourceMeta,
+    RunInfo,
+    RetrievalCallMeta,
+    StageCall,
+    AgentTurn,
+    QueryGenerationResult,
+    source_meta_from_result,
+    sources_from_results,
 )
-from .resolver import resolver_name_for, TYPE_DEFAULT_RESOLVER
 from .llm import (
     build_llm,
+    default_model_for,
     estimate_cost,
     invoke_structured_with_fallback,
     invoke_with_retry,
@@ -55,7 +67,6 @@ from .llm import (
     MAX_TOKENS,
 )
 from .source_context import (
-    SourceMeta,
     build_source_index,
     filter_context,
     split_sources,
@@ -73,19 +84,29 @@ from .extraction import (
     RECORD_ORIENTED_TEMPLATE,
     CELL_ORIENTED_TEMPLATE,
 )
+from .query_gen import (
+    QueryGenerationChain,
+)
 
 __all__ = [
     # models.py
     "CandidateValue",
     "MatchStatus",
     "SourceMatch",
+    "KNOWN_RESOLVERS",
     "EntityMatchResult",
     "ExtractionResult",
-    # resolver.py
-    "resolver_name_for",
-    "TYPE_DEFAULT_RESOLVER",
+    "SourceMeta",
+    "RunInfo",
+    "RetrievalCallMeta",
+    "StageCall",
+    "AgentTurn",
+    "QueryGenerationResult",
+    "source_meta_from_result",
+    "sources_from_results",
     # llm.py
     "build_llm",
+    "default_model_for",
     "estimate_cost",
     "invoke_structured_with_fallback",
     "invoke_with_retry",
@@ -94,7 +115,6 @@ __all__ = [
     "DEFAULT_OPENROUTER_MODEL",
     "MAX_TOKENS",
     # source_context.py
-    "SourceMeta",
     "build_source_index",
     "filter_context",
     "split_sources",
@@ -108,4 +128,6 @@ __all__ = [
     "ExtractionChain",
     "RECORD_ORIENTED_TEMPLATE",
     "CELL_ORIENTED_TEMPLATE",
+    # query_gen.py
+    "QueryGenerationChain",
 ]

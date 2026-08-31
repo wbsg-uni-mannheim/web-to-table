@@ -11,7 +11,7 @@ import logging
 from typing import Dict, List, Optional
 
 from input_layer.models import AttributeSchema, Entity, TableSpec
-from core.models import CandidateValue
+from core.models import CandidateValue, ExtractionResult, RetrievalCallMeta, StageCall, sources_from_results
 from core.source_context import build_source_index, filter_context
 from core.entity_match import EntityMatchChain, DEFAULT_MATCH_THRESHOLD
 from core.extraction import ExtractionChain
@@ -20,6 +20,7 @@ from web_retrieval.web_retrieval import format_context_for_prompt, retrieve_for_
 from web_retrieval.query_builder import QueryConfig
 
 from .models import EntityRecord
+from .few_shots import get_few_shot
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +35,7 @@ def _error_record(entity: Entity, retrieval_result: RetrievalResult, error_msg: 
         retrieval_query=retrieval_result.query,
         retrieval_cached=retrieval_result.cached,
         retrieval_time_ms=retrieval_result.retrieval_time_ms,
+        retrieval_sources=sources_from_results(retrieval_result.results),
         error=error_msg,
     )
 
@@ -58,6 +60,7 @@ def _process_entity(
         retrieval_query=retrieval_result.query,
         retrieval_cached=retrieval_result.cached,
         retrieval_time_ms=retrieval_result.retrieval_time_ms,
+        retrieval_sources=sources_from_results(retrieval_result.results),
     )
 
     # ── Retrieval error gate ────────────────────────────────────────────────
@@ -74,6 +77,7 @@ def _process_entity(
     source_index = build_source_index(retrieval_result, top_k=top_k_context)
 
     target_attrs = [a for a in attributes if not entity.is_prefilled(a.key)]
+    record.target_attr_keys = [a.key for a in target_attrs]
     if not target_attrs:
         logger.info("All attributes prefilled for %r — skipping all stages.", entity.name)
         return record
@@ -110,6 +114,7 @@ def _process_entity(
 
     if not matched_context.strip():
         logger.warning("Stage 1 %r | all sources dropped.", entity.name)
+        record.extraction = ExtractionResult(attributes={a.key: [] for a in target_attrs})
         record.error = "Entity matching dropped all retrieved sources."
         return record
 
@@ -122,6 +127,7 @@ def _process_entity(
         entity_type=entity_type,
         source_matches=source_matches,
         source_index=source_index,
+        few_shot=get_few_shot(entity.entity_type)
     )
     record.extraction               = extraction
     record.llm_input_tokens        += extraction.llm_input_tokens
@@ -155,6 +161,85 @@ def candidates_by_entity(records: Dict[str, EntityRecord]) -> Dict[str, Dict[str
         name: (r.extraction.attributes if r.extraction else {})
         for name, r in records.items()
     }
+
+
+def build_stage_calls(records: Dict[str, EntityRecord]) -> List[StageCall]:
+    """
+    Flatten P2's Dict[entity_name, EntityRecord] into the pipeline-agnostic
+    List[StageCall] that output_layer.trace.build_run_trace() expects.
+
+    P2 makes at most two calls per entity -- one entity_match call and one
+    extraction call, both at turn_index=0 (no agent loop) and
+    query_mode=None (P2 is always entity-level; the field only matters
+    for P3, which mixes entity-level and cell-level queries per turn).
+
+    A record with neither entity_match nor extraction set (retrieval
+    failed before any LLM call) contributes no StageCall -- that failure
+    is visible via this entity's retrieval metadata instead.
+    """
+    calls: List[StageCall] = []
+
+    for entity_name, record in records.items():
+        attr_keys = record.target_attr_keys
+
+        if record.entity_match is not None:
+            em = record.entity_match
+            calls.append(StageCall(
+                call_id=f"{entity_name}::t0::entity_match",
+                stage="entity_match",
+                entity_name=entity_name,
+                attr_keys=attr_keys,
+                turn_index=0,
+                query_mode=None,
+                prompt=em.prompt,
+                source_matches=em.source_matches,
+                llm_input_tokens=em.llm_input_tokens,
+                llm_cached_input_tokens=getattr(em, "llm_cached_input_tokens", 0),
+                llm_output_tokens=em.llm_output_tokens,
+                llm_cost_usd=em.llm_cost_usd,
+                error=em.error,
+            ))
+
+        if record.extraction is not None:
+            ex = record.extraction
+            calls.append(StageCall(
+                call_id=f"{entity_name}::t0::extraction",
+                stage="extraction",
+                entity_name=entity_name,
+                attr_keys=attr_keys,
+                turn_index=0,
+                query_mode=None,
+                prompt=ex.prompt,
+                candidates_by_attr=ex.attributes,
+                llm_input_tokens=ex.llm_input_tokens,
+                llm_cached_input_tokens=getattr(ex, "llm_cached_input_tokens", 0),
+                llm_output_tokens=ex.llm_output_tokens,
+                llm_cost_usd=ex.llm_cost_usd,
+                error=ex.error,
+            ))
+
+    return calls
+
+
+def build_retrieval_meta(records: Dict[str, EntityRecord]) -> Dict[str, List[RetrievalCallMeta]]:
+    """
+    P2-specific adapter producing the uniform RetrievalCallMeta shape
+    consumed by build_run_trace(). One call per entity (P2's single
+    initial retrieval; no re-search).
+    """
+    retrieval: Dict[str, List[RetrievalCallMeta]] = {}
+    for entity_name, record in records.items():
+        retrieval[entity_name] = [RetrievalCallMeta(
+            entity_name=entity_name,
+            query=record.retrieval_query,
+            cached=record.retrieval_cached,
+            n_results=len(record.retrieval_sources),
+            sources=record.retrieval_sources,
+            retrieval_time_ms=record.retrieval_time_ms,
+            turn_index=0,
+            query_mode="entity_level",
+        )]
+    return retrieval
 
 
 # ---------------------------------------------------------------------------
