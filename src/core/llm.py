@@ -57,7 +57,7 @@ def default_model_for(provider: str) -> str:
 _PRICE_PER_M: Dict[str, tuple[float, float, float]] = {
     "nvidia/nemotron-3-ultra-550b-a55b:free": (0,   0,   0),
     "minimax/minimax-m3:free":                (0.0, 0.0, 0.0),
-    "gpt-5.2":                                (1.75, 0.175, 14.00),
+    "gpt-5":                                  (1.25, 0.125, 10.00),
 }
 
 
@@ -99,6 +99,7 @@ class TokenCountHandler(BaseCallbackHandler):
     def on_llm_end(self, response, **kwargs) -> None:
         llm_output = response.llm_output or {}
         usage = llm_output.get("usage") or llm_output.get("token_usage") or {}
+        # logger.info("RAW USAGE DEBUG: llm_output=%r", llm_output) ## delete later
         self.input_tokens  += int(usage.get("input_tokens")  or usage.get("prompt_tokens")    or 0)
         self.output_tokens += int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
         details = usage.get("prompt_tokens_details") or usage.get("input_tokens_details") or {}

@@ -19,7 +19,7 @@ plumbing, same logging shape.
 from __future__ import annotations
 
 import logging
-from typing import Dict, List, Optional
+from typing import Optional
 
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel
@@ -32,7 +32,6 @@ from core.llm import (
     build_llm,
     estimate_cost,
     invoke_structured_with_fallback,
-    invoke_with_retry,
     MAX_TOKENS,
 )
 from core.models import QueryGenerationResult
@@ -42,12 +41,39 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 
-# Shared prefix intentionally NOT wording-matched to entity_match.py /
-# extraction.py's "## Entity / ## Known values / ## Retrieved sources"
-# preamble: this call has no retrieved-sources context to share a cache
-# prefix with (it runs BEFORE retrieval, to decide what to retrieve), so
-# there's no cross-call caching benefit to preserve here.
 _PROMPT_TEMPLATE = """\
+## Task
+You are the query-planning step of a research agent. Perceive the current
+search state for the attribute below, reason about what's still missing,
+and plan one improved query.
+
+1. PERCEIVE: review the candidates found so far and the search status
+   below, including why it remains insufficient.
+
+2. REASON & PLAN: determine if this attribute needs multi-hop reasoning,
+   or direct lookup.
+   - Multi-hop: identify every sub-fact needed. E.g. "athlete's coach 
+   from the same country as the athlete" decomposes into: "look up the 
+   athlete's nationality, the coach's name, and the coach's nationality".
+   - Direct lookup: identify the best unexplored angle instead
+     (rephrasing, a narrower sub-question, a named source type).
+
+3. QUERY: write ONE new query enacting the plan, as a single natural-language
+   question or sentence. If multi-hop, name every sub-fact so one search can 
+   surface them together, phrased as one coherent question. Do not repeat or 
+   trivially reword a prior query. Do not embed your own knowledge of facts (names, 
+   countries, dates, results) into the query, only use your reasoning to decide 
+   what sub-facts are needed. Do not target the excluded source domains listed 
+   below.
+
+Return ONLY JSON (no markdown fences, no commentary):
+{{
+  "reasoning": "<one compact clause: sub-facts identified, or the angle chosen>",
+  "query": "<str>"
+}}
+
+---
+
 ## Entity
 Name: {entity_name}
 Type: {entity_type}
@@ -58,37 +84,19 @@ Type: {entity_type}
 ## Target attribute
 {schema_block}
 
-## Queries already tried for this attribute
-{prior_queries_block}
-
-## What's known so far and why it's insufficient
+## Candidates found so far
 {memory_snippet}
 
----
+## Excluded sources
+{excluded_domains_block}
 
-## Task
-You are a web search query planner. Prior queries for this attribute
-either weren't tried yet or didn't surface a resolvable answer. Generate
-ONE new, different, natural-language web search query likely to surface 
-the missing information.
-
-Do not repeat or trivially reword a prior query. If the attribute requires
-multi-hop reasoning (bridge, comparison, or inference across facts), break
-it down explicitly into one compound query naming every sub-fact needed --
-e.g. for "does this city have a higher population than its country's
-capital", ask for the city's country, that country's capital, and both
-populations, all in one query, rather than a vague restatement. Otherwise
-prefer an angle not yet tried: a different phrasing of the entity, a more
-specific sub-question, or a named source type likely to have the answer.
-
-Return ONLY JSON (no markdown fences, no commentary):
-{{
-  "query": "<str>"
-}}
+## Search status
+{search_status_block}
 """
 
 
 class _QueryGenOut(BaseModel):
+    reasoning: str = ""
     query: str
 
 
@@ -121,23 +129,24 @@ class QueryGenerationChain:
         entity: Entity,
         entity_type: str,
         attr: AttributeSchema,
-        prior_queries: List[str],
+        search_status_block: str,
         memory_snippet: str = "",
+        excluded_domains_block: str = "",
     ) -> QueryGenerationResult:
-        prior_block = "\n".join(f"- {q}" for q in prior_queries) if prior_queries else "(none yet)"
         prompt_vars = {
-            "entity_name":        entity.name,
-            "entity_type":        entity_type or "unknown",
-            "prefilled_block":    build_prefilled_block(entity, {attr.key: attr}),
-            "schema_block":       build_schema_block([attr]),
-            "prior_queries_block": prior_block,
-            "memory_snippet":     memory_snippet or "(no usable candidates yet)",
+            "entity_name":         entity.name,
+            "entity_type":         entity_type or "unknown",
+            "prefilled_block":     build_prefilled_block(entity, {attr.key: attr}),
+            "schema_block":        build_schema_block([attr]),
+            "memory_snippet":      memory_snippet or "(no candidate)",
+            "excluded_domains_block": excluded_domains_block or "(none)",
+            "search_status_block": search_status_block,
         }
         prompt_value = self._prompt.invoke(prompt_vars)
         handler      = TokenCountHandler()
 
         if self.provider == "openai":
-            structured_llm = self._llm.with_structured_output(_QueryGenOut, method="function_calling")
+            structured_llm = self._llm.with_structured_output(_QueryGenOut, method="json_mode") #function_calling
         else:
             structured_llm = self._llm.with_structured_output(_QueryGenOut)
 
@@ -169,6 +178,7 @@ class QueryGenerationChain:
         if error or llm_out is None:
             return QueryGenerationResult(
                 query="",
+                reasoning="",
                 prompt=prompt_value.to_messages()[0].content,
                 llm_input_tokens=in_tok,
                 llm_cached_input_tokens=cached_tok,
@@ -179,6 +189,7 @@ class QueryGenerationChain:
 
         return QueryGenerationResult(
             query=llm_out.query.strip(),
+            reasoning=llm_out.reasoning.strip(),
             prompt=prompt_value.to_messages()[0].content,
             llm_input_tokens=in_tok,
             llm_cached_input_tokens=cached_tok,

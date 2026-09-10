@@ -20,7 +20,7 @@ from web_retrieval.web_retrieval import format_context_for_prompt, retrieve_for_
 from web_retrieval.query_builder import QueryConfig
 
 from .models import EntityRecord
-from .few_shots import get_few_shot
+from .few_shots import get_few_shot_entity
 
 logger = logging.getLogger(__name__)
 
@@ -109,7 +109,10 @@ def _process_entity(
         logger.info(
             "Stage 1 %r | %d/%d sources kept (match+no_signal)", entity.name, n_match, n_total,
         )
-        matched_context = filter_context(full_context, entity_match.matching_indices)
+        if len(entity_match.matching_indices) == len(entity_match.source_matches):
+            matched_context = full_context  # nothing dropped — reuse original string verbatim
+        else:
+            matched_context = filter_context(full_context, entity_match.matching_indices)
         source_matches  = entity_match.source_matches
 
     if not matched_context.strip():
@@ -127,7 +130,8 @@ def _process_entity(
         entity_type=entity_type,
         source_matches=source_matches,
         source_index=source_index,
-        few_shot=get_few_shot(entity.entity_type)
+        few_shot=get_few_shot_entity(entity.entity_type),
+        call_id=f"{entity.name}::t0::extraction",
     )
     record.extraction               = extraction
     record.llm_input_tokens        += extraction.llm_input_tokens
@@ -182,22 +186,21 @@ def build_stage_calls(records: Dict[str, EntityRecord]) -> List[StageCall]:
     for entity_name, record in records.items():
         attr_keys = record.target_attr_keys
 
-        if record.entity_match is not None:
-            em = record.entity_match
+        if record.extraction is not None:
+            ex = record.extraction
             calls.append(StageCall(
-                call_id=f"{entity_name}::t0::entity_match",
-                stage="entity_match",
+                call_id=f"{entity_name}::t0::extraction",
+                stage="extraction",
                 entity_name=entity_name,
                 attr_keys=attr_keys,
                 turn_index=0,
                 query_mode=None,
-                prompt=em.prompt,
-                source_matches=em.source_matches,
-                llm_input_tokens=em.llm_input_tokens,
-                llm_cached_input_tokens=getattr(em, "llm_cached_input_tokens", 0),
-                llm_output_tokens=em.llm_output_tokens,
-                llm_cost_usd=em.llm_cost_usd,
-                error=em.error,
+                prompt=ex.prompt,
+                llm_input_tokens=ex.llm_input_tokens,
+                llm_cached_input_tokens=ex.llm_cached_input_tokens,
+                llm_output_tokens=ex.llm_output_tokens,
+                llm_cost_usd=ex.llm_cost_usd,
+                error=ex.error,
             ))
 
         if record.extraction is not None:

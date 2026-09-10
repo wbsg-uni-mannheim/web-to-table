@@ -61,24 +61,18 @@ Type: {entity_type}
 ---
 
 ## Task
-You are an entity-disambiguation expert. For each source, decide
-whether it references the target entity described above.
+You are an entity-matching expert. Classify each source's relationship 
+to the target entity above:
 
-Classify each source as:
-- "conflict": the source POSITIVELY indicates a DIFFERENT entity (e.g.
-  different SKU/model, disambiguating qualifier, or explicit identification
-  of another entity). Ambiguity or missing details alone are never
-  "conflict".
-- "match": the source references the target, fully or partially (e.g.
-  last name, model family without submodel, an abbreviated form), and nothing
-  in the source pointing to a different entity of a different type.
-- "no_signal": the source does not mention the target entity at all,
-  in any form.
+- "conflict": source POSITIVELY identifies a DIFFERENT entity (different
+  model/SKU, disambiguating qualifier, explicit ID of another entity).
+  Ambiguity or missing detail alone is never "conflict".
+- "match": source references the target (fully, partially, by alias,
+  abbreviation, or family name), with nothing pointing to a different entity.
+- "no_signal": source does not mention the target entity in any form.
 
-For each source also record:
-- confidence: 0.0-1.0, reflecting how certain you are in the classification.
-- conflict_reason: one compact sentence, ONLY if match_status is "conflict";
-  empty string otherwise.
+Also record confidence (0.0-1.0) and, only for "conflict", a compact 
+conflict_reason (else "").
 
 Return ONLY JSON (no markdown fences, no commentary):
 {{
@@ -133,7 +127,7 @@ class EntityMatchChain:
         self._llm       = build_llm(provider, api_key, model, max_tokens, prompt_cache_key=prompt_cache_key)
         self._prompt    = ChatPromptTemplate.from_template(_PROMPT_TEMPLATE)
         self.provider   = provider
-        self.model = model or default_model_for(provider)
+        self.model      = model or default_model_for(provider)
         self._threshold = match_threshold
         logger.info(
             "EntityMatchChain ready | provider=%s | model=%s | threshold=%.2f",
@@ -167,7 +161,7 @@ class EntityMatchChain:
         prompt_value   = self._prompt.invoke(prompt_vars)
         handler        = TokenCountHandler()
         if self.provider == "openai":
-            structured_llm = self._llm.with_structured_output(_EntityMatchOut, method="function_calling")
+            structured_llm = self._llm.with_structured_output(_EntityMatchOut, method="json_mode") #function_calling
         else:
             structured_llm = self._llm.with_structured_output(_EntityMatchOut)
 

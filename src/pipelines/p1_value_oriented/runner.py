@@ -125,7 +125,12 @@ def _process_cell(
             "Stage 1 %r/%r | %d/%d sources kept (match+no_signal)",
             entity.name, attr.key, n_match, n_total,
         )
-        matched_context = filter_context(full_context, entity_match.matching_indices)
+        n_match = len(entity_match.matching_indices)
+        n_total = len(entity_match.source_matches)
+        if n_match == n_total:
+            matched_context = full_context  # nothing dropped — reuse original string for cache hit
+        else:
+            matched_context = filter_context(full_context, entity_match.matching_indices)
         source_matches  = entity_match.source_matches
 
     if not matched_context.strip():
@@ -151,6 +156,7 @@ def _process_cell(
         source_matches=source_matches,
         source_index=source_index,
         few_shot=get_few_shot_cell(attr.attr_type),
+        call_id=f"{entity.name}::{attr.key}::t0::extraction",
     )
     record.extraction               = extraction
     record.llm_input_tokens        += extraction.llm_input_tokens
@@ -238,7 +244,6 @@ def build_stage_calls(records: Dict[str, Dict[str, CellRecord]]) -> List[StageCa
                     turn_index=0,
                     query_mode=None,
                     prompt=ex.prompt,
-                    candidates_by_attr=ex.attributes,
                     llm_input_tokens=ex.llm_input_tokens,
                     llm_cached_input_tokens=ex.llm_cached_input_tokens,
                     llm_output_tokens=ex.llm_output_tokens,

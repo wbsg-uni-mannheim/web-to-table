@@ -1,15 +1,9 @@
 """
 pipelines/p3/graph.py
 
-LangGraph implementation of P3's per-entity agent loop, replacing the
-plain `while True` loop from earlier revisions of runner.py with an
+LangGraph implementation of P3's per-entity agent loop, with an
 explicit state graph: node = one turn type, conditional edge = the
-Evaluation-driven routing decision. Node bodies are otherwise identical
-to the pre-LangGraph version -- same chains, same core.entity_match /
-core.extraction / core.query_gen, same pipelines.p3.memory /
-pipelines.p3.evaluation, same trace-building. This file only changes
-*how* the loop is expressed, not what it computes -- P1/P2 comparability,
-the Output Layer contract, and the run trace schema are all unaffected.
+Evaluation-driven routing decision.
 
 Graph shape:
 
@@ -25,7 +19,7 @@ graph runs a single entity to completion.
 from __future__ import annotations
 
 import operator
-from typing import Annotated, Dict, List, Optional, TypedDict
+from typing import Annotated, Dict, List, Optional, Set, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
@@ -33,6 +27,7 @@ from core.entity_match import EntityMatchChain
 from core.extraction import ExtractionChain
 from core.models import (
     AgentTurn,
+    AttrTag,
     EntityMatchResult,
     ExtractionResult,
     RetrievalCallMeta,
@@ -43,7 +38,7 @@ from core.query_gen import QueryGenerationChain
 from core.source_context import build_source_index, filter_context
 from input_layer.models import AttributeSchema, Entity
 from web_retrieval.query_builder import QueryConfig, build_entity_query
-from web_retrieval.retriever import ExaRetriever
+from web_retrieval.retriever import ExaRetriever, build_exclusion_list, url_to_exclude_entry
 from web_retrieval.web_retrieval import format_context_for_prompt, retrieve_single_query
 
 from .evaluation import NextAction, decide_next_action, evaluate, stop_reason
@@ -51,6 +46,16 @@ from .few_shots import get_few_shot_cell, get_few_shot_entity
 from .memory import EntityMemory
 from .models import EntityAgentResult
 
+
+def _format_excluded_domains(entity_type: str, attr_seen_urls: Set[str]) -> str:
+    """Two-line block for the query-gen prompt: static dataset-wide
+    exclusions (always active) vs. dynamic per-attribute exclusions
+    (sources already consumed for this specific attribute)."""
+    permanent = build_exclusion_list(entity_type)
+    dynamic = sorted({url_to_exclude_entry(u) for u in attr_seen_urls})
+    lines = [f"Permanently excluded: {', '.join(permanent) or '(none)'}"]
+    lines.append(f"Already tried: {', '.join(dynamic) if dynamic else '(none yet)'}")
+    return "\n".join(lines)
 
 class P3State(TypedDict):
     entity: Entity
@@ -71,6 +76,7 @@ class P3State(TypedDict):
     stage_calls: Annotated[List[StageCall], operator.add]
     retrieval_calls: Annotated[List[RetrievalCallMeta], operator.add]
     turns: Annotated[List[AgentTurn], operator.add]
+    current_tags: Optional[Dict[str, AttrTag]]   # last-write-wins, set by evaluate_node
 
 
 def _null_match_and_extraction(attr_keys: List[str], error: str):
@@ -114,11 +120,15 @@ def build_p3_graph(
         Python, after graph execution finishes (see run_entity_via_graph).
         """
         memory = state["memory"]
-        tags = evaluate(memory)
+        tags = evaluate(memory)                      # Dict[attr_key, Tag]
         reason = stop_reason(memory, tags)
         action = decide_next_action(memory, tags, state["attr_key_map"])
         final_reason = (reason or "budget_exhausted") if (reason or action.kind == "stop") else None
-        return {"next_action": action, "final_stop_reason": final_reason}
+        attr_tags = {
+            k: AttrTag(tag=t, insufficiency_reason=memory.attrs[k].insufficiency_reason())
+            for k, t in tags.items()
+        }
+        return {"next_action": action, "final_stop_reason": final_reason, "current_tags": attr_tags}
 
     def route_after_evaluate(state: P3State) -> str:
         kind = state["next_action"].kind
@@ -139,7 +149,7 @@ def build_p3_graph(
         query = build_entity_query(entity, attrs_batch, attr_key_map, config=query_config)
 
         retrieval = retrieve_single_query(
-            query, retriever, seen_urls=memory.seen_urls, top_k=top_k_context
+            query, retriever, seen_urls=memory.excluded_urls_for(attr_keys), top_k=top_k_context  # CHANGED
         )
         urls = [r.url for r in retrieval.results if r.url]
 
@@ -155,11 +165,17 @@ def build_p3_graph(
                 all_attrs=all_attrs,
                 source_index=source_index,
             )
-            matched_context = (
-                filter_context(context, match_result.matching_indices)
-                if not match_result.error and match_result.matching_indices
-                else context
-            )
+            # matched_context = (
+            #     filter_context(context, match_result.matching_indices)
+            #     if not match_result.error and match_result.matching_indices
+            #     else context
+            # )
+            n_total_sources = len(match_result.source_matches)
+            n_matched = len(match_result.matching_indices)
+            if match_result.error or n_matched == n_total_sources:
+                matched_context = context  # nothing dropped — reuse original string for cache hit
+            else:
+                matched_context = filter_context(context, match_result.matching_indices)
             extraction = entity_extraction_chain.run(
                 entity=entity,
                 target_attrs=attrs_batch,
@@ -169,6 +185,7 @@ def build_p3_graph(
                 source_matches=match_result.source_matches,
                 source_index=source_index,
                 few_shot=get_few_shot_entity(entity_type),
+                call_id=f"{entity.name}::t{turn_index}::extraction",   # <-- add
             )
 
         # Mutating `memory` here (not returning it) is deliberate: it's
@@ -187,6 +204,7 @@ def build_p3_graph(
                 attr_keys=attr_keys,
                 turn_index=turn_index,
                 query_mode="entity_level",
+                query=query, 
                 prompt=match_result.prompt,
                 source_matches=match_result.source_matches,
                 llm_input_tokens=match_result.llm_input_tokens,
@@ -202,8 +220,8 @@ def build_p3_graph(
                 attr_keys=attr_keys,
                 turn_index=turn_index,
                 query_mode="entity_level",
+                query=query, 
                 prompt=extraction.prompt,
-                candidates_by_attr=extraction.attributes,
                 llm_input_tokens=extraction.llm_input_tokens,
                 llm_cached_input_tokens=extraction.llm_cached_input_tokens,
                 llm_output_tokens=extraction.llm_output_tokens,
@@ -224,7 +242,7 @@ def build_p3_graph(
         turn = AgentTurn(
             entity_name=entity.name,
             turn_index=turn_index,
-            tagged={k: "entity_level" for k in attr_keys},
+            tagged=state["current_tags"],
             queries_issued=1,
             budget_remaining=memory.budget_remaining(),
         )
@@ -244,12 +262,17 @@ def build_p3_graph(
         all_attrs = list(attr_key_map.values())
         attr_mem = memory.attrs[attr_key]
 
+        # NEW: attribute-scoped exclusion, not memory.seen_urls (entity-wide)
+        excluded_urls = memory.excluded_urls_for([attr_key])
+        excluded_domains_block = _format_excluded_domains(entity_type, excluded_urls)  # NEW
+
         qgen = query_gen_chain.run(
             entity=entity,
             entity_type=entity_type,
             attr=attr,
-            prior_queries=attr_mem.cell_queries,
+            search_status_block=attr_mem.search_status_block(),
             memory_snippet=attr_mem.snippet(),
+            excluded_domains_block=excluded_domains_block,  # NEW
         )
         query = qgen.query or f"{entity.display_name()} {attr.name}"  # last-resort fallback
 
@@ -260,7 +283,9 @@ def build_p3_graph(
             attr_keys=[attr_key],
             turn_index=turn_index,
             query_mode="cell_level",
+            query=qgen.query,
             prompt=qgen.prompt,
+            reasoning=qgen.reasoning,
             llm_input_tokens=qgen.llm_input_tokens,
             llm_cached_input_tokens=qgen.llm_cached_input_tokens,
             llm_output_tokens=qgen.llm_output_tokens,
@@ -269,7 +294,7 @@ def build_p3_graph(
         )
 
         retrieval = retrieve_single_query(
-            query, retriever, seen_urls=memory.seen_urls, top_k=top_k_context
+            query, retriever, seen_urls=excluded_urls, top_k=top_k_context  # CHANGED
         )
         urls = [r.url for r in retrieval.results if r.url]
 
@@ -285,11 +310,17 @@ def build_p3_graph(
                 all_attrs=[attr],
                 source_index=source_index,
             )
-            matched_context = (
-                filter_context(context, match_result.matching_indices)
-                if not match_result.error and match_result.matching_indices
-                else context
-            )
+            # matched_context = (
+            #     filter_context(context, match_result.matching_indices)
+            #     if not match_result.error and match_result.matching_indices
+            #     else context
+            # )
+            n_total_sources = len(match_result.source_matches)
+            n_matched = len(match_result.matching_indices)
+            if match_result.error or n_matched == n_total_sources:
+                matched_context = context
+            else:
+                matched_context = filter_context(context, match_result.matching_indices)
             extraction = cell_extraction_chain.run(
                 entity=entity,
                 target_attrs=[attr],
@@ -299,6 +330,7 @@ def build_p3_graph(
                 source_matches=match_result.source_matches,
                 source_index=source_index,
                 few_shot=get_few_shot_cell(attr.attr_type),
+                call_id=f"{entity.name}::t{turn_index}::extraction",   # <-- add
             )
 
         memory.record_cell_turn(attr_key, query, extraction.attributes.get(attr_key, []), urls)
@@ -312,6 +344,7 @@ def build_p3_graph(
                 attr_keys=[attr_key],
                 turn_index=turn_index,
                 query_mode="cell_level",
+                query=query, 
                 prompt=match_result.prompt,
                 source_matches=match_result.source_matches,
                 llm_input_tokens=match_result.llm_input_tokens,
@@ -327,8 +360,8 @@ def build_p3_graph(
                 attr_keys=[attr_key],
                 turn_index=turn_index,
                 query_mode="cell_level",
+                query=query, 
                 prompt=extraction.prompt,
-                candidates_by_attr=extraction.attributes,
                 llm_input_tokens=extraction.llm_input_tokens,
                 llm_cached_input_tokens=extraction.llm_cached_input_tokens,
                 llm_output_tokens=extraction.llm_output_tokens,
@@ -349,7 +382,7 @@ def build_p3_graph(
         turn = AgentTurn(
             entity_name=entity.name,
             turn_index=turn_index,
-            tagged={attr_key: "cell_level"},
+            tagged=state["current_tags"],
             queries_issued=1,
             budget_remaining=memory.budget_remaining(),
         )
@@ -400,7 +433,8 @@ def run_entity_via_graph(
     if not target_keys:
         return EntityAgentResult(entity_name=entity.name, stop_reason="all_prefilled")
 
-    memory = EntityMemory.for_attrs(entity.name, target_keys)
+    target_attrs = [attr_key_map[k] for k in target_keys]      # <-- new
+    memory = EntityMemory.for_attrs(entity.name, target_attrs) # <-- changed arg
     initial_state: P3State = {
         "entity": entity,
         "entity_type": entity_type,
@@ -422,7 +456,7 @@ def run_entity_via_graph(
         turns = last_state["turns"]
         reason = last_state.get("final_stop_reason") or "sufficient_evidence"
         if turns:
-            turns[-1].stop_reason = reason  # applied once, in plain Python, after the graph finishes
+            turns[-1].stop_reason = reason
         return EntityAgentResult(
             entity_name=entity.name,
             candidates=last_state["memory"].all_candidates(),

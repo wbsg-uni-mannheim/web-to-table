@@ -278,16 +278,11 @@ def main() -> None:
         config_hash=_git_commit(),
         started_at=started_at.isoformat(),
         finished_at=finished_at.isoformat(),
-        extra={
-            "task_name":        args.task_name,
-            "notes":            args.notes,
-            "input_file":       str(input_path.resolve()),
-            "output_dir":       str(output_dir.resolve()),
-            "duration_s":       round((finished_at - started_at).total_seconds(), 3),
-            "top_k":            args.top_k,
-            "match_threshold":  args.match_threshold,
-            "prompt_cache_key": args.prompt_cache_key,
-        },
+        input_file=str(input_path.resolve()),
+        output_dir=str(output_dir.resolve()),
+        top_k=args.top_k,
+        match_threshold=args.match_threshold,
+        prompt_cache_key=args.prompt_cache_key,
     )
 
     calls     = build_stage_calls(records)
@@ -299,6 +294,7 @@ def main() -> None:
         assembled_table=assembled_table,
         calls=calls,
         retrieval=retrieval,
+        candidates_by_entity=candidates_by_entity(records),
     )
     paths = write_run_trace(trace, assembled_table, output_dir=output_dir, stem=stem)
 
@@ -318,9 +314,7 @@ def main() -> None:
         "  retrieval calls:  %d  |  distinct sources: %d\n"
         "  tokens:           in=%d (cached=%d)  out=%d\n"
         "  cost:             $%.6f\n"
-        "  duration:         %.1fs\n"
-        "  json:             %s\n"
-        "  csv:              %s",
+        "  duration:         %.1fs\n",
         args.task_name, PIPELINE_LABEL,
         args.model, args.provider,
         s["n_entities"], s["n_attributes"],
@@ -330,9 +324,10 @@ def main() -> None:
         s["n_retrieval_calls"], s["n_distinct_sources"],
         s["total_input_tokens"], s["total_cached_input_tokens"], s["total_output_tokens"],
         s["total_cost_usd"],
-        run_info.extra["duration_s"],
-        paths["json"], paths["csv"],
+        s["duration_s"],
     )
+    for label, path in paths.items():
+        logger.info("  %-10s %s", label + ":", path)
 
 
 if __name__ == "__main__":

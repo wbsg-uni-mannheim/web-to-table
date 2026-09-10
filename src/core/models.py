@@ -88,6 +88,7 @@ class CandidateValue(BaseModel):
                          fusion must treat None and 0.0 differently.
     """
     source_index:     int
+    source_call_id:   Optional[str] = None
     source_url:       Optional[str] = None
     value:            Any
     unit:             Optional[str] = None
@@ -145,7 +146,11 @@ class RunInfo(BaseModel):
     config_hash:   Optional[str] = None
     started_at:    str            # ISO 8601
     finished_at:   str            # ISO 8601
-    extra:         Dict[str, Any] = Field(default_factory=dict)  # pipeline-specific escape hatch
+    input_file: str
+    output_dir: str
+    top_k: int
+    match_threshold: float
+    prompt_cache_key: Optional[str] = None
 
 
 # ---------------------------------------------------------------------------
@@ -240,14 +245,16 @@ class StageCall(BaseModel):
 
     turn_index:  int = 0
     query_mode:  Optional[Literal["entity_level", "cell_level"]] = None
+    query:       Optional[str] = None
+    reasoning:   Optional[str] = None   # query_generation only; None for entity_match/extraction
 
-    prompt: Optional[str] = None
+    prompt:      Optional[str] = None
 
     # entity_match calls only:
     source_matches: List[SourceMatch] = Field(default_factory=list)
     # extraction calls only, keyed by attr_key (single key for P1, one
     # entry per extracted attribute for P2/P3):
-    candidates_by_attr: Dict[str, List[CandidateValue]] = Field(default_factory=dict)
+    # candidates_by_attr: Dict[str, List[CandidateValue]] = Field(default_factory=dict)
 
     llm_input_tokens:        int   = 0
     llm_cached_input_tokens: int   = 0
@@ -262,19 +269,24 @@ class StageCall(BaseModel):
 # deciding to stop is not an LLM call, it's the agent loop's own bookkeeping.
 # ---------------------------------------------------------------------------
 
+class AttrTag(BaseModel):
+    tag: Literal["entity_level", "cell_level", "sufficient", "exhausted"]
+    insufficiency_reason: str = ""
+
 class AgentTurn(BaseModel):
     entity_name:      str
     turn_index:       int
-    tagged:           Dict[str, Literal["entity_level", "cell_level", "done"]] = Field(default_factory=dict)
+    tagged:           Dict[str, AttrTag] = Field(default_factory=dict)
     queries_issued:   int = 0
     budget_remaining: int = 0
-    stop_reason:      Optional[str] = None  # "sufficient_evidence" | "budget_exhausted" | None
+    stop_reason:      Optional[str] = None
 
 
 # ---------------------------------------------------------------------------
 # Free-form Query Generation Results.
 # ---------------------------------------------------------------------------
 class QueryGenerationResult(BaseModel):
+    reasoning: str = ""
     query: str
     prompt: Optional[str] = None
     llm_input_tokens: int = 0

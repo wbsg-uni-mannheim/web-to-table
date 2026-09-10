@@ -32,6 +32,7 @@ from .models import (
     EntityRecord,
     ExtractionResult,
 )
+from .few_shots import get_few_shot_entity
 
 # CandidateValue/MatchStatus/SourceMatch/StageCall are shared types (see
 # core/), re-exported here for convenience so `from
@@ -50,6 +51,8 @@ __all__ = [
     "ExtractionChain",
     # Config constants
     "DEFAULT_MATCH_THRESHOLD",
+    # Few-shots (re-exported by pipelines/p3/few_shots.py)
+    "get_few_shot_entity",
     # Models
     "CandidateValue",
     "MatchStatus",

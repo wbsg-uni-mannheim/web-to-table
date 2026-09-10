@@ -1,9 +1,12 @@
 """
 output_layer/io.py
 
-The only place in output_layer that touches disk. Writes exactly two
-files per run: `<stem>.json` (the canonical RunTrace) and `<stem>.csv`
-(thin, values-only, for a human glance).
+The only place in output_layer that touches disk. Writes, per run:
+  - `<stem>.json`         lean trace: run_info, run_summary, input_layer, cells
+  - `<stem>.calls.json`   llm_calls, full prompts included
+  - `<stem>.retrieval.json`  retrieval metadata, source content NOT stripped
+  - `<stem>.turns.json`   agent_turns — P3 only, omitted entirely for P1/P2
+  - `<stem>.csv`          thin, values-only, for a human glance
 
 Kept separate from trace.py so trace construction stays unit-testable
 without a filesystem, and so the evaluation framework can call
@@ -61,16 +64,39 @@ def write_run_trace(
     output_dir.mkdir(parents=True, exist_ok=True)
 
     trace_dict = trace.model_dump()
-    for calls in trace_dict.get("retrieval", {}).values():
-        for call in calls:
-            for source in call.get("sources", []):
-                source["content"] = None
 
+    # -- <stem>.json: lean, primary eval file --
+    lean = {
+        "run_info":    trace_dict["run_info"],
+        "run_summary": trace_dict["run_summary"],
+        "input_layer": trace_dict["input_layer"],
+        "cells":       trace_dict["cells"],
+    }
     json_path = output_dir / f"{stem}.json"
     with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(trace_dict, f, indent=2, ensure_ascii=False, default=str)
+        json.dump(lean, f, indent=2, ensure_ascii=False, default=str)
+
+    # -- <stem>.calls.json: full llm_calls, prompts included --
+    calls_path = output_dir / f"{stem}.calls.json"
+    with open(calls_path, "w", encoding="utf-8") as f:
+        json.dump(trace_dict["llm_calls"], f, indent=2, ensure_ascii=False, default=str)
+
+    # -- <stem>.retrieval.json: full retrieval, content NOT stripped --
+    retrieval_path = output_dir / f"{stem}.retrieval.json"
+    with open(retrieval_path, "w", encoding="utf-8") as f:
+        json.dump(trace_dict["retrieval"], f, indent=2, ensure_ascii=False, default=str)
+
+    paths = {"json": json_path, "calls": calls_path, "retrieval": retrieval_path}
+
+    # -- <stem>.turns.json: P3 only, skip file entirely for P1/P2 --
+    if trace_dict.get("agent_turns"):
+        turns_path = output_dir / f"{stem}.turns.json"
+        with open(turns_path, "w", encoding="utf-8") as f:
+            json.dump(trace_dict["agent_turns"], f, indent=2, ensure_ascii=False, default=str)
+        paths["turns"] = turns_path
 
     csv_path = output_dir / f"{stem}.csv"
     to_dataframe(assembled_table, use_display_names=True).to_csv(csv_path)
+    paths["csv"] = csv_path
 
-    return {"json": json_path, "csv": csv_path}
+    return paths

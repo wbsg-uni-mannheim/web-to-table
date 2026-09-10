@@ -27,7 +27,6 @@ from core.llm import (
     default_model_for,
     estimate_cost,
     invoke_structured_with_fallback,
-    _DEFAULT_MODELS,
     MAX_TOKENS,
 )
 from core.source_context import SourceMeta
@@ -73,31 +72,31 @@ candidate values for the attributes listed below from the sources above.
 ## Instructions
 
 1. EXTRACTION: Scan ALL sources for every attribute.
-   For each value found, record:
+   For each source, extract only the value(s) that best answer the attribute's 
+   definition, not all related information. For each value found, record:
      - source_index : the [Source N] number
      - value        : value AFTER semantic normalisation
      - unit         : the normalised unit, null if not applicable
      - timestamp    : year or date qualifier if mentioned, null if absent
-     - rationale    : a compact explanation of how you arrived at the value (e.g., "Explicitly stated", "Derived from X and Y", etc.)
+     - rationale    : "" if the value is a direct explicit statement in the
+       source. Otherwise, a compact note on how it was derived (e.g.
+       "derived from X and Y").
 
 2. SEMANTIC NORMALISATION (perform inside value, not separately):
    Convert to the target unit/scale/format from the attribute description.
    If a source context is non-English, translate to English before normalising.
 
-3. NULL HANDLING: If a source does not mention an attribute, omit it from that
-   source's candidates. Do not invent values.
+3. EVIDENCE-ONLY: If a source does not mention an attribute, omit it from
+   that source's candidates. Never invent values, use prior/world knowledge,
+   or estimate to fill gaps. If the sources lack the information, return
+   null instead.
 
 4. DETERMINISTIC DERIVATIONS: Some attributes may require computing a value
-   rather than extracting one explicit value. You may derive a value only when:
-     - every fact the derivation depends on is explicitly stated in that source,
-     - the computation is deterministic and requires no assumptions
-     (arithmetic, counting, unit conversion, normalization, or direct comparison).
-   Do not derive values by combining facts across multiple sources.
-
-5. EVIDENCE PRIORITY: Every value or derivation must be traceable to facts
-   stated in the sources provided. Do NOT use prior/world knowledge to fill
-   gaps, estimate missing figures, or guess. If the sources do not contain
-   the information, return null instead.
+   rather than extracting one explicit value. You may derive a value only when 
+   every fact the derivation depends on is explicitly stated, and the computation 
+   is deterministic and requires no assumptions (arithmetic, counting, unit 
+   conversion, normalization, or direct comparison). Do not derive values by 
+   combining facts across multiple sources.
 
 Return ONLY a JSON object (no markdown fences, no preamble):
 {{
@@ -121,8 +120,6 @@ Include every attribute key even if its candidate list is empty ([]).
 
 ## Attributes to extract
 {schema_block}
-
-Now extract values for entity: {entity_name!r}
 """
 
 # P1: extract one attribute, cross-source reasoning across all provided
@@ -145,59 +142,41 @@ Type: {entity_type}
 ---
 
 ## Task
-You are a structured data extraction assistant. Extract and normalise a
-single candidate value for the ONE attribute listed below, from the
-sources above.
+You are a structured data extraction assistant. Extract and normalise
+candidate values for the ONE attribute listed below, from the sources
+above.
 
 ## Instructions
 
-1. EXTRACTION: Scan ALL sources for the target attribute. Unlike a
-   record-level extraction, you MAY and SHOULD reason across sources: if
-   two or more sources disagree, or one source is more specific/recent
-   than another, resolve this explicitly and record your reasoning in
-   `rationale`. If sources agree, a single candidate reflecting that
-   agreement is sufficient — do not emit one redundant candidate per
-   agreeing source.
-   For each candidate you emit, record:
-     - source_index : the [Source N] number of the PRIMARY source this
-       candidate is grounded in (if reconciled across sources, cite the
-       source you judged most reliable)
+1. EXTRACTION: Scan ALL sources for the target attribute.
+   For each source, extract only the value(s) that best answer the attribute's 
+   definition, not all related information. For each value found, record:
+     - source_index : the [Source N] number
      - value        : value AFTER semantic normalisation
      - unit         : the normalised unit, null if not applicable
      - timestamp    : year or date qualifier if mentioned, null if absent
-     - rationale    : a compact explanation of how you arrived at the
-       value, INCLUDING how any cross-source disagreement was resolved
-       (e.g., "Source 1 and Source 3 agree", "Source 2 is more recent
-       (2026) than Source 1 (2023), preferred", "Derived from Source 1
-       and Source 4")
+     - rationale    : return "explicit" if the value is stated explicitly in the
+       source. Otherwise, a compact clause on how it was derived (e.g.
+       "derived from Source 1 and 3", "converted mph to km/h").
 
 2. SEMANTIC NORMALISATION (perform inside value, not separately):
    Convert to the target unit/scale/format from the attribute description.
    If a source context is non-English, translate to English before normalising.
 
-3. NULL HANDLING: If no source mentions the attribute, return an empty
-   candidate list. Do not invent values.
+3. EVIDENCE-ONLY: If a source does not mention the attribute, omit it from
+   that source's candidates. Never invent values, use prior/world knowledge,
+   or estimate to fill gaps — if the sources lack the information, return
+   null instead.
 
-4. DETERMINISTIC DERIVATIONS: You may derive a value only when every fact
-   the derivation depends on is explicitly stated in the sources, and the
+4. DETERMINISTIC DERIVATIONS: Some attributes may require computing a value
+   rather than extracting one explicit value. You may derive a value only
+   when every fact the derivation depends on is explicitly stated, and the
    computation is deterministic and requires no assumptions (arithmetic,
-   counting, unit conversion, normalization, or direct comparison). A
-   derivation may combine facts from multiple sources for this attribute,
-   provided each fact used is explicitly stated (this differs from
-   record-level extraction, where derivations are restricted to a single
-   source).
-
-5. EVIDENCE PRIORITY: Every value or derivation must be traceable to facts
-   stated in the sources provided. Do NOT use prior/world knowledge to fill
-   gaps, estimate missing figures, or guess. If the sources do not contain
-   the information, return an empty candidate list instead.
-
-6. MULTIPLE CANDIDATES: If sources genuinely conflict and cannot be
-   reconciled (e.g., two authoritative sources report different values
-   with no basis to prefer one), you may emit more than one candidate,
-   one per source, rather than guessing which is correct. Only do this
-   when reconciliation is genuinely impossible — prefer a single resolved
-   candidate whenever the sources support one.
+   counting, unit conversion, normalization, or direct comparison). You may 
+   combine facts from multiple sources, provided each fact used is explicitly 
+   stated in the source(s) cited AND the facts are on the same basis (e.g.,
+   same definition/scope, comparable in time). If sources differ in basis, 
+   do not derive, return null and explain the mismatch compactly in rationale.
 
 Return ONLY a JSON object (no markdown fences, no preamble):
 {{
@@ -222,8 +201,6 @@ attribute below. Include it even if its candidate list is empty ([]).
 
 ## Attribute to extract
 {schema_block}
-
-Now extract the value for entity: {entity_name!r}
 """
 
 
@@ -283,6 +260,7 @@ class ExtractionChain:
         source_matches: List[SourceMatch],
         source_index: Dict[int, SourceMeta],
         few_shot: str,
+        call_id: str,          # <-- add
     ) -> ExtractionResult:
         """
         Extract and normalise candidates for all target attributes. Empty
@@ -314,7 +292,7 @@ class ExtractionChain:
         handler      = TokenCountHandler()
 
         if self.provider == "openai":
-            structured_llm = self._llm.with_structured_output(_ExtractionOut, method="function_calling")
+            structured_llm = self._llm.with_structured_output(_ExtractionOut, method="json_mode") #function_calling
         else:
             structured_llm = self._llm.with_structured_output(_ExtractionOut)
 
@@ -370,6 +348,7 @@ class ExtractionChain:
             attributes[attr_key] = [
                 CandidateValue(
                     source_index=c.source_index,
+                    source_call_id=call_id,     # <-- add
                     source_url=(source_index.get(c.source_index).url if c.source_index in source_index else None),
                     value=c.value,
                     unit=c.unit,

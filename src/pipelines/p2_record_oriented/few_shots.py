@@ -142,7 +142,7 @@ Expected JSON output:
 _FALLBACK_ENTITY_TYPE = "city"
 
 
-def get_few_shot(entity_type: str) -> str:
+def get_few_shot_entity(entity_type: str) -> str:
     return _FEW_SHOT_EXAMPLES.get(
         entity_type.strip().lower(),
         _FEW_SHOT_EXAMPLES[_FALLBACK_ENTITY_TYPE],

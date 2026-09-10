@@ -16,9 +16,11 @@ fusion internally and produces one AssembledTable ready for a run trace.
     from output_layer import to_dataframe
     to_dataframe(table, use_display_names=True)
 
-    # Full run artifact (candidates, prompts, tokens, cost, per-cell
-    # provenance) -- see run_trace.py's module docstring. `calls` comes
-    # from the pipeline's own build_stage_calls() adapter (e.g.
+    # Full run artifact -- split across output files: `<stem>.json` (lean
+    # trace), `<stem>.calls.json` (llm_calls w/ prompts), `<stem>.retrieval.json`
+    # (full retrieval, source content kept), `<stem>.turns.json` (P3 only),
+    # and `<stem>.csv` (values only). See output_layer/io.py for the split.
+    # `calls` comes from the pipeline's own build_stage_calls() adapter (e.g.
     # pipelines.p2_record_oriented.build_stage_calls(records)), built on
     # the shared core.models.StageCall type:
     from output_layer import build_run_trace, write_run_trace

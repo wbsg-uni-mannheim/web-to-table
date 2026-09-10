@@ -9,7 +9,8 @@ produced them.
 
 CellReport is the fused, per-cell view -- the join between the assembled
 table and the LLM calls that produced it. No candidates here; look them
-up via entity_match_call_id / extraction_call_id in llm_calls.
+up via entity_match_call_id / extraction_call_id / query_generation_call_id
+in llm_calls.
 
 RunTrace additionally carries:
   - agent_turns: empty for P1/P2, populated for P3's search-trace section
@@ -22,10 +23,11 @@ RunTrace additionally carries:
 
 from __future__ import annotations
 
+from datetime import datetime
 import logging
 from typing import Any, Dict, List, Optional, Tuple
 
-from core.models import AgentTurn, RetrievalCallMeta, RunInfo, StageCall
+from core.models import CandidateValue, AgentTurn, RetrievalCallMeta, RunInfo, StageCall
 from input_layer.models import TableSpec
 from pydantic import BaseModel
 
@@ -48,14 +50,21 @@ class CellReport(BaseModel):
     raw_value:          Any = None
     is_null:            bool
     null_reason:        Optional[str] = None
+    candidates:         List[CandidateValue] = [] 
     resolver:           Optional[str] = None
     fusion_reason:      str = ""
     winning_source_url: Optional[str] = None
     cell_source:        str = "unknown"  # AssembledCell.source: "input" | resolver name | "unknown"
     cast_error:         Optional[str] = None
 
-    entity_match_call_id: Optional[str] = None
-    extraction_call_id:   Optional[str] = None
+    entity_match_call_id:     Optional[str] = None
+    extraction_call_id:       Optional[str] = None
+    query_generation_call_id: Optional[str] = None   # P3 cell-level only, else None
+
+    # P3-only, else None — final state this attribute reached before the
+    # entity's loop stopped, taken from the last AgentTurn.tagged snapshot
+    agent_final_tag:    Optional[str] = None
+    agent_final_reason: Optional[str] = None
 
 
 class RunTrace(BaseModel):
@@ -65,16 +74,25 @@ class RunTrace(BaseModel):
 
     llm_calls:   Dict[str, StageCall]
     retrieval:   Dict[str, List[RetrievalCallMeta]]
-    agent_turns: Dict[str, List[AgentTurn]] = {}   # empty for P1/P2
+    agent_turns: Dict[str, List[AgentTurn]] = {}
     cells:       Dict[str, CellReport]
 
+def _last_agent_tag(
+    agent_turns: Dict[str, List[AgentTurn]], entity_name: str, attr_key: str
+) -> Tuple[Optional[str], Optional[str]]:
+    for turn in reversed(agent_turns.get(entity_name, [])):
+        tag = turn.tagged.get(attr_key)
+        if tag is not None:
+            return tag.tag, tag.insufficiency_reason
+    return None, None
 
 # ---------------------------------------------------------------------------
 # Construction
 # ---------------------------------------------------------------------------
 
 def build_call_index(calls: List[StageCall]) -> Dict[Tuple[str, str], Dict[str, str]]:
-    """(entity_name, attr_key) -> {"entity_match": call_id, "extraction": call_id}
+    """(entity_name, attr_key) -> {"entity_match": call_id, "extraction": call_id,
+                                    "query_generation": call_id}
 
     If an attribute was targeted by more than one call (P3's repeated
     turns), the LAST call for that stage wins -- the trace's cells always
@@ -90,11 +108,10 @@ def build_call_index(calls: List[StageCall]) -> Dict[Tuple[str, str], Dict[str, 
 
 def build_cells(
     assembled_table: AssembledTable,
-    call_index: Dict[Tuple[str, str], Dict[str, str]],
+    call_index,
+    candidates_by_entity: Optional[Dict[str, Dict[str, List[CandidateValue]]]] = None,
+    agent_turns: Optional[Dict[str, List[AgentTurn]]] = None,
 ) -> Dict[str, CellReport]:
-    """One CellReport per (entity, attr_key) actually present in the
-    assembled table, fused values read directly off AssembledCell -- no
-    re-derivation of fusion logic here."""
     cells: Dict[str, CellReport] = {}
     for row in assembled_table.rows:
         for attr_key in assembled_table.attribute_keys:
@@ -102,6 +119,10 @@ def build_cells(
             if ac is None:
                 continue
             ids = call_index.get((row.entity_name, attr_key), {})
+            agent_tag, agent_reason = (
+                _last_agent_tag(agent_turns, row.entity_name, attr_key)
+                if agent_turns else (None, None)
+            )
             cells[f"{row.entity_name}::{attr_key}"] = CellReport(
                 entity_name=row.entity_name,
                 attr_key=attr_key,
@@ -116,6 +137,10 @@ def build_cells(
                 cast_error=ac.cast_error,
                 entity_match_call_id=ids.get("entity_match"),
                 extraction_call_id=ids.get("extraction"),
+                query_generation_call_id=ids.get("query_generation"),
+                candidates=(candidates_by_entity or {}).get(row.entity_name, {}).get(attr_key, []),
+                agent_final_tag=agent_tag,
+                agent_final_reason=agent_reason,
             )
     return cells
 
@@ -127,37 +152,27 @@ def build_run_trace(
     assembled_table: AssembledTable,
     calls: List[StageCall],
     retrieval: Dict[str, List[RetrievalCallMeta]],
+    candidates_by_entity: Optional[Dict[str, Dict[str, List[CandidateValue]]]] = None,
     agent_turns: Optional[Dict[str, List[AgentTurn]]] = None,
 ) -> RunTrace:
-    """
-    spec, assembled_table, calls (from the pipeline's own
-    build_stage_calls()), retrieval (uniform RetrievalCallMeta shape),
-    and agent_turns (P3 only) are combined into the single canonical
-    trace. run_summary is computed here, once, from `calls` and
-    `assembled_table` directly -- not re-derived per pipeline, so P1/P2/P3
-    run summaries are computed identically.
-    """
     llm_calls = {c.call_id: c for c in calls}
-    cells     = build_cells(assembled_table, build_call_index(calls))
+    cells = build_cells(assembled_table, build_call_index(calls), candidates_by_entity, agent_turns)
 
     total_in     = sum(c.llm_input_tokens        for c in calls)
     total_cached = sum(c.llm_cached_input_tokens  for c in calls)
     total_out    = sum(c.llm_output_tokens        for c in calls)
     total_cost   = sum(c.llm_cost_usd             for c in calls)
-    total_candidates = sum(
-        len(v) for c in calls if c.stage == "extraction" for v in c.candidates_by_attr.values()
-    )
+    total_candidates = sum(len(cell.candidates) for cell in cells.values())
     filled_cells = sum(1 for cell in cells.values() if not cell.is_null)
 
     n_retrieval_calls = sum(len(v) for v in retrieval.values())
-    # Sources without a URL (rare) are excluded from this count -- see
-    # RetrievalCallMeta.urls. If URL-loss rate differs systematically
-    # across pipelines this could bias the comparison; not expected to
-    # matter in practice since Exa results reliably include a url.
     distinct_sources = {
         url for calls_for_entity in retrieval.values()
         for call in calls_for_entity for url in call.urls
     }
+
+    started = datetime.fromisoformat(run_info.started_at)
+    finished = datetime.fromisoformat(run_info.finished_at)
 
     run_summary = {
         "n_entities":                spec.n_entities,
@@ -166,6 +181,7 @@ def build_run_trace(
         "filled_cells":              filled_cells,
         "total_cells":               assembled_table.n_rows * assembled_table.n_cols,
         "fill_rate":                 round(assembled_table.fill_rate(), 4),
+        "duration_s":                round((finished - started).total_seconds(), 2),
         "total_input_tokens":        total_in,
         "total_cached_input_tokens": total_cached,
         "total_output_tokens":       total_out,
@@ -175,11 +191,6 @@ def build_run_trace(
     }
 
     return RunTrace(
-        run_info=run_info,
-        run_summary=run_summary,
-        input_layer=spec.model_dump(),
-        llm_calls=llm_calls,
-        retrieval=retrieval,
-        agent_turns=agent_turns or {},
-        cells=cells,
+        run_info=run_info, run_summary=run_summary, input_layer=spec.model_dump(),
+        llm_calls=llm_calls, retrieval=retrieval, agent_turns=agent_turns or {}, cells=cells,
     )
