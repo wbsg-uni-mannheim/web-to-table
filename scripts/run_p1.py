@@ -78,9 +78,9 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--exa-key",        default=os.environ.get("EXA_API_KEY",        ""))
 
     p.add_argument("--top-k",           type=int,   default=5)
-    p.add_argument("--match-threshold", type=float, default=0.6,
+    p.add_argument("--match-threshold", type=float, default=0.5,
                    help="Entity match confidence threshold — 'conflict' sources at or above "
-                        "this confidence are dropped (default 0.6).")
+                        "this confidence are dropped (default 0.5).")
     p.add_argument("--no-cache",  action="store_true", help="Disable retriever disk cache.")
     p.add_argument("--cache-dir", default=".retrieval_cache")
     p.add_argument("--prompt-cache-key", default=None,

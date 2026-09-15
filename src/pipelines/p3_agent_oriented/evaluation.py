@@ -73,6 +73,6 @@ def decide_next_action(
 def stop_reason(memory: EntityMemory, tags: Dict[str, Tag]) -> Optional[str]:
     if memory.budget_remaining() <= 0:
         return "budget_exhausted"
-    if all(t == "done" for t in tags.values()):
+    if all(t in ("sufficient", "exhausted") for t in tags.values()):
         return "sufficient_evidence"
     return None

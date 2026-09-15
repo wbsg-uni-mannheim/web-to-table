@@ -9,17 +9,17 @@ from __future__ import annotations
  
 from typing import Dict, List, Optional
  
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
  
 from core.models import AgentTurn, CandidateValue, RetrievalCallMeta, StageCall
  
  
 class EntityAgentResult(BaseModel):
     entity_name: str
-    candidates: Dict[str, List[CandidateValue]] = {}
-    turns: List[AgentTurn] = []
-    stage_calls: List[StageCall] = []
-    retrieval_calls: List[RetrievalCallMeta] = []
+    candidates: Dict[str, List[CandidateValue]] = Field(default_factory=dict)
+    turns: List[AgentTurn] = Field(default_factory=list)
+    stage_calls: List[StageCall] = Field(default_factory=list)
+    retrieval_calls: List[RetrievalCallMeta] = Field(default_factory=list)
     stop_reason: Optional[str] = None
     error: Optional[str] = None
  

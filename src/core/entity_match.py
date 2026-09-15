@@ -61,18 +61,13 @@ Type: {entity_type}
 ---
 
 ## Task
-You are an entity-matching expert. Classify each source's relationship 
-to the target entity above:
+You are an entity-matching expert. Classify each source's relationship to the target entity above:
 
-- "conflict": source POSITIVELY identifies a DIFFERENT entity (different
-  model/SKU, disambiguating qualifier, explicit ID of another entity).
-  Ambiguity or missing detail alone is never "conflict".
-- "match": source references the target (fully, partially, by alias,
-  abbreviation, or family name), with nothing pointing to a different entity.
+- "conflict": source POSITIVELY identifies a DIFFERENT entity (different model/SKU, disambiguating qualifier, explicit ID of another entity). Ambiguity or missing detail alone is never "conflict".
+- "match": source references the target (fully, partially, by alias, abbreviation, or family name), with nothing pointing to a different entity.
 - "no_signal": source does not mention the target entity in any form.
 
-Also record confidence (0.0-1.0) and, only for "conflict", a compact 
-conflict_reason (else "").
+Also record confidence (0.0-1.0) and, only for "conflict", a compact conflict_reason (else "").
 
 Return ONLY JSON (no markdown fences, no commentary):
 {{

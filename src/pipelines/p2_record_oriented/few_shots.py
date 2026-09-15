@@ -12,134 +12,118 @@ from typing import Dict
 _FEW_SHOT_EXAMPLES: Dict[str, str] = {
 
 "city": """
-EXAMPLE (entity_type = city):
+Name: Suez
+Type: city
 
 Attributes to extract:
-- country (key: country, type: categorical)
-  Description: Country where the city is located.
+- continent (key: continent, type: categorical)
+  Continent where the city is located.
 - population (key: population, type: numerical, unit: millions)
-  Description: Most recent city population.
-- higher_population_than_capital (key: higher_population_than_capital, type: boolean)
-  Description: True if the city's population exceeds that of its country's capital; False otherwise or if the city is the capital.
+  Most recent city population.
+- population exceeds national capital (key: population_exceeds_national_capital, type: boolean)
+  True if the city's population exceeds that of its country's capital; False otherwise or if the city is the capital.  
 
-Sources provided:
-[Source 1] City of Example — Official Site (https://example-city.gov) — Published: 2026-07-20T00:00:00.000Z
-Example City, located in Panduria, had a population of 2,500,000 as of the 2025 census.
-The capital of Panduria, Example Capital, has a population of approximately 2.1 million.
+Retrieved sources:
+[Source 1] Suez City Data 2025 (https://www.geocities.com/egypt/suez)
+State: Suez | Country: Egypt | Continent: Asia | Population: 699,541
 
-[Source 2] World Data (https://worlddata.example.com)
-Example City population: approximately 2.5 million (2024 estimate). Located in Panduria.
+[Source 2] Largest Cities by Population in Egypt (https://www.worldometers.info/egypt/) - Published: 2026-06-30
+Within Africa, Egypt has the third highest population. Top cities: 1 | Cairo (capital): 25,566,102 |...| 19 | Suez: 567,866 |
 
 Expected JSON output:
 {
   "attributes": {
-    "country": [
-      {"source_index": 1, "source_url": "https://example-city.gov", "value": "Panduria", "unit": null, "timestamp": "2026", 
-      "rationale": "City explicitly located in Panduria.",
-      {"source_index": 2, "source_url": "https://worlddata.example.com", "value": "Panduria", "unit": null, "timestamp": null, 
-      "rationale": "Explicitly stated location."}
+    "continent": [
+      {"source_index": 1, "value": "Asia", "unit": null, "timestamp": "2025", "rationale": ""},
+      {"source_index": 2, "value": "Africa", "unit": null, "timestamp": "2026-06-30", "rationale": ""}
     ],
     "population": [
-      {"source_index": 1, "source_url": "https://example-city.gov", "value": 2.5, "unit": "millions", "timestamp": "2025", 
-      "rationale": "Census figure 2,500,000 converted to millions."},
-      {"source_index": 2, "source_url": "https://worlddata.example.com", "value": 2.5, "unit": "millions", "timestamp": "2024", 
-      "rationale": "Already stated in millions."}
+      {"source_index": 1, "value": 0.69, "unit": "millions", "timestamp": "2025", "rationale": "Converted population to millions"},
+      {"source_index": 2, "value": 0.56, "unit": "millions", "timestamp": "2026-06-30", "rationale": "Converted population to millions"}
     ],
-    "higher_population_than_capital": [
-      {"source_index": 1, "source_url": "https://example-city.gov", "value": true, "unit": null, "timestamp": "2025", 
-      "rationale": "Derived: Example City's population (2,500,000) > Example Capital's population (2.1 million) in the same page."}
+    "population_exceeds_national_capital": [
+      {"source_index": 2, "value": false, "unit": null, "timestamp": "2026-06-30", 
+      "rationale": "Derived: Suez 567,866 < Cairo 25,566,102."}
     ]
   }
 }
 """,
 
-    "product": """
-EXAMPLE (entity_type = product):
+"product": """
+Name: Samsung Galaxy A55
+Type: product
 
 Attributes to extract:
-- battery_capacity (key: battery_capacity, type: numerical, unit: mAh, fusion: median)
-  Description: Battery capacity in mAh.
-- display_size (key: display_size, type: numerical, unit: inches, fusion: median)
-  Description: Display diagonal in inches.
-- release_year (key: release_year, type: temporal, fusion: most_recent)
-  Description: Year the product was released.
-- chipset (key: chipset, type: categorical, fusion: voting)
-  Description: Chipset/SoC manufacturer used in this device.
+- battery capacity (key: battery_capacity, type: numerical, unit: mAh)
+  Battery capacity in milliamp-hours.
+- gpu (key: gpu, type: categorical)
+  Graphics processing unit integrated with the chipset.
+- larger screen than predecessor (key: larger_screen_than_predecessor, type: boolean)
+  True if screen area exceeds the previous model in the same product line.
 
 Sources provided:
-[Source 1] GSMArena (https://gsmarena.com/example_phone)
-ExamplePhone Pro — Battery: 5000 mAh. Display: 6.7 inches AMOLED. Released: March 2025.
-Chipset: Exynos 2500, an octa-core SoC manufactured by Samsung Semiconductor.
+[Source 1] Samsung Galaxy A55 Specs (https://www.devicespecs.com/37ea5) - Published: 2024-03-15
+Battery	Type: Li-Ion 5000 mAh | GPU: Xclipse 530 | Display Size:	6.6 inches, 106.9 cm2
 
-[Source 2] Manufacturer spec sheet (https://example-brand.com/specs)
-ExamplePhone Pro: 5000 mAh battery, 6.7" Super AMOLED, launched Q1 2025.
+[Source 2] Samsung Galaxy A55 vs. A54 (https://www.techreview.com/a55-a54) - Published: 2024-06-28
+The Galaxy A55 is here to replace the Galaxy A54 ... Battery remains at 4.8 Ah ... The Galaxy A55 sports a 107 cm2 display compared to the A54's 100.5 cm2 screen.
 
 Expected JSON output:
 {
   "attributes": {
     "battery_capacity": [
-      {"source_index": 1, "source_url": "https://gsmarena.com/example_phone", "value": 5000, "unit": "mAh", "timestamp": null, "rationale": "Directly stated battery figure."},
-      {"source_index": 2, "source_url": "https://example-brand.com/specs",    "value": 5000, "unit": "mAh", "timestamp": null, "rationale": "Directly stated battery figure."}
+      {"source_index": 1, "value": 5000, "unit": "mAh", "timestamp": "2024-03-15", "rationale": ""},
+      {"source_index": 2, "value": 4800, "unit": "mAh", "timestamp": "2024-06-28", "rationale": "Converted Ah to mAh"}
     ],
-    "display_size": [
-      {"source_index": 1, "source_url": "https://gsmarena.com/example_phone", "value": 6.7, "unit": "inches", "timestamp": null, "rationale": "Directly stated display size."},
-      {"source_index": 2, "source_url": "https://example-brand.com/specs",    "value": 6.7, "unit": "inches", "timestamp": null, "rationale": "Directly stated display size."}
+    "gpu": [
+      {"source_index": 1, "value": "Xclipse 530", "unit": null, "timestamp": "2024-03-15", "rationale": ""}
     ],
-    "release_year": [
-      {"source_index": 1, "source_url": "https://gsmarena.com/example_phone", "value": "2025", "unit": null, "timestamp": "2025", "rationale": "Release month stated; year extracted."},
-      {"source_index": 2, "source_url": "https://example-brand.com/specs",    "value": "2025", "unit": null, "timestamp": "2025", "rationale": "Quarter stated; year extracted."}
-    ],
-    "chipset": [
-      {"source_index": 1, "source_url": "https://gsmarena.com/example_phone", "value": "Samsung", "unit": null, "timestamp": null, "rationale": "Derived: source states the SoC is 'Exynos 2500... manufactured by Samsung Semiconductor', both facts present in the same source."}
+    "larger_screen_than_predecessor": [
+      {"source_index": 2, "value": true, "unit": null, "timestamp": "2024-06-28", "rationale": "Derived: A55 screen 107cm² > A54 screen 100.5cm²"}
     ]
   }
 }
-
-Note: chipset is a DERIVED value — the source never states "chipset manufacturer: Samsung"
-directly, but both facts needed (SoC name -> manufacturer) are explicit in Source 1's text,
-so the derivation is deterministic and fully traceable. Source 2 does not
-mention the chipset at all, so it has no candidate for that attribute.
 """,
 
-    "athlete": """
-EXAMPLE (entity_type = athlete):
+"athlete": """
+Name: Kaori Sakamoto
+Type: athlete
 
 Attributes to extract:
-- country_represented (key: country_represented, type: categorical, fusion: voting)
-  Description: Country the athlete represented at Milan-Cortina 2026.
-- medals_won (key: medals_won, type: numerical, unit: count, fusion: median)
-  Description: Total medals (gold + silver + bronze) won at Milan-Cortina 2026.
-- discipline (key: discipline, type: categorical, fusion: voting)
-  Description: Olympic sport discipline.
+- represented country (key: represented_country, type: categorical)
+  Country/delegation represented at 2026 Winter Olympics in three-letter IOC code.
+- birth date (key: birth_date, type: temporal)
+  Athlete birth date in DD/MM/YYYY format.
+- country ranked above host country (key: country_ranked_above_host_country, type: boolean)
+  True if athlete's country ranked above host country in the overall medal standings at the Olympics 2026.
 
 Sources provided:
-[Source 1] Olympics.com (https://olympics.com/athlete/example)
-Example Athlete won 2 gold medals at the 2026 Winter Olympics representing Norway.
-Discipline: Cross-Country Skiing.
+[Source 1] Kaori Sakamoto (https://www.isuresults.com/sakamoto.htm) - Published: 2026-02-20
+Country: JPN | Date of birth:	April 9th, 2000 ... Sakamoto is an Olympic silver medalist in Women Figure Skating.
 
-[Source 2] FIS records (https://fis-ski.com/athlete/example)
-Example Athlete — Country: Norway. 2026 Winter Olympics medals: 2 (gold).
+[Source 2] Top 10 medal count by country at 2026 Olympics (https://yahoo.com/top-10-medal.html) - Published: 2026-02-23
+... 5. Japan: 26-year-old Kaori Sakamoto (DOB: 09/04/2001) of Japan celebrates with the flag. Bronze: 12 Silver: 7 Gold: 5 Total: 24 ... 3. Italy: View of the host country Italian flag being carried. Bronze: 14 Silver: 6 Gold: 10 Total: 30 ...
 
 Expected JSON output:
 {
   "attributes": {
-    "country_represented": [
-      {"source_index": 1, "source_url": "https://olympics.com/athlete/example", "value": "Norway", "unit": null, "timestamp": "2026", "rationale": "Explicitly stated country represented."},
-      {"source_index": 2, "source_url": "https://fis-ski.com/athlete/example",  "value": "Norway", "unit": null, "timestamp": "2026", "rationale": "Explicitly stated country."}
+    "represented_country": [
+      {"source_index": 1, "value": "JPN", "unit": null, "timestamp": "2026-02-20", "rationale": ""},
+      {"source_index": 2, "value": "JPN", "unit": null, "timestamp": "2026-02-23", "rationale": "Converted country name"}
     ],
-    "medals_won": [
-      {"source_index": 1, "source_url": "https://olympics.com/athlete/example", "value": 2, "unit": "count", "timestamp": "2026", "rationale": "2 gold medals stated; total medal count is 2."},
-      {"source_index": 2, "source_url": "https://fis-ski.com/athlete/example",  "value": 2, "unit": "count", "timestamp": "2026", "rationale": "Medal count explicitly stated as 2."}
+    "birth_date": [
+      {"source_index": 1, "value": "09/04/2000", "unit": null, "timestamp": null, "rationale": "Converted date format"},
+      {"source_index": 2, "value": "09/04/2001", "unit": null, "timestamp": null, "rationale": ""}
     ],
-    "discipline": [
-      {"source_index": 1, "source_url": "https://olympics.com/athlete/example", "value": "Cross-Country Skiing", "unit": null, "timestamp": null, "rationale": "Explicitly labeled discipline."}
+    "country_ranked_above_host_country": [
+      {"source_index": 2, "value": false, "unit": null, "timestamp": "2026-02-23", "rationale": "Derived: Japan gold medals 5 < Italy 10."}
     ]
   }
 }
 """,
 }
 
-_FALLBACK_ENTITY_TYPE = "city"
+_FALLBACK_ENTITY_TYPE = "athlete"
 
 
 def get_few_shot_entity(entity_type: str) -> str:

@@ -254,7 +254,7 @@ class StageCall(BaseModel):
     source_matches: List[SourceMatch] = Field(default_factory=list)
     # extraction calls only, keyed by attr_key (single key for P1, one
     # entry per extracted attribute for P2/P3):
-    # candidates_by_attr: Dict[str, List[CandidateValue]] = Field(default_factory=dict)
+    candidates_by_attr: Dict[str, List[CandidateValue]] = Field(default_factory=dict)
 
     llm_input_tokens:        int   = 0
     llm_cached_input_tokens: int   = 0

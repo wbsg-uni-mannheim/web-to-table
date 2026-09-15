@@ -66,37 +66,24 @@ Type: {entity_type}
 ---
 
 ## Task
-You are a structured data extraction assistant. Extract and normalise
-candidate values for the attributes listed below from the sources above.
+You are a structured data extraction assistant. Extract and normalise candidate values for the attributes listed below from the sources above.
 
 ## Instructions
 
 1. EXTRACTION: Scan ALL sources for every attribute.
-   For each source, extract only the value(s) that best answer the attribute's 
-   definition, not all related information. For each value found, record:
+   For each source, extract the value(s) that best answer the attribute's definition, not all related information. For each value found, record:
      - source_index : the [Source N] number
      - value        : value AFTER semantic normalisation
      - unit         : the normalised unit, null if not applicable
      - timestamp    : year or date qualifier if mentioned, null if absent
-     - rationale    : "" if the value is a direct explicit statement in the
-       source. Otherwise, a compact note on how it was derived (e.g.
-       "derived from X and Y").
+     - rationale    : return "" if the value is a direct explicit statement in the source. Otherwise, a compact note on how it was derived (e.g. "Derived: X > Y", "Converted date format/unit X to Y").
 
 2. SEMANTIC NORMALISATION (perform inside value, not separately):
-   Convert to the target unit/scale/format from the attribute description.
-   If a source context is non-English, translate to English before normalising.
+   Convert to the target unit/scale/format from the attribute description. If a source context is non-English, translate to English before normalising.
 
-3. EVIDENCE-ONLY: If a source does not mention an attribute, omit it from
-   that source's candidates. Never invent values, use prior/world knowledge,
-   or estimate to fill gaps. If the sources lack the information, return
-   null instead.
+3. EVIDENCE-ONLY: If a source does not mention the attribute, produce no candidate for that source. Never invent values, use prior/world knowledge, or estimate to fill gaps.
 
-4. DETERMINISTIC DERIVATIONS: Some attributes may require computing a value
-   rather than extracting one explicit value. You may derive a value only when 
-   every fact the derivation depends on is explicitly stated, and the computation 
-   is deterministic and requires no assumptions (arithmetic, counting, unit 
-   conversion, normalization, or direct comparison). Do not derive values by 
-   combining facts across multiple sources.
+4. DETERMINISTIC DERIVATIONS: Some attributes require computing a value rather than extracting one. Derive only when every needed fact is explicitly stated and the computation is deterministic (arithmetic, counting, unit conversion, normalization, direct comparison), with no assumptions. Do not derive values by combining facts across multiple sources.
 
 Return ONLY a JSON object (no markdown fences, no preamble):
 {{
@@ -142,41 +129,24 @@ Type: {entity_type}
 ---
 
 ## Task
-You are a structured data extraction assistant. Extract and normalise
-candidate values for the ONE attribute listed below, from the sources
-above.
+You are a structured data extraction assistant. Extract and normalise candidate values for the ONE attribute listed below, from the sources above.
 
 ## Instructions
 
 1. EXTRACTION: Scan ALL sources for the target attribute.
-   For each source, extract only the value(s) that best answer the attribute's 
-   definition, not all related information. For each value found, record:
+   For each source, extract the value(s) that best answer the attribute's definition, not all related information. For each value found, record:
      - source_index : the [Source N] number
      - value        : value AFTER semantic normalisation
      - unit         : the normalised unit, null if not applicable
      - timestamp    : year or date qualifier if mentioned, null if absent
-     - rationale    : return "explicit" if the value is stated explicitly in the
-       source. Otherwise, a compact clause on how it was derived (e.g.
-       "derived from Source 1 and 3", "converted mph to km/h").
+     - rationale    : return "" if the value is a direct explicit statement in the source. Otherwise, a compact note on how it was derived (e.g. "Derived: X > Y", "Converted date format/unit X to Y").
 
 2. SEMANTIC NORMALISATION (perform inside value, not separately):
-   Convert to the target unit/scale/format from the attribute description.
-   If a source context is non-English, translate to English before normalising.
+   Convert to the target unit/scale/format from the attribute description. If a source context is non-English, translate to English before normalising.
 
-3. EVIDENCE-ONLY: If a source does not mention the attribute, omit it from
-   that source's candidates. Never invent values, use prior/world knowledge,
-   or estimate to fill gaps — if the sources lack the information, return
-   null instead.
+3. EVIDENCE-ONLY: If a source does not mention the attribute, produce no candidate for that source. Never invent values, use prior/world knowledge, or estimate to fill gaps.
 
-4. DETERMINISTIC DERIVATIONS: Some attributes may require computing a value
-   rather than extracting one explicit value. You may derive a value only
-   when every fact the derivation depends on is explicitly stated, and the
-   computation is deterministic and requires no assumptions (arithmetic,
-   counting, unit conversion, normalization, or direct comparison). You may 
-   combine facts from multiple sources, provided each fact used is explicitly 
-   stated in the source(s) cited AND the facts are on the same basis (e.g.,
-   same definition/scope, comparable in time). If sources differ in basis, 
-   do not derive, return null and explain the mismatch compactly in rationale.
+4. DETERMINISTIC DERIVATIONS: Some attributes require computing a value rather than extracting one. Derive only when every needed fact is explicitly stated and the computation is deterministic (arithmetic, counting, unit conversion, normalization, direct comparison), with no assumptions. Facts may come from multiple sources if they are on the same basis (same definition/scope, comparable time). If bases differ, do not derive. When combining sources, set source_index to the highest source number used, and list the other source numbers briefly in rationale (e.g. "Derived: X > Y (Source 1, 2)"). If multiple sources conflict and cannot be resolved, return all candidates.
 
 Return ONLY a JSON object (no markdown fences, no preamble):
 {{
@@ -193,8 +163,7 @@ Return ONLY a JSON object (no markdown fences, no preamble):
   }}
 }}
 
-The "attributes" object must contain exactly one key: the target
-attribute below. Include it even if its candidate list is empty ([]).
+The "attributes" object must contain exactly one key: the target attribute below. Include it even if its candidate list is empty ([]).
 
 ## Example
 {few_shot}

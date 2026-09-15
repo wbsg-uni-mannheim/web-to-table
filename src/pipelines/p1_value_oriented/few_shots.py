@@ -27,28 +27,24 @@ from input_layer.models import AttributeType
 # ---------------------------------------------------------------------------
 
 _NUMERICAL_EXAMPLE = """\
-Attribute: Battery Capacity (key: battery_capacity_mah, type: numerical, unit: mAh)
+Attribute:
+- battery capacity (key: battery_capacity, type: numerical, unit: mAh)
+  Battery capacity in milliamp-hours.
 
 Sources:
+[Source 1] Samsung Galaxy A55 Specs (https://www.devicespecs.com/37ea5) - Published: 2024-03-15
+Battery	Type: Li-Ion 5000 mAh | GPU: Xclipse 530
 
-[Source 1] https://example-reviews.test/aurora-x200 — Published: 2025-03-10
-The Aurora X200 ships with a 4800 mAh battery, up slightly from its predecessor.
-
-[Source 2] https://example-specs.test/aurora-x200 — Published: 2025-03-02
-Aurora X200 technical sheet: Battery: 4.8 Ah.
+[Source 2] Samsung Galaxy A55 vs. A54 (https://www.techreview.com/a55-a54) - Published: 2024-06-28
+The Galaxy A55 is here to replace the Galaxy A54 ... Battery remains the same at 4.8 Ah ...
 
 Expected output:
 
 {
   "attributes": {
-    "battery_capacity_mah": [
-      {
-        "source_index": 1,
-        "value": 4800,
-        "unit": "mAh",
-        "timestamp": "2025",
-        "rationale": "Source 1 states 4800 mAh directly; Source 2 states 4.8 Ah, which converts to 4800 mAh — sources agree after unit normalisation."
-      }
+    "battery_capacity": [
+      {"source_index": 1, "value": 5000, "unit": "mAh", "timestamp": "2024-03-15", "rationale": ""},
+      {"source_index": 2, "value": 4800, "unit": "mAh", "timestamp": "2024-06-28", "rationale": "Converted Ah to mAh"}
     ]
   }
 }
@@ -56,28 +52,24 @@ Expected output:
 
 
 _CATEGORICAL_EXAMPLE = """\
-Attribute: GPU Designer (key: gpu_designer, type: categorical)
+Attribute:
+- continent (key: continent, type: categorical)
+  Continent where the city is located.
 
 Sources:
+[Source 1] Suez City Data 2025 (https://www.geocities.com/egypt/suez)
+State: Suez | Country: Egypt | Continent: Asia | Population: 699,541
 
-[Source 1] https://example-wiki.test/aurora-x200 — Published: 2024-11-01
-The device uses an integrated GPU from Nova Graphics.
-
-[Source 2] https://example-forum.test/thread/882 — Published: 2026-01-15
-Can confirm the X200's GPU is a Nova Graphics N7 core, same family as last year's model.
+[Source 2] Largest Cities by Population in Egypt (https://www.worldometers.info/egypt/) - Published: 2026-06-30
+Within Africa, Egypt has the third highest population. Top cities:... | 19 | Suez: 567,866 |
 
 Expected output:
 
 {
   "attributes": {
-    "gpu_designer": [
-      {
-        "source_index": 2,
-        "value": "Nova Graphics",
-        "unit": null,
-        "timestamp": "2026",
-        "rationale": "Source 1 and Source 2 agree the GPU designer is Nova Graphics; Source 2 is more recent and more specific, naming the N7 core, so it is used as the primary citation."
-      }
+    "continent": [
+      {"source_index": 1, "value": "Asia", "unit": null, "timestamp": "2025", "rationale": ""},
+      {"source_index": 2, "value": "Africa", "unit": null, "timestamp": "2026-06-30", "rationale": ""}
     ]
   }
 }
@@ -85,129 +77,52 @@ Expected output:
 
 
 _TEMPORAL_EXAMPLE = """\
-Attribute: Founding Year (key: founding_year, type: temporal)
+Attribute:
+- birth date (key: birth_date, type: temporal)
+  Athlete birth date in DD/MM/YYYY format.
 
 Sources:
+[Source 1] Kaori Sakamoto (https://www.isuresults.com/sakamoto.htm) - Published: 2026-02-20
+Country: Japan | Date of birth:	April 9th, 2000.
 
-[Source 1] https://example-encyclopedia.test/rivermouth — Published: 2023-06-01
-Rivermouth was officially founded in 1842 as a trading post.
-
-[Source 2] https://example-municipal.test/rivermouth/history — Published: 2026-02-20
-Historical records place the settlement's founding around 1840, with formal incorporation following in 1842.
+[Source 2] Top 10 medal count by country at 2026 Olympics (https://yahoo.com/top-10-medal.html) - Published: 2026-02-23
+... 5. Japan: 26-year-old Kaori Sakamoto (DOB: 09/04/2001) of Japan celebrates with the flag ...
 
 Expected output:
 
 {
   "attributes": {
-    "founding_year": [
-      {
-        "source_index": 1,
-        "value": 1842,
-        "unit": null,
-        "timestamp": null,
-        "rationale": "Source 1 gives 1842 as the official founding date; Source 2 distinguishes an earlier approximate settlement date from the formal 1842 event. The more precisely defined 1842 value is therefore selected."
-      }
+    "birth_date": [
+      {"source_index": 1, "value": "09/04/2000", "unit": null, "timestamp": null, "rationale": "Converted date format"},
+      {"source_index": 2, "value": "09/04/2001", "unit": null, "timestamp": null, "rationale": ""}
     ]
   }
 }
 """
 
-
+# Boolean combined with cross-source derivation
 _BOOLEAN_EXAMPLE = """\
-Attribute: Larger Screen Than Predecessor (key: larger_screen_than_predecessor, type: boolean)
-
-Description: True if screen area exceeds the previous model in the same product line.
+Attribute:
+- population exceeds national capital (key: population_exceeds_national_capital, type: boolean)
+  True if the city's population exceeds that of its country's capital; False otherwise or if the city is the capital.
 
 Sources:
+[Source 1] Suez City Data 2026 (https://www.geocountries.com/egypt/suez)
+State: Suez | Country: Egypt | Continent: Asia | Population: 699,541
 
-[Source 1] https://example-specs.test/aurora-x200 — Published: 2025-03-02
-Aurora X200 screen area: 96.4 cm^2 (previous model, X100: 91.2 cm^2).
-
-[Source 2] https://example-reviews.test/aurora-x200 — Published: 2025-03-10
-The X200's display is noticeably larger than the X100's.
+[Source 2] Largest Cities by Population in Egypt (https://www.worldometers.info/egypt/) - Published: 2026-06-30
+Top cities: 1 | Cairo (capital): 25,566,102 |...
 
 Expected output:
 
 {
   "attributes": {
-    "larger_screen_than_predecessor": [
-      {
-        "source_index": 1,
-        "value": true,
-        "unit": null,
-        "timestamp": "2025",
-        "rationale": "Source 1 states that the X200 screen area is 96.4 cm^2 and the X100 screen area is 91.2 cm^2, allowing the boolean value to be derived deterministically. Source 2 corroborates the conclusion qualitatively."
-      }
+    "population_exceeds_national_capital": [
+    {"source_index": 2, "value": false, "unit": null, "timestamp": "2026-06-30", "rationale": "Derived: Suez 699,541 < Cairo 25,566,102, both 2026 (Source 1, 2)"}
     ]
   }
 }
 """
-
-
-_CONFLICT_EXAMPLE = """\
-Attribute: Mayor (key: mayor, type: categorical)
-
-Sources:
-
-[Source 1] https://example-news.test/rivermouth/election — Published: 2026-01-04
-Newly certified results confirm Alex Rowan as Rivermouth's mayor.
-
-[Source 2] https://example-directory.test/rivermouth/officials — Published: 2026-01-20
-Rivermouth city officials directory lists Jamie Cole as the current mayor.
-
-Expected output:
-
-{
-  "attributes": {
-    "mayor": [
-      {
-        "source_index": 1,
-        "value": "Alex Rowan",
-        "unit": null,
-        "timestamp": "2026",
-        "rationale": "Source 1 reports certified election results naming Alex Rowan as mayor."
-      },
-      {
-        "source_index": 2,
-        "value": "Jamie Cole",
-        "unit": null,
-        "timestamp": "2026",
-        "rationale": "Source 2 is a similarly authoritative, similarly recent official directory naming a different person as mayor. Neither source is stale, retracted, or less authoritative than the other, so the conflict cannot be reconciled — both candidates are reported rather than guessing one is correct."
-      }
-    ]
-  }
-}
-"""
-
-
-_GENERIC_EXAMPLE = """\
-Attribute: (see schema for the actual attribute and type)
-
-Sources:
-
-[Source 1] https://example.test/a — Published: 2025-01-01
-States the attribute value directly.
-
-[Source 2] https://example.test/b — Published: 2026-01-01
-States a different or more specific value for the same attribute.
-
-Expected output:
-
-{
-  "attributes": {
-    "<attr_key>": [
-      {
-        "source_index": 2,
-        "value": "<normalised value>",
-        "unit": null,
-        "timestamp": "2026",
-        "rationale": "Explain how the sources relate, whether they agree, conflict, or differ in specificity, and why the selected source and value are preferred — or, if genuinely irreconcilable, emit one candidate per conflicting source instead."
-      }
-    ]
-  }
-}
-"""
-
 
 # ---------------------------------------------------------------------------
 # Lookup
@@ -223,21 +138,16 @@ _FEW_SHOT_EXAMPLES: Dict[str, str] = {
 
 def get_few_shot_cell(attr_type: AttributeType) -> str:
     """
-    Return the P1 cell-oriented few-shot example associated with an
-    attribute's type, followed by the irreconcilable-conflict example
-    (instruction #6 in CELL_ORIENTED_TEMPLATE) -- shown alongside every
-    type rather than only categorical, since numerical/temporal/boolean
-    attributes can be just as irreconcilably conflicting as categorical
-    ones (e.g. two equally authoritative population figures).
-
-    Unknown or unsupported attribute types receive a generic example
-    rather than being treated as categorical.
+    Return the P1 cell-oriented few-shot example for an attribute's type.
+    Unknown/unsupported types fall back to _BOOLEAN_EXAMPLE: it is the only
+    example demonstrating both rationale branches ("" vs. a derivation
+    note) and a multi-candidate/conflict-shaped output, making it the most
+    representative single example for an attribute type with no dedicated
+    few-shot.
     """
     key = (
         attr_type.value
         if isinstance(attr_type, AttributeType)
         else str(attr_type).strip().lower()
     )
-
-    base = _FEW_SHOT_EXAMPLES.get(key, _GENERIC_EXAMPLE)
-    return f"{base}\n{_CONFLICT_EXAMPLE}"
+    return _FEW_SHOT_EXAMPLES.get(key, _BOOLEAN_EXAMPLE)

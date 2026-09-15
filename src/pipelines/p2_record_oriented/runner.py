@@ -186,21 +186,22 @@ def build_stage_calls(records: Dict[str, EntityRecord]) -> List[StageCall]:
     for entity_name, record in records.items():
         attr_keys = record.target_attr_keys
 
-        if record.extraction is not None:
-            ex = record.extraction
+        if record.entity_match is not None:
+            em = record.entity_match
             calls.append(StageCall(
-                call_id=f"{entity_name}::t0::extraction",
-                stage="extraction",
+                call_id=f"{entity_name}::t0::entity_match",
+                stage="entity_match",
                 entity_name=entity_name,
                 attr_keys=attr_keys,
                 turn_index=0,
                 query_mode=None,
-                prompt=ex.prompt,
-                llm_input_tokens=ex.llm_input_tokens,
-                llm_cached_input_tokens=ex.llm_cached_input_tokens,
-                llm_output_tokens=ex.llm_output_tokens,
-                llm_cost_usd=ex.llm_cost_usd,
-                error=ex.error,
+                prompt=em.prompt,
+                source_matches=em.source_matches,
+                llm_input_tokens=em.llm_input_tokens,
+                llm_cached_input_tokens=em.llm_cached_input_tokens,
+                llm_output_tokens=em.llm_output_tokens,
+                llm_cost_usd=em.llm_cost_usd,
+                error=em.error,
             ))
 
         if record.extraction is not None:
@@ -215,7 +216,7 @@ def build_stage_calls(records: Dict[str, EntityRecord]) -> List[StageCall]:
                 prompt=ex.prompt,
                 candidates_by_attr=ex.attributes,
                 llm_input_tokens=ex.llm_input_tokens,
-                llm_cached_input_tokens=getattr(ex, "llm_cached_input_tokens", 0),
+                llm_cached_input_tokens=ex.llm_cached_input_tokens,
                 llm_output_tokens=ex.llm_output_tokens,
                 llm_cost_usd=ex.llm_cost_usd,
                 error=ex.error,

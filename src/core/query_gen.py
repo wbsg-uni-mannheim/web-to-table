@@ -43,28 +43,15 @@ logger = logging.getLogger(__name__)
 
 _PROMPT_TEMPLATE = """\
 ## Task
-You are the query-planning step of a research agent. Perceive the current
-search state for the attribute below, reason about what's still missing,
-and plan one improved query.
+You are the query-planning step of a research agent. Perceive the current search state for the attribute below, reason about what's still missing, and plan one improved query.
 
-1. PERCEIVE: review the candidates found so far and the search status
-   below, including why it remains insufficient.
+1. PERCEIVE: review the candidates found so far and the search status below, including why it remains insufficient.
 
-2. REASON & PLAN: determine if this attribute needs multi-hop reasoning,
-   or direct lookup.
-   - Multi-hop: identify every sub-fact needed. E.g. "athlete's coach 
-   from the same country as the athlete" decomposes into: "look up the 
-   athlete's nationality, the coach's name, and the coach's nationality".
-   - Direct lookup: identify the best unexplored angle instead
-     (rephrasing, a narrower sub-question, a named source type).
+2. REASON & PLAN: determine if this attribute needs multi-hop reasoning, or direct lookup.
+   - Multi-hop: identify every sub-fact needed. E.g. "athlete's coach from the same country as the athlete" decomposes into: "look up the athlete's nationality, the coach's name, and the coach's nationality".
+   - Direct lookup: identify the best unexplored angle instead (rephrasing, a narrower sub-question, a named source type).
 
-3. QUERY: write ONE new query enacting the plan, as a single natural-language
-   question or sentence. If multi-hop, name every sub-fact so one search can 
-   surface them together, phrased as one coherent question. Do not repeat or 
-   trivially reword a prior query. Do not embed your own knowledge of facts (names, 
-   countries, dates, results) into the query, only use your reasoning to decide 
-   what sub-facts are needed. Do not target the excluded source domains listed 
-   below.
+3. QUERY: write ONE new query enacting the plan, as a single natural-language question or sentence. If multi-hop, name every sub-fact so one search can surface them together, phrased as one coherent question. Do not repeat or trivially reword a prior query. Do not embed your own knowledge of facts (names, countries, dates, results) into the query, only use your reasoning to decide what sub-facts are needed. Do not target the excluded source domains listed below. Do not name or target a specific publication, website, or source in the query — phrase it so any independent web source could answer it.
 
 Return ONLY JSON (no markdown fences, no commentary):
 {{

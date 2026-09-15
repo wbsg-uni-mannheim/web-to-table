@@ -244,6 +244,7 @@ def build_stage_calls(records: Dict[str, Dict[str, CellRecord]]) -> List[StageCa
                     turn_index=0,
                     query_mode=None,
                     prompt=ex.prompt,
+                    candidates_by_attr=ex.attributes,
                     llm_input_tokens=ex.llm_input_tokens,
                     llm_cached_input_tokens=ex.llm_cached_input_tokens,
                     llm_output_tokens=ex.llm_output_tokens,
