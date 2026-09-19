@@ -16,62 +16,22 @@ from typing import Any, Dict, Iterable, List, Optional, Union
 
 from pydantic import BaseModel, ConfigDict
 
+from input_layer.models import AttributeSchema, normalize_key
+
 PathLike = Union[str, Path]
 
 
-try:
-    # Prefer the real implementation when input_layer is importable (e.g.
-    # evaluation run from within the full project repo) -- guarantees the
-    # derived key always matches what the pipeline actually produced.
-    from input_layer.models import normalize_key  # type: ignore
-except ImportError:
-    def normalize_key(name: str) -> str:
-        """Fallback copy of input_layer.models.normalize_key (used only
-        when input_layer isn't on the path). Lowercase, strip parens/
-        brackets and common superscripts, spaces/hyphens -> underscores.
-        Keep this in sync with input_layer.models.normalize_key if it changes.
-        e.g. 'Population (millions)' -> 'population_millions'
-             'Area km²'              -> 'area_km2'
-        """
-        return (
-            name.lower()
-            .replace("(", "").replace(")", "")
-            .replace("[", "").replace("]", "")
-            .replace("²", "2").replace("³", "3")
-            .replace(" ", "_")
-            .replace("-", "_")
-        )
-
-
-class AttributeSpec(BaseModel):
-    model_config = ConfigDict(extra="allow")
-
-    name: str
-    key: str = ""  # derived via normalize_key(name) if not explicitly given
-    attr_type: str = "unknown"
-    unit: Optional[str] = None
-    description: str = ""
-    fusion_resolver: Optional[str] = None
-    difficulty: Optional[str] = None
-
-    def model_post_init(self, __context: Any) -> None:
-        if not self.key:
-            self.key = normalize_key(self.name)
-
-
 class DatasetSchema(BaseModel):
-    model_config = ConfigDict(extra="allow")
-
     table_title: str = ""
     entity_type: str = ""
-    attributes: List[AttributeSpec] = []
+    attributes: List[AttributeSchema] = []
 
     @property
     def attribute_keys(self) -> List[str]:
         return [a.key for a in self.attributes]
 
     @property
-    def attr_key_map(self) -> Dict[str, AttributeSpec]:
+    def attr_key_map(self) -> Dict[str, AttributeSchema]:
         return {a.key: a for a in self.attributes}
 
 
@@ -84,7 +44,7 @@ def load_dataset_schema(path: PathLike) -> DatasetSchema:
     return DatasetSchema(
         table_title=data.get("table_title", ""),
         entity_type=data.get("entity_type", ""),
-        attributes=[AttributeSpec.model_validate(a) for a in attrs_raw],
+        attributes=[AttributeSchema.model_validate(a) for a in attrs_raw],  # was AttributeSpec
     )
 
 

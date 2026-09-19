@@ -42,7 +42,7 @@
     {
       "name": "mayor",
       "attr_type": "categorical",
-      "description": "Current mayor or equivalent city leader as of 2026",
+      "description": "Current head of the entire city as of 2026",
       "fusion_resolver": "most_recent",
       "difficulty": "medium"
     },

@@ -32,6 +32,7 @@ from input_layer.models import TableSpec
 from pydantic import BaseModel
 
 from .models import AssembledTable
+from .caster import canonicalize_candidates
 
 logger = logging.getLogger(__name__)
 
@@ -156,6 +157,7 @@ def build_run_trace(
     agent_turns: Optional[Dict[str, List[AgentTurn]]] = None,
 ) -> RunTrace:
     llm_calls = {c.call_id: c for c in calls}
+    candidates_by_entity = candidates_by_entity or {}
     cells = build_cells(assembled_table, build_call_index(calls), candidates_by_entity, agent_turns)
 
     total_in     = sum(c.llm_input_tokens        for c in calls)

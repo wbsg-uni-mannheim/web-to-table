@@ -8,10 +8,10 @@ Mirrors the matching rules from the Evaluation Metrics table:
   truths, e.g. Dundee's country being both "Scotland" and "UK").
 - Numerical: exact match for static/derived-difference attributes;
   relative-error tolerance for time-sensitive attributes (population,
-  population density). Which attr_keys count as "time-sensitive" is
-  dataset domain knowledge that isn't encoded in schema.json's attr_type
-  (both kinds are just "numerical" there) -- callers must supply the set
-  explicitly via MatchConfig.time_sensitive_attrs.
+  population density). Time-sensitivity is not read from schema.json's
+  attr_type (both kinds are just "numerical" there); it's inferred from
+  fusion_resolver == "most_recent" on the attribute's schema, which
+  doubles as the time-sensitivity signal with no separate manual attr list.
 - Boolean: tolerant true/false/yes/no/1/0 coercion on both sides.
 - Temporal: strict string equality (a year-only value where DD/MM/YYYY
   is required is a mismatch, by design -- no partial credit).
@@ -22,10 +22,13 @@ via MatchConfig.time_sensitive_tolerance once a value is settled.
 
 from __future__ import annotations
 
+import re
 import math
 from dataclasses import dataclass
 from typing import Any, Optional
 
+
+_DATE_DDMMYYYY = re.compile(r"^\d{2}/\d{2}/\d{4}$")
 
 @dataclass
 class MatchConfig:
@@ -134,3 +137,21 @@ def _single_match(pred: Any, gt: Any, *, attr_type: str, fusion_resolver: Option
     if config.categorical_casefold:
         return _norm_str(pred) == _norm_str(gt)
     return str(pred).strip() == str(gt).strip()
+
+def format_valid(value: Any, *, attr_type: str) -> bool:
+    """Structural check independent of correctness: does `value` have the
+    right shape for attr_type, regardless of whether it matches GT.
+    None is never a format error (absence, not malformed).
+    """
+    if value is None:
+        return True
+    attr_type = (attr_type or "").strip().lower()
+    if attr_type == "numerical":
+        return _to_float(value) is not None
+    if attr_type == "boolean":
+        return _to_bool(value) is not None
+    if attr_type == "temporal":
+        return bool(_DATE_DDMMYYYY.match(str(value).strip()))
+    if attr_type == "categorical":
+        return bool(str(value).strip())
+    return True  # unknown -> no rule, don't penalize

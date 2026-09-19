@@ -49,6 +49,10 @@ class AttributeMemory:
         self.candidates.extend(new_candidates)
         self.seen_urls.update(c.source_url for c in new_candidates if c.source_url)  # NEW
 
+    def queries_tried_block(self) -> str:
+        """Cell-level queries already tried for this attribute, for the query-gen prompt."""
+        return "\n".join(self.cell_queries) if self.cell_queries else "(none)"
+
     def is_sufficient(self) -> bool:
         if len(self.candidates) >= 3:
             return True

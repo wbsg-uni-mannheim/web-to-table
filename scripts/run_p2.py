@@ -234,11 +234,16 @@ def main() -> None:
     # across P1/P2/P3.
     # ------------------------------------------------------------------ #
     logger.info("=== Step 4: Output Layer (fusion + assembly) ===")
-    from output_layer import assemble, to_dataframe
+    from output_layer import assemble, to_dataframe, canonicalize_candidates
+
+    cands = {
+        entity_name: canonicalize_candidates(spec.attributes, per_entity)
+        for entity_name, per_entity in candidates_by_entity(records).items()
+    }
 
     assembled_table = assemble(
         spec,
-        candidates_by_entity(records),
+        cands,
         pipeline=PIPELINE_LABEL,
     )
 
@@ -289,7 +294,7 @@ def main() -> None:
         assembled_table=assembled_table,
         calls=calls,
         retrieval=retrieval,
-        candidates_by_entity=candidates_by_entity(records),
+        candidates_by_entity=cands,
     )
     paths = write_run_trace(trace, assembled_table, output_dir=output_dir, stem=stem)
 

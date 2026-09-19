@@ -246,7 +246,12 @@ def main() -> None:
     # across P1/P2/P3.
     # ------------------------------------------------------------------ #
     logger.info("=== Step 4: Output Layer (fusion + assembly) ===")
-    from output_layer import assemble, to_dataframe
+    from output_layer import assemble, to_dataframe, canonicalize_candidates
+
+    cbe = {
+        entity_name: canonicalize_candidates(spec.attributes, per_entity)
+        for entity_name, per_entity in cbe.items()
+    }
 
     assembled_table = assemble(
         spec,

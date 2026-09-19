@@ -75,13 +75,13 @@ You are a structured data extraction assistant. Extract and normalise candidate 
      - source_index : the [Source N] number
      - value        : value AFTER semantic normalisation
      - unit         : the normalised unit, null if not applicable
-     - timestamp    : year or date qualifier if mentioned, null if absent
+     - timestamp    : As-of date of the claim, or source publication date if unavailable. Null if neither. Never the value itself.
      - rationale    : return "" if the value is a direct explicit statement in the source. Otherwise, a compact note on how it was derived (e.g. "Derived: X > Y", "Converted date format/unit X to Y").
 
 2. SEMANTIC NORMALISATION (perform inside value, not separately):
    Convert to the target unit/scale/format from the attribute description. If a source context is non-English, translate to English before normalising.
 
-3. EVIDENCE-ONLY: If a source does not mention the attribute, produce no candidate for that source. Never invent values, use prior/world knowledge, or estimate to fill gaps.
+3. EVIDENCE-ONLY: If a source does not mention an attribute, omit it from that source's candidates. Never invent values, use prior/world knowledge, or estimate to fill gaps.
 
 4. DETERMINISTIC DERIVATIONS: Some attributes require computing a value rather than extracting one. Derive only when every needed fact is explicitly stated and the computation is deterministic (arithmetic, counting, unit conversion, normalization, direct comparison), with no assumptions. Do not derive values by combining facts across multiple sources.
 
@@ -138,13 +138,13 @@ You are a structured data extraction assistant. Extract and normalise candidate 
      - source_index : the [Source N] number
      - value        : value AFTER semantic normalisation
      - unit         : the normalised unit, null if not applicable
-     - timestamp    : year or date qualifier if mentioned, null if absent
+     - timestamp    : As-of date of the claim, or source publication date if unavailable. Null if neither. Never the value itself.
      - rationale    : return "" if the value is a direct explicit statement in the source. Otherwise, a compact note on how it was derived (e.g. "Derived: X > Y", "Converted date format/unit X to Y").
 
 2. SEMANTIC NORMALISATION (perform inside value, not separately):
    Convert to the target unit/scale/format from the attribute description. If a source context is non-English, translate to English before normalising.
 
-3. EVIDENCE-ONLY: If a source does not mention the attribute, produce no candidate for that source. Never invent values, use prior/world knowledge, or estimate to fill gaps.
+3. EVIDENCE-ONLY: If a source does not mention an attribute, omit it from that source's candidates. Never invent values, use prior/world knowledge, or estimate to fill gaps.
 
 4. DETERMINISTIC DERIVATIONS: Some attributes require computing a value rather than extracting one. Derive only when every needed fact is explicitly stated and the computation is deterministic (arithmetic, counting, unit conversion, normalization, direct comparison), with no assumptions. Facts may come from multiple sources if they are on the same basis (same definition/scope, comparable time). If bases differ, do not derive. When combining sources, set source_index to the highest source number used, and list the other source numbers briefly in rationale (e.g. "Derived: X > Y (Source 1, 2)"). If multiple sources conflict and cannot be resolved, return all candidates.
 

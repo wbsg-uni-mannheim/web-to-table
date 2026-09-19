@@ -17,9 +17,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .dataset import DatasetGroundTruth, DatasetSchema
 from .matching import MatchConfig, values_match
-from .metrics import attr_type_for, fusion_resolver_for, gt_value_for, non_prefilled_cells
-from .reader import RunArtifact
-from .schemas import CellReport
+from .metrics import attr_type_for, fusion_resolver_for, gt_value_for 
+from .reader import RunArtifact, non_prefilled_cells
+from output_layer.trace import CellReport
 
 
 def _cell_preview(

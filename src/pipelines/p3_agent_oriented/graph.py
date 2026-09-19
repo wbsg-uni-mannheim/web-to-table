@@ -232,6 +232,7 @@ def build_p3_graph(
         ]
         retrieval_meta = RetrievalCallMeta(
             entity_name=entity.name,
+            attr_key=None,  # P3's entity-level retrieval is not per-attribute
             query=query,
             cached=retrieval.cached,
             n_results=len(retrieval.results),
@@ -242,6 +243,7 @@ def build_p3_graph(
         )
         turn = AgentTurn(
             entity_name=entity.name,
+            action_kind="entity_level",
             turn_index=turn_index,
             tagged=state["current_tags"],
             queries_issued=1,
@@ -265,15 +267,16 @@ def build_p3_graph(
 
         # NEW: attribute-scoped exclusion, not memory.seen_urls (entity-wide)
         excluded_urls = memory.excluded_urls_for([attr_key])
-        excluded_domains_block = _format_excluded_domains(entity_type, excluded_urls)  # NEW
+        # excluded_domains_block = _format_excluded_domains(entity_type, excluded_urls)  # NEW
 
         qgen = query_gen_chain.run(
             entity=entity,
             entity_type=entity_type,
             attr=attr,
-            search_status_block=attr_mem.search_status_block(),
-            memory_snippet=attr_mem.snippet(),
-            excluded_domains_block=excluded_domains_block,  # NEW
+            query_tried=attr_mem.queries_tried_block(),
+            # search_status_block=attr_mem.search_status_block(),
+            # memory_snippet=attr_mem.snippet(),
+            # excluded_domains_block=excluded_domains_block,
         )
         query = qgen.query or f"{entity.display_name()} {attr.name}"  # last-resort fallback
 
@@ -310,6 +313,7 @@ def build_p3_graph(
                 context=context,
                 all_attrs=[attr],
                 source_index=source_index,
+                query=query,   # NEW
             )
             # matched_context = (
             #     filter_context(context, match_result.matching_indices)
@@ -373,6 +377,7 @@ def build_p3_graph(
         ]
         retrieval_meta = RetrievalCallMeta(
             entity_name=entity.name,
+            attr_key=None,  # P3's entity-level retrieval is not per-attribute
             query=query,
             cached=retrieval.cached,
             n_results=len(retrieval.results),
@@ -383,6 +388,7 @@ def build_p3_graph(
         )
         turn = AgentTurn(
             entity_name=entity.name,
+            action_kind="cell_level",
             turn_index=turn_index,
             tagged=state["current_tags"],
             queries_issued=1,

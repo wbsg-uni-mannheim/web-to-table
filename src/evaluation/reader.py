@@ -33,12 +33,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Iterable, Iterator, List, Optional, Union
 
-from .schemas import (
-    AgentTurn,
-    LeanRunTrace,
-    RetrievalCallMeta,
-    StageCall,
-)
+from .schemas import LeanRunTrace  # only this stays local
+from core.models import StageCall, RetrievalCallMeta, AgentTurn
+from output_layer.trace import CellReport
 
 logger = logging.getLogger(__name__)
 
@@ -160,6 +157,16 @@ class RunArtifact:
             logger.warning("Failed to load %s: %s", path, exc)
             return None
 
+def is_prefilled(cell: CellReport) -> bool:
+    """True iff this cell arrived pre-filled in the input (Type II), per
+    the assembler's source stamp -- not a re-derivation from TableSpec,
+    just a read of what output_layer already decided."""
+    return cell.cell_source == "input"
+
+
+def non_prefilled_cells(run: RunArtifact) -> Dict[str, CellReport]:
+    """Cells the pipeline was actually asked to fill."""
+    return {k: c for k, c in run.trace.cells.items() if not is_prefilled(c)}
 
 def load_run(stem_path: PathLike) -> RunArtifact:
     """Load a single run from its <stem>.json path (or a bare .json path
@@ -260,6 +267,7 @@ def iter_cells(runs: Iterable[RunArtifact]) -> Iterator[dict]:
                 "n_candidates": len(cell.candidates),
                 "resolver": cell.resolver,
                 "cell_source": cell.cell_source,
+                "is_prefilled": is_prefilled(cell),
                 "cast_error": cell.cast_error,
                 "winning_source_url": cell.winning_source_url,
                 "agent_final_tag": cell.agent_final_tag,

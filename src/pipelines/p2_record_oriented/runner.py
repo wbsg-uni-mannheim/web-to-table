@@ -235,6 +235,7 @@ def build_retrieval_meta(records: Dict[str, EntityRecord]) -> Dict[str, List[Ret
     for entity_name, record in records.items():
         retrieval[entity_name] = [RetrievalCallMeta(
             entity_name=entity_name,
+            attr_key=None,  # P2's retrieval is entity-level, not per-attribute
             query=record.retrieval_query,
             cached=record.retrieval_cached,
             n_results=len(record.retrieval_sources),

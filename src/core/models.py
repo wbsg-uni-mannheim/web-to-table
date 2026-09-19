@@ -91,6 +91,7 @@ class CandidateValue(BaseModel):
     source_call_id:   Optional[str] = None
     source_url:       Optional[str] = None
     value:            Any
+    raw_value:        Any = None   # original extracted value, set only if canonicalized
     unit:             Optional[str] = None
     timestamp:        Optional[str] = None
     rationale:        str = ""
@@ -169,6 +170,7 @@ class SourceMeta(BaseModel):
 
 class RetrievalCallMeta(BaseModel):
     entity_name:       str
+    attr_key:          Optional[str] = None
     query:             str
     cached:            bool
     n_results:         int
@@ -275,6 +277,7 @@ class AttrTag(BaseModel):
 
 class AgentTurn(BaseModel):
     entity_name:      str
+    action_kind:      Optional[Literal["entity_level", "cell_level"]] = None
     turn_index:       int
     tagged:           Dict[str, AttrTag] = Field(default_factory=dict)
     queries_issued:   int = 0

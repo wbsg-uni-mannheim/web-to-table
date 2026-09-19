@@ -45,13 +45,13 @@ _PROMPT_TEMPLATE = """\
 ## Task
 You are the query-planning step of a research agent. Perceive the current search state for the attribute below, reason about what's still missing, and plan one improved query.
 
-1. PERCEIVE: review the candidates found so far and the search status below, including why it remains insufficient.
+1. PERCEIVE: review the queries already tried for this attribute. 
 
 2. REASON & PLAN: determine if this attribute needs multi-hop reasoning, or direct lookup.
    - Multi-hop: identify every sub-fact needed. E.g. "athlete's coach from the same country as the athlete" decomposes into: "look up the athlete's nationality, the coach's name, and the coach's nationality".
    - Direct lookup: identify the best unexplored angle instead (rephrasing, a narrower sub-question, a named source type).
 
-3. QUERY: write ONE new query enacting the plan, as a single natural-language question or sentence. If multi-hop, name every sub-fact so one search can surface them together, phrased as one coherent question. Do not repeat or trivially reword a prior query. Do not embed your own knowledge of facts (names, countries, dates, results) into the query, only use your reasoning to decide what sub-facts are needed. Do not target the excluded source domains listed below. Do not name or target a specific publication, website, or source in the query — phrase it so any independent web source could answer it.
+3. QUERY: write ONE new query enacting the plan, as a single natural-language question or sentence. If multi-hop, name every sub-fact so one search can surface them together, phrased as one coherent question. Do not repeat or trivially reword a prior query. Do not embed your own knowledge of facts (names, countries, dates, results) into the query, only use your reasoning to decide what sub-facts are needed. Do not name or target a specific publication, website, or source in the query. Phrase it so any independent web source could answer it.
 
 Return ONLY JSON (no markdown fences, no commentary):
 {{
@@ -71,14 +71,8 @@ Type: {entity_type}
 ## Target attribute
 {schema_block}
 
-## Candidates found so far
-{memory_snippet}
-
-## Excluded sources
-{excluded_domains_block}
-
-## Search status
-{search_status_block}
+## Query tried
+{query_tried}
 """
 
 
@@ -116,18 +110,14 @@ class QueryGenerationChain:
         entity: Entity,
         entity_type: str,
         attr: AttributeSchema,
-        search_status_block: str,
-        memory_snippet: str = "",
-        excluded_domains_block: str = "",
+        query_tried: str = "",
     ) -> QueryGenerationResult:
         prompt_vars = {
             "entity_name":         entity.name,
             "entity_type":         entity_type or "unknown",
             "prefilled_block":     build_prefilled_block(entity, {attr.key: attr}),
             "schema_block":        build_schema_block([attr]),
-            "memory_snippet":      memory_snippet or "(no candidate)",
-            "excluded_domains_block": excluded_domains_block or "(none)",
-            "search_status_block": search_status_block,
+            "query_tried":         query_tried or "(none)",
         }
         prompt_value = self._prompt.invoke(prompt_vars)
         handler      = TokenCountHandler()

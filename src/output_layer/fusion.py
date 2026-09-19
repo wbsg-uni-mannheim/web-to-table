@@ -66,7 +66,7 @@ from PyDI.fusion import (
     voting,
 )
 
-from input_layer.models import AttributeSchema
+from input_layer.models import AttributeSchema, AttributeType
 from core.models import CandidateValue, KNOWN_RESOLVERS
 from .models import FusedCell
 
@@ -214,80 +214,72 @@ def _resolve_most_recent(schema: AttributeSchema, cands: List[CandidateValue]) -
 # Dataset construction (PyDI path)
 # ---------------------------------------------------------------------------
 
-def _build_dataframe(
-    entity_name: str,
-    attrs: List[AttributeSchema],
-    candidates: Dict[str, List[CandidateValue]],
-) -> pd.DataFrame:
-    """Build the per-entity DataFrame PyDI's DataFusionEngine consumes.
+def _build_dataframe(entity_name, attrs, candidates):
+    """Return (df, correspondences). One row per (source_index, k-th distinct value
+    from that source). Unique _id per row (PyDI keys records by _id), linked by
+    correspondences into a single group."""
+    per_attr = {}
+    for s in attrs:
+        by_src = {}
+        for c in candidates[s.key]:
+            bucket = by_src.setdefault(c.source_index, [])
+            if all(c.value != b.value for b in bucket):  # same source repeating a value = not an extra vote
+                bucket.append(c)
+        per_attr[s.key] = by_src
 
-    One row per distinct source_index, one column per attribute. No
-    trust/reputation columns -- none of the resolvers in _RESOLVER_MAP
-    need one; reputation only enters via the standalone tiebreak above.
-    """
-    # _source_index only aligns across attrs when candidates share one
-    # per-entity retrieval (P2/P3). If P1 ever reaches attrs_multiple,
-    # this alignment is meaningless per-column resolvers still work,
-    # but don't rely on row identity across attrs for P1 data.
-    all_indices = sorted({
-        c.source_index for schema in attrs for c in candidates[schema.key]
-    })
-
+    all_indices = sorted({i for by_src in per_attr.values() for i in by_src})
     rows = []
     for idx in all_indices:
-        row: Dict[str, Any] = {"_id": entity_name, "_source_index": idx}
-        for schema in attrs:
-            match = next((c for c in candidates[schema.key] if c.source_index == idx), None)
-            row[schema.key] = match.value if match else None
-        rows.append(row)
+        depth = max(len(by_src.get(idx, [])) for by_src in per_attr.values())
+        for j in range(depth):
+            row = {"_id": f"{entity_name}::src{idx}::{j}", "_source_index": idx}
+            for s in attrs:
+                bucket = per_attr[s.key].get(idx, [])
+                row[s.key] = bucket[j].value if j < len(bucket) else None
+            rows.append(row)
 
     df = pd.DataFrame(rows)
+    for s in attrs:
+        if s.attr_type != AttributeType.NUMERICAL:
+            df[s.key] = df[s.key].astype(object)
     df.attrs["dataset_name"] = f"entity::{entity_name}"
-    return df
+
+    ids = df["_id"].tolist()
+    if len(ids) == 1:
+        corr = pd.DataFrame({"id1": ids, "id2": ids, "score": [1.0]})
+    else:
+        corr = pd.DataFrame({"id1": [ids[0]] * (len(ids) - 1),
+                             "id2": ids[1:],
+                             "score": [1.0] * (len(ids) - 1)})
+    return df, corr
 
 
-def _parse_fused_row(
-    fused_row: pd.Series,
-    schema: AttributeSchema,
-    candidates: Dict[str, List[CandidateValue]],
-) -> FusedCell:
-    """Turn one PyDI-fused row into a FusedCell for a single attribute.
-    """
-    metadata  = fused_row.get("_fusion_metadata", {}) or {}
-    value     = fused_row.get(schema.key)
-    attr_meta = metadata.get(schema.key, {}) if isinstance(metadata, dict) else {}
-    rule = attr_meta.get("rule") or resolver_name_for(schema)
+def _parse_fused_row(fused_row, schema, candidates):
+    metadata = fused_row.get("_fusion_metadata")
+    metadata = metadata if isinstance(metadata, dict) else {}
+    key   = schema.key
+    rule  = metadata.get(f"{key}_rule") or resolver_name_for(schema)  # PyDI metadata is flat
+    n_in  = len(metadata.get(f"{key}_inputs") or [])
+    value = fused_row.get(key)
+    cands = candidates[key]
 
-    is_missing = value is None or (isinstance(value, float) and pd.isna(value))
-
-    if is_missing:
-        # PyDI had candidates but couldn't settle -- try reputation+recency
-        # before giving up, since real evidence exists.
-        cands = candidates[schema.key]
+    if value is None or (isinstance(value, float) and pd.isna(value)):
         if cands:
             return _resolve_via_reputation_fallback(
-                schema, cands,
-                base_resolver=rule,
+                schema, cands, base_resolver=rule,
                 base_reason=f"PyDI resolver '{rule}' produced {NULL_REASON_NO_CONSENSUS}",
             )
-        return FusedCell(
-            attr_key=schema.key, value=None, resolver=rule,
-            fusion_reason=NULL_REASON_NO_CONSENSUS, candidates=cands,
-        )
+        return FusedCell(attr_key=key, value=None, resolver=rule,
+                         fusion_reason=NULL_REASON_NO_CONSENSUS, candidates=cands)
 
-    winning_url = attr_meta.get("winning_source_url")
-    if winning_url is None:
-        # PyDI has no URL column to attribute a winner to -- approximate by
-        # finding a candidate whose value matches what was fused.
-        match = next((c for c in candidates[schema.key] if c.value == value), None)
-        winning_url = match.source_url if match else None
+    # PyDI never sees URLs: recover provenance from candidates equal to the fused value
+    # (none for median/average, which produce a computed value). Best reputation wins.
+    matches = [c for c in cands if c.value == value]
+    winning_url = _reputation_recency_tiebreak(matches).source_url if matches else None
     return FusedCell(
-        attr_key=schema.key,
-        value=value,
-        resolver=rule,
-        fusion_reason=f"PyDI resolver '{rule}' | metadata: {attr_meta}",
-        winning_source_url=winning_url,
-        candidates=candidates[schema.key],
+        attr_key=key, value=value, resolver=rule,
+        fusion_reason=f"PyDI resolver '{rule}' over {n_in} input row(s).",
+        winning_source_url=winning_url, candidates=cands,
     )
 
 
@@ -365,8 +357,7 @@ class FusionRunner:
         if not attrs_multiple:
             return fused
 
-        df = _build_dataframe(entity_name, attrs_multiple, candidates)
-        correspondences = pd.DataFrame({"id1": [entity_name], "id2": [entity_name], "score": [1.0]})
+        df, correspondences = _build_dataframe(entity_name, attrs_multiple, candidates)
 
         strategy, engine = self._get_strategy_and_engine(attrs_multiple)
         result_df = engine.run(

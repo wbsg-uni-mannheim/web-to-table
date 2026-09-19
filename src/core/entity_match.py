@@ -58,14 +58,15 @@ Type: {entity_type}
 ## Retrieved sources
 {context}
 
+{query_context_block}
 ---
 
 ## Task
-You are an entity-matching expert. Classify each source's relationship to the target entity above:
+You are an entity-matching expert. Classify each source's relationship to the target entity{query_line} above.
 
-- "conflict": source POSITIVELY identifies a DIFFERENT entity (different model/SKU, disambiguating qualifier, explicit ID of another entity). Ambiguity or missing detail alone is never "conflict".
-- "match": source references the target (fully, partially, by alias, abbreviation, or family name), with nothing pointing to a different entity.
-- "no_signal": source does not mention the target entity in any form.
+- "conflict": source POSITIVELY identifies a DIFFERENT entity (different model/SKU, disambiguating qualifier, explicit ID of another entity){query_conflict_clause}. Ambiguity or missing detail alone is never "conflict".
+- "match": source references the target (fully, partially, by alias, or abbreviation), with nothing pointing to a different entity{query_match_clause}.
+- "no_signal": source does not mention the target entity{query_no_signal_clause}.
 
 Also record confidence (0.0-1.0) and, only for "conflict", a compact conflict_reason (else "").
 
@@ -137,6 +138,7 @@ class EntityMatchChain:
         context: str,
         all_attrs: List[AttributeSchema],
         source_index: Dict[int, SourceMeta],
+        query: Optional[str] = None,   # NEW
     ) -> EntityMatchResult:
         """
         Label each source in context as match / conflict / no_signal against
@@ -147,11 +149,32 @@ class EntityMatchChain:
         attr_key_map  = {a.key: a for a in all_attrs}
         prefilled_block = build_prefilled_block(entity, attr_key_map)
 
+        query_context_block = (
+            f"## Query\n{query}\n"
+            if query else ""
+        )
+
+        if query:
+            query_line = "and the query"
+            query_conflict_clause = ", and that entity is not needed to answer the query"
+            query_match_clause = ", OR the source is needed to answer the query even without naming the target entity"
+            query_no_signal_clause = " nor information needed to answer the query"
+        else:
+            query_line = ""
+            query_conflict_clause = "" 
+            query_match_clause = ""
+            query_no_signal_clause = ""
+
         prompt_vars = {
             "entity_name":     entity.name,
             "entity_type":     entity_type or "unknown",
             "prefilled_block": prefilled_block,
             "context":         context,
+            "query_context_block":    query_context_block,
+            "query_line":             query_line,               # NEW
+            "query_conflict_clause":  query_conflict_clause,    # NEW
+            "query_match_clause":     query_match_clause,        # NEW
+            "query_no_signal_clause": query_no_signal_clause,    # NEW
         }
         prompt_value   = self._prompt.invoke(prompt_vars)
         handler        = TokenCountHandler()

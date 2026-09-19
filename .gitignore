@@ -2,6 +2,7 @@ node_modules/
 scratch/
 results/
 ground_truth_building/
+archive/
 .env
 .venv
 .retrieval_cache/

@@ -28,12 +28,12 @@ T = TypeVar("T", bound=BaseModel)
 # Defaults / provider config
 #
 # Only "openai" and "openrouter" are supported providers (direct Anthropic
-# provider support was dropped); gpt-5.2 is the official default, OpenRouter
+# provider support was dropped); gpt-5 is the official default, OpenRouter
 # kept only for free-model test runs.
 # ---------------------------------------------------------------------------
 
 DEFAULT_OPENROUTER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
-DEFAULT_OPENAI_MODEL     = "gpt-5.2"
+DEFAULT_OPENAI_MODEL     = "gpt-5"
 MAX_TOKENS               = 16000
 
 _ENV_KEYS = {
@@ -58,6 +58,7 @@ _PRICE_PER_M: Dict[str, tuple[float, float, float]] = {
     "nvidia/nemotron-3-ultra-550b-a55b:free": (0,   0,   0),
     "minimax/minimax-m3:free":                (0.0, 0.0, 0.0),
     "gpt-5":                                  (1.25, 0.125, 10.00),
+    "gpt-5-mini":                             (0.25, 0.025, 2.00),
 }
 
 

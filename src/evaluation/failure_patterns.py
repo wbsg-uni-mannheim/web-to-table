@@ -5,22 +5,23 @@ Builds on stage_attribution.py's per-cell root-cause label and adds:
 - FailingCell: one failing cell with attribute/entity context (difficulty,
   attr_type, coverage tier) for stratification.
 - stratified_failure_distribution(): failure rate by difficulty / attr_type /
-  coverage, with a stage-attribution breakdown per slice.
+  coverage, with a stage-attribution breakdown per slice. This is the
+  fully-automated output of 6.3.2 -- run this directly.
 - difficulty_reliability_crosstab(): the "Object Difficulty vs Source
-  Reliability" lens the doc names explicitly (tail+good-sources should read
-  as retrieval/disambiguation failure; head+poor-sources as fusion failure).
-- is_grounded()/groundedness_rate(): a reference-free faithfulness proxy --
-  does the assembled value actually trace back to one of its own extracted
-  candidates? Doesn't need ground truth at all.
-- RAGAS_DIMENSION: a presentation-only relabeling of the four stage
-  categories onto RAGAS's dimensions; no new computation.
+  Reliability" lens the doc names explicitly. Source quality here is a
+  mean OpenPageRank score, which measures link authority, not whether the
+  source's content about THIS entity/attribute was correct -- treat this
+  as a triage tool to prioritize which slices to sample for manual case
+  review, not as a standalone claim about failure cause.
 
 Deliberately NOT built here, per the doc's own "tentative, need
 restructure" framing: hallucination-cause classification (faithfulness vs.
 knowledge conflict vs. missing info), irrelevant-context contamination,
-cross-attribute internal-consistency checks. Those need a human reading
-source content/rationale, not a trace-field rule -- see case_review.py for
-the sampling tool that supports that manual work instead of faking it.
+cross-attribute internal-consistency checks. These require reading source
+content/LLM rationale to judge WHY something went wrong -- no trace field
+encodes that, only WHICH stage. This is a permanent boundary, not a gap to
+close later: taxonomy work is manual, done via case_review.py's sampling
+tool, on a subset (or all cells, if failures are few).
 """
 
 from __future__ import annotations
@@ -29,57 +30,15 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Sequence
 
+from output_layer.trace import CellReport
+
 from .dataset import DatasetGroundTruth, DatasetSchema
 from .matching import MatchConfig, values_match
-from .metrics import attr_type_for, fusion_resolver_for, gt_value_for, non_prefilled_cells
-from .reader import RunArtifact
-from .schemas import CellReport
+from .metrics import attr_type_for, fusion_resolver_for, gt_value_for
+from .reader import RunArtifact, non_prefilled_cells
 from .stage_attribution import attribute_failure
 
-# Reused from pipelines/p3/memory.py's GOOD_REPUTATION_THRESHOLD, for
-# consistency with the rest of the report -- not imported from pipelines/*
-# (evaluation stays decoupled from it, see reader.py), just the same value.
 GOOD_REPUTATION_THRESHOLD = 0.5
-
-RAGAS_DIMENSION = {
-    "retrieval_failure": "Context relevance / Noise robustness",
-    "matching_failure": "Answer relevance",
-    "extraction_failure": "Information integration / Counterfactual robustness",
-    "fusion_failure": "Faithfulness / Negative rejection",
-    "unattributed": "Unattributed",
-}
-
-
-def add_ragas_column(rows: List[dict], *, stage_key: str = "stage") -> List[dict]:
-    """Presentation-only: copies each row, adding ragas_dimension derived
-    from row[stage_key]. No new computation."""
-    return [dict(row, ragas_dimension=RAGAS_DIMENSION.get(row.get(stage_key), None)) for row in rows]
-
-
-def is_grounded(cell: CellReport, *, attr_type: str, match_config: Optional[MatchConfig] = None) -> Optional[bool]:
-    """True iff the assembled value matches at least one of the cell's own
-    candidates. False if filled with zero candidates backing it (a value
-    with no traceable evidence at all). None if the cell is null (n/a)."""
-    if cell.is_null:
-        return None
-    if not cell.candidates:
-        return False
-    config = match_config or MatchConfig()
-    return any(
-        values_match(cell.value, c.value, attr_type=attr_type, attr_key=cell.attr_key, config=config)
-        for c in cell.candidates
-    )
-
-
-def groundedness_rate(run: RunArtifact, schema: DatasetSchema, *, match_config: Optional[MatchConfig] = None) -> float:
-    """Fraction of filled, non-prefilled cells whose value traces back to
-    one of its own candidates. Reference-free -- no ground truth needed."""
-    filled = [c for c in non_prefilled_cells(run).values() if not c.is_null]
-    if not filled:
-        return float("nan")
-    flags = [is_grounded(c, attr_type=attr_type_for(schema, c.attr_key), match_config=match_config) for c in filled]
-    flags = [f for f in flags if f is not None]
-    return (sum(flags) / len(flags)) if flags else float("nan")
 
 
 @dataclass
@@ -91,7 +50,6 @@ class FailingCell:
     coverage: Optional[str]
     failure_kind: str  # "incorrect_fill" | "missing" | "hallucination"
     stage: str          # retrieval_failure / matching_failure / extraction_failure / fusion_failure / unattributed
-    grounded: Optional[bool]
     pred_value: Any
     gt_value: Any
 
@@ -142,20 +100,11 @@ def failing_cells(
                 coverage=coverage,
                 failure_kind=kind,
                 stage=attribute_failure(run, cell, schema),
-                grounded=is_grounded(cell, attr_type=attr_type, match_config=match_config),
                 pred_value=cell.value,
                 gt_value=gt_value,
             )
         )
     return results
-
-
-def _slice_values(fc_or_cell_ctx: dict) -> dict:
-    return {
-        "difficulty": fc_or_cell_ctx["difficulty"],
-        "attr_type": fc_or_cell_ctx["attr_type"],
-        "coverage": fc_or_cell_ctx["coverage"],
-    }
 
 
 def stratified_failure_distribution(
@@ -235,9 +184,9 @@ def difficulty_reliability_crosstab(
     good_reputation_threshold: float = GOOD_REPUTATION_THRESHOLD,
 ) -> List[dict]:
     """One row per (coverage tier, source-quality bucket): stage-attribution
-    counts among failing cells. source_quality is "unknown" when
-    retrieval.json isn't available or no source carried a reputation score --
-    reported as its own bucket rather than silently dropped or guessed."""
+    counts among failing cells. source_quality is a mean OpenPageRank proxy
+    ("unknown" if unavailable) -- use this to prioritize manual case review
+    of specific slices, not as a conclusion about why a failure occurred."""
     counts: Dict[tuple, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
     for fc in failing_cells(run, schema, gt, match_config=match_config):
         mean_rep = _entity_mean_reputation(run, fc.entity_name)

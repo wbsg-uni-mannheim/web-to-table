@@ -19,15 +19,6 @@ Decision order (first match wins):
      -> fusion_failure.
   If a required trace file/field isn't available to decide, the cell is
   "unattributed" rather than forced into a bucket.
-
-Known limitation (flagged rather than hidden): RetrievalCallMeta carries no
-attr_key, so linking a specific cell to "its" retrieval call is exact for
-P2/P3 entity-level retrieval (one call per entity) but only a best-effort
-text-match for P1's per-cell retrieval (query_builder embeds the attribute
-name in the query, so we search for it as a substring). When no cell-specific
-match is found, all of the entity's retrieval calls are aggregated instead --
-this can under-detect P1 retrieval_failure at the individual-cell level if a
-different attribute's query for the same entity happened to return sources.
 """
 
 from __future__ import annotations
@@ -38,9 +29,10 @@ from typing import Dict, List, Optional
 
 from .dataset import DatasetGroundTruth, DatasetSchema
 from .matching import MatchConfig, values_match
-from .metrics import attr_type_for, fusion_resolver_for, gt_value_for, non_prefilled_cells
-from .reader import RunArtifact
-from .schemas import CellReport, RetrievalCallMeta, StageCall
+from .metrics import attr_type_for, fusion_resolver_for, gt_value_for
+from .reader import RunArtifact, non_prefilled_cells
+from core.models import RetrievalCallMeta, StageCall
+from output_layer.trace import CellReport
 
 STAGES = ("retrieval_failure", "matching_failure", "extraction_failure", "fusion_failure", "unattributed")
 
@@ -60,22 +52,16 @@ def _cell_level_calls_for_attr(calls: List[RetrievalCallMeta], attr_name_variant
     return matches
 
 
-def _retrieval_had_evidence(run: RunArtifact, cell: CellReport, schema: Optional[DatasetSchema]) -> Optional[bool]:
+def _retrieval_had_evidence(run, cell, schema=None) -> Optional[bool]:
     retrieval = run.retrieval()
     if retrieval is None:
         return None
     entity_calls = retrieval.get(cell.entity_name, [])
     if not entity_calls:
         return False
-
-    variants = [cell.attr_key.replace("_", " ")]
-    if schema is not None:
-        attr = schema.attr_key_map.get(cell.attr_key)
-        if attr is not None:
-            variants.append(attr.name)
-
-    cell_specific = _cell_level_calls_for_attr(entity_calls, variants)
-    relevant = cell_specific if cell_specific else entity_calls  # fallback: entity-level aggregate
+    # attr_key == cell.attr_key: P1's own call. attr_key is None: P2/P3
+    # entity-level call, which covers this attribute by definition.
+    relevant = [c for c in entity_calls if c.attr_key in (cell.attr_key, None)]
     return _has_sources(relevant)
 
 
@@ -86,7 +72,7 @@ def _entity_matched(run: RunArtifact, cell: CellReport) -> Optional[bool]:
     call = calls.get(cell.entity_match_call_id)
     if call is None:
         return None
-    return any(sm.get("match_status") == "match" for sm in call.source_matches)
+    return any(sm.match_status == "match" for sm in call.source_matches)  # was sm.get(...)
 
 
 def attribute_failure(run: RunArtifact, cell: CellReport, schema: Optional[DatasetSchema] = None) -> str:
