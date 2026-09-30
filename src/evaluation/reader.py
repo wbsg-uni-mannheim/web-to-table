@@ -58,10 +58,9 @@ def _read_json(path: Path) -> object:
 
 
 def _unwrap(data: object, key: str) -> object:
-    """Sibling files (.calls/.retrieval/.turns) are assumed to wrap their
+    """Used when sibling files (.calls/.retrieval/.turns) wrap their
     payload under the RunTrace field name (e.g. {"llm_calls": {...}}), to
-    mirror RunTrace's own field names. Tolerate the bare payload too, in case
-    a given io.py revision writes it unwrapped."""
+    mirror RunTrace's own field names. Tolerate the bare payload too."""
     if isinstance(data, dict) and key in data and isinstance(data[key], (dict, list)):
         return data[key]
     return data

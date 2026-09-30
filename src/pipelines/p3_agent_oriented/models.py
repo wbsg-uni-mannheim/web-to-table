@@ -35,7 +35,11 @@ class EntityAgentResult(BaseModel):
     @property
     def llm_cached_input_tokens(self) -> int:
         return sum(c.llm_cached_input_tokens for c in self.stage_calls)
- 
+
+    @property
+    def llm_cache_write_tokens(self) -> int:
+        return sum(c.llm_cache_write_tokens for c in self.stage_calls)
+
     @property
     def llm_output_tokens(self) -> int:
         return sum(c.llm_output_tokens for c in self.stage_calls)

@@ -13,6 +13,12 @@ core.models / output_layer.trace rather than mirrored here.
 need a CellReport/RunArtifact, no GT/schema, so 6.1's iter_cells() and
 6.2's metrics share one definition instead of two.
 
+Sections 6.3.2 (Failure Pattern Analysis) and 6.3.3 (Representative Case
+Analysis) share one module, case_analysis.py: both need the same per-cell
+correctness/failure-kind verdict, computed once there so a case surfaced
+in 6.3.3 always carries the same stage/failure_kind label 6.3.2's table
+gives that same cell.
+
 Later sections (6.2 metrics, 6.3 error analysis, 6.4 P3 search-trace
 analysis) build on RunArtifact / iter_cells from reader.py.
 """
@@ -26,9 +32,10 @@ from core.models import (
     SourceMeta,
     StageCall,
 )
+from input_layer.models import normalize_key
 from output_layer.trace import CellReport
 
-from .agent_trace import (
+from .agent_analysis import (
     P3_PIPELINE,
     EntitySearchTrace,
     ExhaustionBreakdown,
@@ -39,30 +46,31 @@ from .agent_trace import (
     entity_search_trace,
     entity_trajectory,
     exhaustion_breakdown,
+    exhaustion_breakdown_by_difficulty,
     exhaustion_vs_correctness,
     export_free_form_queries,
     mark_query_sample,
     query_reformulation_counts,
     reformulation_distribution,
     search_trace_stats,
+    search_trace_table,
     stop_reason_distribution,
     trajectory_flow_counts,
 )
-from .case_review import sample_disagreement_cases
+from .case_analysis import (
+    GOOD_REPUTATION_THRESHOLD,
+    export_candidates,
+    export_cell_comparisons,
+    failing_rows,
+    mark_case_flags,
+    rows_to_review,
+)
 from .dataset import (
     DatasetGroundTruth,
     DatasetSchema,
     GroundTruthEntity,
     load_dataset_schema,
     load_ground_truth,
-    normalize_key,
-)
-from .failure_patterns import (
-    GOOD_REPUTATION_THRESHOLD,
-    FailingCell,
-    difficulty_reliability_crosstab,
-    failing_cells,
-    stratified_failure_distribution,
 )
 from .matching import MatchConfig, format_valid, values_match
 from .metrics import (
@@ -82,6 +90,8 @@ from .metrics import (
     output_density,
     schema_validity,
     stratified_metrics,
+    input_type_comparison,
+    stratified_null_breakdown,
 )
 from .reader import (
     RunArtifact,
@@ -100,8 +110,8 @@ from .stage_attribution import (
     attribute_failure,
     compute_stage_attribution,
     stage_attribution_table,
+    stratified_stage_attribution,
 )
-from .value_comparison import export_candidates, export_value_comparison, rows_to_review
 
 __all__ = [
     # reader (6.1)
@@ -130,7 +140,6 @@ __all__ = [
     "GroundTruthEntity",
     "load_dataset_schema",
     "load_ground_truth",
-    "normalize_key",
     # matching (6.2)
     "MatchConfig",
     "format_valid",
@@ -152,23 +161,21 @@ __all__ = [
     "output_density",
     "schema_validity",
     "stratified_metrics",
+    "input_type_comparison",
+    "stratified_null_breakdown",
     # stage attribution (6.3.1)
     "STAGES",
     "StageAttributionResult",
     "attribute_failure",
     "compute_stage_attribution",
     "stage_attribution_table",
-    # failure patterns (6.3.2)
+    "stratified_stage_attribution",
+    # case analysis (6.3.2 failure patterns + 6.3.3 representative cases)
     "GOOD_REPUTATION_THRESHOLD",
-    "FailingCell",
-    "difficulty_reliability_crosstab",
-    "failing_cells",
-    "stratified_failure_distribution",
-    # case review (6.3.3)
-    "sample_disagreement_cases",
-    # value comparison (6.3.3)
     "export_candidates",
-    "export_value_comparison",
+    "export_cell_comparisons",
+    "failing_rows",
+    "mark_case_flags",
     "rows_to_review",
     # agent trace (6.4, P3 only)
     "P3_PIPELINE",
@@ -181,12 +188,14 @@ __all__ = [
     "entity_search_trace",
     "entity_trajectory",
     "exhaustion_breakdown",
+    "exhaustion_breakdown_by_difficulty",
     "exhaustion_vs_correctness",
     "export_free_form_queries",
     "mark_query_sample",
     "query_reformulation_counts",
     "reformulation_distribution",
     "search_trace_stats",
+    "search_trace_table",
     "stop_reason_distribution",
     "trajectory_flow_counts",
 ]

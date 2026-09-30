@@ -4,8 +4,8 @@ schema.py
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, ConfigDict
+from typing import Any, Dict
+from pydantic import BaseModel
 
 from core.models import RunInfo
 from output_layer.trace import CellReport

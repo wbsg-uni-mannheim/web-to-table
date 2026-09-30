@@ -103,6 +103,9 @@ def _git_commit() -> str:
 def main() -> None:
     args = _parse_args()
 
+    if args.provider == "openai" and not args.prompt_cache_key:
+        args.prompt_cache_key = f"{args.dataset}_{PIPELINE_LABEL}"
+
     # --- Validate API keys ---
     if not args.exa_key:
         logger.error("No Exa API key. Pass --exa-key or set EXA_API_KEY.")
@@ -151,6 +154,7 @@ def main() -> None:
     # ------------------------------------------------------------------ #
     # 2. Web retrieval — Exa (matches runner.py's ExaRetriever contract)
     # ------------------------------------------------------------------ #
+    started_at = datetime.now(timezone.utc)
     logger.info("=== Step 2: Web retrieval ===")
     from web_retrieval.retriever import ExaRetriever
     from web_retrieval.web_retrieval import retrieve_for_entities
@@ -189,8 +193,6 @@ def main() -> None:
         build_retrieval_meta,
     )
 
-    started_at = datetime.now(timezone.utc)
-
     records = run_pipeline2_record_oriented(
         spec,
         retriever,
@@ -221,9 +223,9 @@ def main() -> None:
             match_str = "entity_match skipped"
 
         logger.info(
-            "  %r | candidates=%d | %s | tokens in=%d (cached=%d) | cost=$%.6f",
+            "  %r | candidates=%d | %s | tokens in=%d (cached=%d, write=%d) | cost=$%.6f",
             entity_name, n_candidates, match_str,
-            record.llm_input_tokens, record.llm_cached_input_tokens, record.llm_cost_usd,
+            record.llm_input_tokens, record.llm_cached_input_tokens, record.llm_cache_write_tokens, record.llm_cost_usd,
         )
 
     # ------------------------------------------------------------------ #
@@ -312,7 +314,7 @@ def main() -> None:
         "  candidates:       %d (pre-fusion)\n"
         "  filled:           %d / %d cells  (fill rate %.1f%%)\n"
         "  retrieval calls:  %d  |  distinct sources: %d\n"
-        "  tokens:           in=%d (cached=%d)  out=%d\n"
+        "  tokens:           in=%d (cached=%d, write=%d)  out=%d\n"
         "  cost:             $%.6f\n"
         "  duration:         %.1fs",
         args.task_name, PIPELINE_LABEL,
@@ -322,7 +324,8 @@ def main() -> None:
         s["filled_cells"], s["total_cells"],
         s["fill_rate"] * 100,
         s["n_retrieval_calls"], s["n_distinct_sources"],
-        s["total_input_tokens"], s["total_cached_input_tokens"], s["total_output_tokens"],
+        s["total_input_tokens"], s["total_cached_input_tokens"],
+        s.get("total_cache_write_tokens", 0), s["total_output_tokens"],
         s["total_cost_usd"],
         s["duration_s"],
     )

@@ -10,10 +10,7 @@ score rather than inventing a scoring rubric.
 
 Turn classification: AgentTurn.action_kind ("entity_level"/"cell_level") is
 set directly by graph.py's turn nodes at construction time and is the
-primary source. For runs predating that field, we fall back to joining
-retrieval.json via (entity_name, turn_index) and reading
-RetrievalCallMeta.query_mode; if retrieval.json is also unavailable, turn
-kind degrades to "unclassified" (counts off turns.json alone still work).
+primary source.
 
 Covers 6.4.1 (search stats, stop-reason/difficulty distribution, exhaustion
 breakdown, reformulation counts), 6.4.2 (trajectory shaping), 6.4.3
@@ -31,7 +28,7 @@ from typing import Dict, List, Optional, Tuple
 
 from .dataset import DatasetGroundTruth, DatasetSchema
 from .matching import MatchConfig, values_match
-from .metrics import attr_type_for, gt_value_for
+from .metrics import attr_type_for, gt_value_for, fusion_resolver_for
 from .reader import RunArtifact, non_prefilled_cells
 
 P3_PIPELINE = "p3_agent_oriented"
@@ -123,6 +120,44 @@ def search_trace_stats(run: RunArtifact) -> List[EntitySearchTrace]:
     return [entity_search_trace(run, name) for name in turns_by_entity]
 
 
+def search_trace_table(run: RunArtifact) -> List[dict]:
+    """One row per entity: turns, distinct sources, stop reason/exhaustion --
+    the per-entity numbers 6.4.1 asks for."""
+    return [
+        {
+            "entity_name": t.entity_name,
+            "n_turns": t.n_turns,
+            "n_entity_level_turns": t.n_entity_level_turns,
+            "n_cell_level_turns": t.n_cell_level_turns,
+            "n_unclassified_turns": t.n_unclassified_turns,
+            "n_distinct_sources": t.n_distinct_sources,
+            "stop_reason": t.stop_reason,
+            "budget_exhausted": t.budget_exhausted,
+        }
+        for t in search_trace_stats(run)
+    ]
+
+
+def exhaustion_breakdown_by_difficulty(run: RunArtifact, schema: Optional[DatasetSchema]) -> List[dict]:
+    """ExhaustionBreakdown sliced by attribute difficulty."""
+    tags = attribute_final_tags(run)
+    counts: Dict[Optional[str], ExhaustionBreakdown] = defaultdict(ExhaustionBreakdown)
+    for (_entity_name, attr_key), tag in tags.items():
+        difficulty = schema.attr_key_map[attr_key].difficulty if (schema and attr_key in schema.attr_key_map) else None
+        bd = counts[difficulty]
+        if tag == "sufficient":
+            bd.sufficient += 1
+        elif tag == "exhausted":
+            bd.exhausted += 1
+        else:
+            bd.cut_short_by_budget += 1
+    return [
+        {"difficulty": d, "sufficient": bd.sufficient, "exhausted": bd.exhausted,
+         "cut_short_by_budget": bd.cut_short_by_budget, "exhausted_rate": bd.exhausted_rate}
+        for d, bd in counts.items()
+    ]
+
+
 # --------------------------------------------------------------------------- #
 # Reformulation counts (6.4.1) -- one query_generation call = one attempt
 # --------------------------------------------------------------------------- #
@@ -169,7 +204,7 @@ def attribute_final_tags(run: RunArtifact) -> Dict[Tuple[str, str], str]:
         if not turns:
             continue
         last = max(turns, key=lambda t: t.turn_index)
-        for attr_key, attr_tag in last.tagged.items():
+        for attr_key, attr_tag in (last.final_tags or last.tagged).items():
             result[(entity_name, attr_key)] = attr_tag.tag
     return result
 
@@ -382,7 +417,7 @@ def entity_level_summary(
         else:
             attr_type = attr_type_for(schema, cell.attr_key)
             ok = (not cell.is_null) and values_match(
-                cell.value, gt_value, attr_type=attr_type, attr_key=cell.attr_key, config=match_config
+                cell.value, gt_value, attr_type=attr_type, attr_key=cell.attr_key, config=match_config, fusion_resolver=fusion_resolver_for(schema, cell.attr_key)
             )
         per_entity_cells[cell.entity_name].append(ok)
 
@@ -432,7 +467,8 @@ def attribute_level_discussion(
         attr_type = attr_type_for(schema, cell.attr_key)
         is_correct = (cell.is_null and gt_value is None) or (
             gt_value is not None and not cell.is_null and
-            values_match(cell.value, gt_value, attr_type=attr_type, attr_key=cell.attr_key, config=match_config)
+            values_match(cell.value, gt_value, attr_type=attr_type, attr_key=cell.attr_key,
+                         fusion_resolver=fusion_resolver_for(schema, cell.attr_key), config=match_config)
         )
         rows.append({
             "entity_name": cell.entity_name,

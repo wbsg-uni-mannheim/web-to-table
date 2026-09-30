@@ -12,12 +12,12 @@ can rerun any time without touching plot code.
 Usage:
 python scripts/run_evaluation.py `
   --data-root data/ --out-dir results/ `
-  --failure-patterns --value-comparison --query-samples --case-review `
+  --stratified --cell-comparison --query-samples `
   -v
 
 python scripts/run_evaluation.py `
   --data-root data/ --out-dir results/ `
-  --failure-patterns --value-comparison --query-samples --case-review `
+  --stratified --cell-comparison --query-samples `
   --dataset city -v
 
 Numerical time-sensitivity is auto-detected from schema.json's
@@ -30,6 +30,23 @@ match_config.json (optional) shape:
       "product": {}
     }
 Datasets not mentioned fall back to MatchConfig() defaults.
+
+Output files, by section:
+  6.2  6.2_metrics.csv, 6.2_null_breakdown.csv
+       (--stratified) 6.2_stratified_metrics.csv, 6.2_attribute_metrics.csv,
+                       6.2_stratified_null_breakdown.csv, 6.2_input_type_comparison.csv
+  6.3.1 6.3.1_stage_attribution.csv
+       (--stratified) 6.3.1_stratified_stage_attribution.csv
+  6.3.2/6.3.3 (--cell-comparison) 6.3.2_cell_comparisons.csv, 6.3.2_candidates.csv
+       -- 6.3.3 cases live as extra columns (case_disagreement/case_all_wrong/
+       case_sample_6_3_3) on 6.3.2_cell_comparisons.csv, not a separate file.
+  6.4  (P3 runs only, written whenever any are found)
+       6.4.1_search_trace.csv, 6.4.1_stop_reason_distribution.csv,
+       6.4.1_exhaustion_breakdown.csv, 6.4.1_exhaustion_breakdown_by_difficulty.csv,
+       6.4.1_exhaustion_vs_correctness.csv, 6.4.1_reformulation_distribution.csv,
+       6.4.2_trajectories.csv, 6.4.2_trajectory_flow.csv,
+       (--query-samples) 6.4.3_query_samples.csv,
+       6.4.4_attribute_level_discussion.csv
 """
 
 from __future__ import annotations
@@ -39,6 +56,7 @@ import csv
 import json
 import logging
 import sys
+from collections import defaultdict
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -50,53 +68,86 @@ from evaluation import (  # noqa: E402
     MatchConfig,
     compute_metrics,
     compute_stage_attribution,
+    input_type_comparison,
     load_dataset_schema,
     load_ground_truth,
     load_runs,
     stratified_metrics,
+    stratified_null_breakdown,
 )
-from evaluation.agent_trace import (  # noqa: E402
+from evaluation.metrics import is_type2
+from evaluation.stage_attribution import stratified_stage_attribution  # noqa: E402
+from evaluation.case_analysis import (  # noqa: E402
+    export_candidates,
+    export_cell_comparisons,
+    mark_case_flags,
+)
+from evaluation.agent_analysis import (  # noqa: E402
     P3_PIPELINE,
     all_trajectories,
     attribute_level_discussion,
     exhaustion_breakdown,
+    exhaustion_breakdown_by_difficulty,
     exhaustion_vs_correctness,
     export_free_form_queries,
     mark_query_sample,
     reformulation_distribution,
+    search_trace_table,
     stop_reason_distribution,
     trajectory_flow_counts,
 )
-from evaluation.case_review import sample_disagreement_cases  # noqa: E402
-from evaluation.failure_patterns import (  # noqa: E402
-    difficulty_reliability_crosstab,
-    stratified_failure_distribution,
-)
-from evaluation.value_comparison import export_candidates, export_value_comparison  # noqa: E402
 
 logger = logging.getLogger("run_evaluation")
+
+# --------------------------------------------------------------------------- #
+# Fixed column orders (kept explicit so CSVs are stable/reviewable even when
+# a run is missing an optional field)
+# --------------------------------------------------------------------------- #
 
 METRICS_COLUMNS = [
     "run_stem", "pipeline", "table_title", "dataset", "input_mode",
     "output_density", "density_gain", "fusion_ratio", "schema_validity",
-    "cell_accuracy", "fully_correct_rate",
-    "null_correct_fill", "null_correct_null", "null_hallucination",
-    "null_incorrect_fill", "null_precision", "null_recall", "null_retrieval_failure",
+    "cell_accuracy", "fully_correct_rate", "null_precision", "null_recall",
     "cost_usd", "total_tokens", "n_retrieval_calls", "runtime_s",
     "cost_per_filled_cell", "runtime_per_filled_cell",
 ]
 
-STRATIFIED_METRICS_COLUMNS = [
-    "dataset", "dimension", "value", "cell_accuracy", "fusion_ratio",
-    "output_density", "n_cells", "pipeline", "run_stem",
+NULL_BREAKDOWN_COLUMNS = [
+    "dataset", "pipeline", "run_stem", "correct_fill", "incorrect_fill",
+    "incorrect_null", "correct_null", "hallucination", "null_precision", "null_recall",
 ]
 
-VALUE_COMPARISONS_COLUMNS = [
-    "pipeline", "entity_name", "attr_key", "attr_type", "coverage", "dataset",
-    "difficulty", "gt_value", "pred_value", "candidate_values", "n_candidates",
-    "is_correct", "any_candidate_matches_gt", "is_null", "null_reason",
-    "resolver", "fusion_reason", "stage", "winning_source_url",
+STRATIFIED_METRICS_COLUMNS = [
+    "dataset", "pipeline", "input_mode", "dimension", "value", "cell_accuracy",
+    "fusion_ratio", "output_density", "n_cells", "run_stem",
 ]
+
+STRATIFIED_NULL_COLUMNS = [
+    "dataset", "pipeline", "input_mode", "dimension", "value", "correct_fill",
+    "incorrect_fill", "incorrect_null", "correct_null", "hallucination",
+    "null_precision", "null_recall", "run_stem",
+]
+
+STAGE_ATTRIBUTION_COLUMNS = [
+    "pipeline", "dataset", "total_failures", "retrieval_failure", "retrieval_failure_pct",
+    "matching_failure", "matching_failure_pct", "extraction_failure", "extraction_failure_pct",
+    "fusion_failure", "fusion_failure_pct", "unattributed", "unattributed_pct", "run_stem",
+]
+
+CELL_COMPARISONS_COLUMNS = [
+    "pipeline", "dataset", "input_mode", "entity_name", "attr_key", "attr_type", "difficulty", "coverage",
+    "source_quality", "gt_value", "pred_value", "candidate_values", "n_candidates",
+    "is_correct", "failure_kind", "stage", "any_candidate_matches_gt", "is_null", "null_reason",
+    "resolver", "fusion_reason", "winning_source_url",
+    "case_disagreement", "case_all_wrong", "case_sample_6_3_3",
+]
+
+CANDIDATES_COLUMNS = [
+    "pipeline", "dataset", "entity_name", "attr_key", "candidate_index", "candidate_value",
+    "unit", "timestamp", "source_index", "source_call_id", "source_url", "match_status",
+    "reputation_score", "rationale", "cell_pred_value", "cell_is_null",
+]
+
 
 def discover_datasets(data_root: Path) -> Dict[str, tuple]:
     """Finds every (schema.json, ground_truth.json) pair under data_root and
@@ -142,22 +193,43 @@ def write_csv(rows: List[dict], path: Path, *, fieldnames: Optional[List[str]] =
     logger.info("Wrote %d rows -> %s", len(rows), path)
 
 
-def main() -> None:
+def write_input_type_comparison(runs, datasets, match_configs, out_dir: Path) -> None:
+    """Pairs each (dataset, pipeline)'s Type I and Type II runs and writes
+    the like-for-like comparison on their shared non-prefilled cells."""
+    by_key: Dict[tuple, Dict[str, object]] = defaultdict(dict)
+    for run in runs:
+        mode = "type2" if is_type2(run) else "type1"
+        by_key[(run.dataset, run.pipeline)].setdefault(mode, run)
+
+    rows: List[dict] = []
+    for (dataset, _pipeline), pair in by_key.items():
+        if len(pair) < 2 or dataset not in datasets:
+            continue
+        schema, gt = datasets[dataset]
+        rows.extend(input_type_comparison(
+            pair["type1"], pair["type2"], schema, gt,
+            match_config=match_configs.get(dataset, MatchConfig()),
+        ))
+    write_csv(rows, out_dir / "6.2_input_type_comparison.csv")
+
+
+def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data-root", type=Path, required=True, help="Folder to search for schema.json/ground_truth.json and run traces (e.g. data/)")
     parser.add_argument("--out-dir", type=Path, required=True, help="Where to write output CSVs")
     parser.add_argument("--match-config", type=Path, default=None, help="Optional JSON file of per-dataset MatchConfig overrides")
     parser.add_argument("--dataset", default=None, help="Only evaluate runs for this dataset")
     parser.add_argument("--pipeline", default=None, help="Only evaluate runs for this pipeline")
-    parser.add_argument("--case-review", action="store_true", help="Also write case_review/<dataset>.json (disagreement/all-wrong cells across pipelines)")
-    parser.add_argument("--all-wrong-only", action="store_true", help="With --case-review, only include cells where every pipeline is wrong (skip disagreements)")
-    parser.add_argument("--failure-patterns", action="store_true", help="Also write 6.3.2_stratified_failure.csv, 6.3.2_reliability_crosstab.csv, and 6.2_stratified_metrics.csv")
-    parser.add_argument("--query-samples", action="store_true", help="Also write query_samples.csv (P3 free-form queries, all difficulties, with a manual-scoring sample marked)")
-    parser.add_argument("--n-query-samples", type=int, default=None, help="Sample size for query_samples.csv manual-scoring subset (default: mark all rows)")
-    parser.add_argument("--value-comparison", action="store_true", help="Also write value_comparison.csv (pred vs GT per cell, for spotting accepted-alternative candidates)")
+    parser.add_argument("--stratified", action="store_true", help="Also write 6.2 stratified/attribute/input-type tables and 6.3.1_stratified_stage_attribution.csv")
+    parser.add_argument("--cell-comparison", action="store_true", help="Also write 6.3.2_cell_comparisons.csv (incl. 6.3.3 case flags) and 6.3.2_candidates.csv")
+    parser.add_argument("--query-samples", action="store_true", help="Also write 6.4.3_query_samples.csv (P3 free-form queries, all difficulties, with a manual-scoring sample marked)")
+    parser.add_argument("--n-query-samples", type=int, default=None, help="Sample size for 6.4.3_query_samples.csv manual-scoring subset (default: mark all rows)")
     parser.add_argument("-v", "--verbose", action="store_true")
-    args = parser.parse_args()
+    return parser.parse_args()
 
+
+def main() -> None:
+    args = parse_args()
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s: %(message)s")
 
     datasets = discover_datasets(args.data_root)
@@ -174,20 +246,31 @@ def main() -> None:
         sys.exit(1)
     logger.info("Runs found: %d", len(runs))
 
+    # 6.2
     metrics_rows: List[dict] = []
-    stage_rows: List[dict] = []
-    stratified_rows: List[dict] = []
-    crosstab_rows: List[dict] = []
+    null_rows: List[dict] = []
     stratified_metric_rows: List[dict] = []
-    query_rows: List[dict] = []
-    value_rows: List[dict] = []
+    attribute_metric_rows: List[dict] = []
+    stratified_null_rows: List[dict] = []
+
+    # 6.3.1
+    stage_rows: List[dict] = []
+    stratified_stage_rows: List[dict] = []
+
+    # 6.3.2 / 6.3.3
+    cell_rows: List[dict] = []
     candidate_rows: List[dict] = []
+
+    # 6.4 (P3 only)
+    search_trace_rows: List[dict] = []
     stop_reason_rows: List[dict] = []
     exhaustion_rows: List[dict] = []
+    exhaustion_by_difficulty_rows: List[dict] = []
     exhaustion_vs_correctness_rows: List[dict] = []
     reformulation_rows: List[dict] = []
     trajectory_rows: List[dict] = []
     trajectory_flow_rows: List[dict] = []
+    query_rows: List[dict] = []
     agent_rows: List[dict] = []  # 6.4.4 attribute-level discussion
 
     for run in runs:
@@ -199,36 +282,57 @@ def main() -> None:
             schema, gt = schema_gt
         match_config = match_configs.get(run.dataset, MatchConfig())
 
+        # -- 6.2 metrics ------------------------------------------------- #
         m = compute_metrics(run, schema=schema, ground_truth=gt, match_config=match_config)
         row = m.to_row()
         row["run_stem"] = str(run.stem_path)
         metrics_rows.append(row)
 
+        if m.null_breakdown is not None:
+            bd = m.null_breakdown
+            null_rows.append({
+                "dataset": m.dataset, "pipeline": m.pipeline, "run_stem": str(run.stem_path),
+                "correct_fill": bd.correct_fill, "incorrect_fill": bd.incorrect_fill,
+                "incorrect_null": bd.incorrect_null, "correct_null": bd.correct_null,
+                "hallucination": bd.hallucination,
+                "null_precision": bd.null_precision, "null_recall": bd.null_recall,
+            })
+
         if schema is not None and gt is not None:
+            # -- 6.3.1 stage attribution ---------------------------------- #
             stage_result = compute_stage_attribution(run, schema, gt, match_config=match_config)
             stage_row = stage_result.to_row()
             stage_row["run_stem"] = str(run.stem_path)
             stage_rows.append(stage_row)
 
-            if args.failure_patterns:
-                for r in stratified_failure_distribution(run, schema, gt, match_config=match_config):
+            if args.stratified:
+                for r in stratified_stage_attribution(run, schema, gt, match_config=match_config):
                     r["run_stem"] = str(run.stem_path)
-                    stratified_rows.append(r)
-                for r in difficulty_reliability_crosstab(run, schema, gt, match_config=match_config):
-                    r["run_stem"] = str(run.stem_path)
-                    crosstab_rows.append(r)
+                    stratified_stage_rows.append(r)
                 for r in stratified_metrics(run, schema, gt, match_config=match_config):
                     r["run_stem"] = str(run.stem_path)
                     stratified_metric_rows.append(r)
+                for r in stratified_metrics(run, schema, gt, dimensions=("attr_key",), match_config=match_config):
+                    r["run_stem"] = str(run.stem_path)
+                    attribute_metric_rows.append(r)
+                for r in stratified_null_breakdown(run, schema, gt, match_config=match_config):
+                    r["run_stem"] = str(run.stem_path)
+                    stratified_null_rows.append(r)
 
-            if args.value_comparison:
-                value_rows.extend(export_value_comparison(run, schema, gt, match_config=match_config))
+            # -- 6.3.2 / 6.3.3 -------------------------------------------- #
+            if args.cell_comparison:
+                cell_rows.extend(export_cell_comparisons(run, schema, gt, match_config=match_config))
                 candidate_rows.extend(export_candidates(run))
 
-        # P3 process-trace tables need `schema` (difficulty slicing) but not GT --
-        # only exhaustion_vs_correctness/attribute_level_discussion below need GT,
-        # so they get their own inner check rather than gating the whole block.
+        # -- 6.4 P3 process-trace tables ---------------------------------- #
+        # Need `schema` (difficulty slicing) but not GT; exhaustion_vs_correctness
+        # and attribute_level_discussion additionally need GT, so they get their
+        # own inner check rather than gating the whole block.
         if schema is not None and run.pipeline == P3_PIPELINE:
+            for r in search_trace_table(run):
+                r.update(run_stem=str(run.stem_path), dataset=run.dataset, pipeline=run.pipeline)
+                search_trace_rows.append(r)
+
             for r in stop_reason_distribution(run, schema):
                 r.update(run_stem=str(run.stem_path), dataset=run.dataset, pipeline=run.pipeline)
                 stop_reason_rows.append(r)
@@ -239,6 +343,10 @@ def main() -> None:
                 "sufficient": eb.sufficient, "exhausted": eb.exhausted,
                 "cut_short_by_budget": eb.cut_short_by_budget, "exhausted_rate": eb.exhausted_rate,
             })
+
+            for r in exhaustion_breakdown_by_difficulty(run, schema):
+                r.update(run_stem=str(run.stem_path), dataset=run.dataset, pipeline=run.pipeline)
+                exhaustion_by_difficulty_rows.append(r)
 
             for r in reformulation_distribution(run, schema):
                 r.update(run_stem=str(run.stem_path), dataset=run.dataset, pipeline=run.pipeline)
@@ -264,68 +372,46 @@ def main() -> None:
                     r.update(run_stem=str(run.stem_path), dataset=run.dataset, pipeline=run.pipeline)
                     agent_rows.append(r)
 
-        if args.query_samples and schema is not None and run.pipeline == P3_PIPELINE:
-            all_q = export_free_form_queries(run, schema)
-            sampled = mark_query_sample(all_q, n=args.n_query_samples)
-            for q in sampled:
-                q.update(dataset=run.dataset, pipeline=run.pipeline)
-                query_rows.append(q)
+            if args.query_samples:
+                all_q = export_free_form_queries(run, schema)
+                sampled = mark_query_sample(all_q, n=args.n_query_samples)
+                for q in sampled:
+                    q.update(dataset=run.dataset, pipeline=run.pipeline)
+                    query_rows.append(q)
 
+    # -- write: 6.2 ------------------------------------------------------- #
     write_csv(metrics_rows, args.out_dir / "6.2_metrics.csv", fieldnames=METRICS_COLUMNS)
-    write_csv(stage_rows, args.out_dir / "6.3.1_stage_attribution.csv")
-    write_csv(agent_rows, args.out_dir / "6.4.4_attribute_level_discussion.csv")
-
-    if args.failure_patterns:
-        write_csv(stratified_rows, args.out_dir / "6.3.2_stratified_failure.csv")
-        write_csv(crosstab_rows, args.out_dir / "6.3.2_reliability_crosstab.csv")
+    write_csv(null_rows, args.out_dir / "6.2_null_breakdown.csv", fieldnames=NULL_BREAKDOWN_COLUMNS)
+    if args.stratified:
         write_csv(stratified_metric_rows, args.out_dir / "6.2_stratified_metrics.csv", fieldnames=STRATIFIED_METRICS_COLUMNS)
+        write_csv(attribute_metric_rows, args.out_dir / "6.2_attribute_metrics.csv", fieldnames=STRATIFIED_METRICS_COLUMNS)
+        write_csv(stratified_null_rows, args.out_dir / "6.2_stratified_null_breakdown.csv", fieldnames=STRATIFIED_NULL_COLUMNS)
+        write_input_type_comparison(runs, datasets, match_configs, args.out_dir)
 
-    if args.query_samples:
-        write_csv(query_rows, args.out_dir / "6.4.3_query_samples.csv")
+    # -- write: 6.3.1 ------------------------------------------------------ #
+    write_csv(stage_rows, args.out_dir / "6.3.1_stage_attribution.csv", fieldnames=STAGE_ATTRIBUTION_COLUMNS)
+    if args.stratified:
+        write_csv(stratified_stage_rows, args.out_dir / "6.3.1_stratified_stage_attribution.csv")
 
-    if args.value_comparison:
-        write_csv(value_rows, args.out_dir / "6.3.3_value_comparison.csv", fieldnames=VALUE_COMPARISONS_COLUMNS)
-        write_csv(candidate_rows, args.out_dir / "6.3.3_candidates.csv")
+    # -- write: 6.3.2 / 6.3.3 ----------------------------------------------- #
+    if args.cell_comparison:
+        cell_rows = mark_case_flags(cell_rows)
+        write_csv(cell_rows, args.out_dir / "6.3.2_cell_comparisons.csv", fieldnames=CELL_COMPARISONS_COLUMNS)
+        write_csv(candidate_rows, args.out_dir / "6.3.2_candidates.csv", fieldnames=CANDIDATES_COLUMNS)
 
-    # P3-only tables -- written whenever any P3 runs were found, independent
-    # of --query-samples/--failure-patterns.
-    if stop_reason_rows or exhaustion_rows:
+    # -- write: 6.4 (P3-only, written whenever any P3 runs were found) ----- #
+    if search_trace_rows or exhaustion_rows:
+        write_csv(search_trace_rows, args.out_dir / "6.4.1_search_trace.csv")
         write_csv(stop_reason_rows, args.out_dir / "6.4.1_stop_reason_distribution.csv")
         write_csv(exhaustion_rows, args.out_dir / "6.4.1_exhaustion_breakdown.csv")
+        write_csv(exhaustion_by_difficulty_rows, args.out_dir / "6.4.1_exhaustion_breakdown_by_difficulty.csv")
         write_csv(exhaustion_vs_correctness_rows, args.out_dir / "6.4.1_exhaustion_vs_correctness.csv")
         write_csv(reformulation_rows, args.out_dir / "6.4.1_reformulation_distribution.csv")
         write_csv(trajectory_rows, args.out_dir / "6.4.2_trajectories.csv")
         write_csv(trajectory_flow_rows, args.out_dir / "6.4.2_trajectory_flow.csv")
-
-    if args.case_review:
-        write_case_review(runs, datasets, match_configs, args.out_dir, args.all_wrong_only)
-
-
-def write_case_review(runs, datasets, match_configs, out_dir: Path, all_wrong_only: bool) -> None:
-    """One run per pipeline per dataset -- if a (dataset, pipeline) pair has
-    multiple runs, the first one found wins and the rest are skipped with a
-    warning (sample_disagreement_cases compares one run per pipeline)."""
-    by_dataset: Dict[str, Dict[str, object]] = {}
-    for run in runs:
-        slot = by_dataset.setdefault(run.dataset, {})
-        if run.pipeline in slot:
-            logger.warning("Multiple runs for dataset=%s pipeline=%s; using %s, skipping %s",
-                            run.dataset, run.pipeline, slot[run.pipeline].stem_path, run.stem_path)
-            continue
-        slot[run.pipeline] = run
-
-    for dataset, runs_by_pipeline in by_dataset.items():
-        schema_gt = datasets.get(dataset)
-        if schema_gt is None or len(runs_by_pipeline) < 2:
-            continue
-        schema, gt = schema_gt
-        match_config = match_configs.get(dataset, MatchConfig())
-        cases = sample_disagreement_cases(runs_by_pipeline, schema, gt, match_config=match_config, all_wrong_only=all_wrong_only)
-        out_path = out_dir / "case_review" / f"6.3.3_{dataset}.json"
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        with out_path.open("w", encoding="utf-8") as f:
-            json.dump(cases, f, indent=2, default=str)
-        logger.info("Wrote %d cases -> %s", len(cases), out_path)
+        if args.query_samples:
+            write_csv(query_rows, args.out_dir / "6.4.3_query_samples.csv")
+        write_csv(agent_rows, args.out_dir / "6.4.4_attribute_level_discussion.csv")
 
 
 if __name__ == "__main__":

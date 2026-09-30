@@ -145,7 +145,8 @@ class QueryGenerationChain:
         in_tok     = handler.input_tokens
         out_tok    = handler.output_tokens
         cached_tok = handler.cached_input_tokens
-        cost       = estimate_cost(self.model, in_tok, out_tok, cached_tok)
+        write_tok  = handler.cache_write_tokens
+        cost       = estimate_cost(self.model, in_tok, out_tok, cached_tok, write_tok)
 
         logger.info(
             "QueryGenerationChain %r/%r | in=%d (cached=%d) out=%d tokens | cost=$%.6f",
@@ -159,6 +160,7 @@ class QueryGenerationChain:
                 prompt=prompt_value.to_messages()[0].content,
                 llm_input_tokens=in_tok,
                 llm_cached_input_tokens=cached_tok,
+                llm_cache_write_tokens=write_tok,
                 llm_output_tokens=out_tok,
                 llm_cost_usd=cost,
                 error=error or "LLM returned no output",
@@ -170,6 +172,7 @@ class QueryGenerationChain:
             prompt=prompt_value.to_messages()[0].content,
             llm_input_tokens=in_tok,
             llm_cached_input_tokens=cached_tok,
+            llm_cache_write_tokens=write_tok,
             llm_output_tokens=out_tok,
             llm_cost_usd=cost,
         )

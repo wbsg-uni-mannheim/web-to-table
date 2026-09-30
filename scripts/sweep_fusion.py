@@ -1,37 +1,33 @@
-"""Re-fuse candidates from a completed run's trace JSON under every resolver
-in KNOWN_RESOLVERS, without repeating retrieval / entity-matching / extraction.
-
-Usage:
-    python -m scripts.sweep_fusion_resolvers <trace.json> [--out PATH]
 """
+Fusion Sweeper
+python scripts/sweep_fusion.py data/city/output/city_p1_28092026/subset_type_i.json
+"""
+
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Dict, List
 
 import pandas as pd
 
-from core.models import KNOWN_RESOLVERS, CandidateValue
-from input_layer.models import TableSpec
-from output_layer.fusion import FusionRunner
-from output_layer.trace import RunTrace
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
+
+from core.models import KNOWN_RESOLVERS, CandidateValue  # noqa: E402
+from input_layer.models import TableSpec                 # noqa: E402
+from output_layer.fusion import FusionRunner             # noqa: E402
 
 
-def load_trace(path: Path) -> RunTrace:
-    return RunTrace.model_validate(json.loads(path.read_text()))
-
-
-def candidates_by_entity_attr(trace: RunTrace) -> Dict[str, Dict[str, List[CandidateValue]]]:
-    """Merge candidates_by_attr across every extraction StageCall, keyed by
-    entity_name. Handles both P1 (one extraction call per attr) and P2/P3
-    (one call covering several attrs)."""
+def candidates_from_cells(trace: dict) -> Dict[str, Dict[str, List[CandidateValue]]]:
+    """Same pre-fusion (canonicalized) candidates the output layer fused."""
     out: Dict[str, Dict[str, List[CandidateValue]]] = {}
-    for call in trace.llm_calls.values():
-        if call.stage != "extraction":
+    for cell in trace["cells"].values():
+        if cell.get("cell_source") == "input":
             continue
-        bucket = out.setdefault(call.entity_name, {})
-        for attr_key, cands in call.candidates_by_attr.items():
-            bucket.setdefault(attr_key, []).extend(cands)
+        out.setdefault(cell["entity_name"], {})[cell["attr_key"]] = [
+            CandidateValue.model_validate(c) for c in cell.get("candidates") or []
+        ]
     return out
 
 
@@ -73,9 +69,9 @@ def main():
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
-    trace = load_trace(args.trace_path)
-    spec = TableSpec.model_validate(trace.input_layer)
-    candidates = candidates_by_entity_attr(trace)
+    trace = json.loads(args.trace_path.read_text(encoding="utf-8"))
+    spec = TableSpec.model_validate(trace["input_layer"])
+    candidates = candidates_from_cells(trace)
     df = sweep(spec, candidates)
 
     out_path = args.out or args.trace_path.with_name(args.trace_path.stem + "_resolver_sweep.csv")

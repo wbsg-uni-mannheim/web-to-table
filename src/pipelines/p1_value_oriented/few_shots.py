@@ -93,8 +93,8 @@ Expected output:
 {
   "attributes": {
     "birth_date": [
-      {"source_index": 1, "value": "09/04/2000", "unit": null, "timestamp": null, "rationale": "Converted date format"},
-      {"source_index": 2, "value": "09/04/2001", "unit": null, "timestamp": null, "rationale": ""}
+      {"source_index": 1, "value": "09/04/2000", "unit": null, "timestamp": "2026-02-20", "rationale": "Converted date format"},
+      {"source_index": 2, "value": "09/04/2001", "unit": null, "timestamp": "2026-02-23", "rationale": ""}
     ]
   }
 }

@@ -34,6 +34,7 @@ class CellRecord(BaseModel):
 
     llm_input_tokens:        int   = 0
     llm_cached_input_tokens: int   = 0
+    llm_cache_write_tokens:  int   = 0
     llm_output_tokens:       int   = 0
     llm_cost_usd:            float = 0.0
 

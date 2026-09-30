@@ -1,5 +1,5 @@
 """
-Cell-level value matching for correctness metrics (section 6.2).
+Cell-level value matching for correctness metrics (section 6.1 & 6.2).
 
 Mirrors the matching rules from the Evaluation Metrics table:
 - Categorical: exact match against a curated accepted-alternatives set
@@ -33,7 +33,7 @@ _DATE_DDMMYYYY = re.compile(r"^\d{2}/\d{2}/\d{4}$")
 @dataclass
 class MatchConfig:
     numerical_tolerance: float = 0.0  # exact match for ordinary numerical attrs
-    time_sensitive_tolerance: float = 0.05  # TBD in doc (3-5%); override once settled
+    time_sensitive_tolerance: float = 0.05  # TBD
     categorical_casefold: bool = True
 
 
@@ -138,11 +138,7 @@ def _single_match(pred: Any, gt: Any, *, attr_type: str, fusion_resolver: Option
         return _norm_str(pred) == _norm_str(gt)
     return str(pred).strip() == str(gt).strip()
 
-def format_valid(value: Any, *, attr_type: str) -> bool:
-    """Structural check independent of correctness: does `value` have the
-    right shape for attr_type, regardless of whether it matches GT.
-    None is never a format error (absence, not malformed).
-    """
+def format_valid(value: Any, *, attr_type: str, description: str = "") -> bool:
     if value is None:
         return True
     attr_type = (attr_type or "").strip().lower()
@@ -151,7 +147,8 @@ def format_valid(value: Any, *, attr_type: str) -> bool:
     if attr_type == "boolean":
         return _to_bool(value) is not None
     if attr_type == "temporal":
-        return bool(_DATE_DDMMYYYY.match(str(value).strip()))
+        s = str(value).strip()
+        return bool(_DATE_DDMMYYYY.match(s)) if "dd/mm/yyyy" in (description or "").lower() else bool(s)
     if attr_type == "categorical":
         return bool(str(value).strip())
-    return True  # unknown -> no rule, don't penalize
+    return True

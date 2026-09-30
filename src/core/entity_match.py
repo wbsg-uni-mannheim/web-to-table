@@ -25,8 +25,8 @@ from core.llm import (
     invoke_structured_with_fallback,
     MAX_TOKENS,
 )
-from core.source_context import SourceMeta, filter_context, split_sources  # re-exported for callers
-from core.models import EntityMatchResult, SourceMatch
+from core.source_context import filter_context, split_sources  # re-exported for callers
+from core.models import EntityMatchResult, SourceMatch, SourceMeta
 from core.prompt_helpers import build_prefilled_block
 
 load_dotenv()
@@ -201,7 +201,8 @@ class EntityMatchChain:
         in_tok     = handler.input_tokens
         out_tok    = handler.output_tokens
         cached_tok = handler.cached_input_tokens
-        cost       = estimate_cost(self.model, in_tok, out_tok, cached_tok)
+        write_tok  = handler.cache_write_tokens
+        cost       = estimate_cost(self.model, in_tok, out_tok, cached_tok, write_tok)
 
         logger.info(
             "EntityMatchChain %r | in=%d (cached=%d) out=%d tokens | cost=$%.6f",
@@ -213,6 +214,7 @@ class EntityMatchChain:
                 prompt=prompt_value.to_messages()[0].content,
                 llm_input_tokens=in_tok,
                 llm_cached_input_tokens=cached_tok,
+                llm_cache_write_tokens=write_tok,
                 llm_output_tokens=out_tok,
                 llm_cost_usd=cost,
                 error=error or "LLM returned no output",
@@ -250,6 +252,21 @@ class EntityMatchChain:
                 )
             )
 
+        # Keep only real indices (first occurrence), fill omitted ones as no_signal.
+        seen: set[int] = set()
+        cleaned: List[SourceMatch] = []
+        for sm in source_matches:
+            if sm.source_index in source_index and sm.source_index not in seen:
+                seen.add(sm.source_index)
+                cleaned.append(sm)
+        for idx in sorted(source_index):
+            if idx not in seen:
+                cleaned.append(SourceMatch(
+                    source_index=idx, source_url=source_index[idx].url,
+                    match_status="no_signal", confidence=0.0,
+                ))
+        source_matches = sorted(cleaned, key=lambda s: s.source_index)
+
         n_match = sum(1 for m in source_matches if m.is_match)
         logger.info(
             "EntityMatch %r | %d/%d sources kept (match+no_signal)",
@@ -261,6 +278,7 @@ class EntityMatchChain:
             prompt=prompt_value.to_messages()[0].content,
             llm_input_tokens=in_tok,
             llm_cached_input_tokens=cached_tok,
+            llm_cache_write_tokens=write_tok,
             llm_output_tokens=out_tok,
             llm_cost_usd=cost,
         )

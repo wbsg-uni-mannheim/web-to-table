@@ -81,6 +81,10 @@ class RunTrace(BaseModel):
 def _last_agent_tag(
     agent_turns: Dict[str, List[AgentTurn]], entity_name: str, attr_key: str
 ) -> Tuple[Optional[str], Optional[str]]:
+    turns = agent_turns.get(entity_name, [])
+    if turns and attr_key in turns[-1].final_tags:
+       t = turns[-1].final_tags[attr_key]
+       return t.tag, t.insufficiency_reason
     for turn in reversed(agent_turns.get(entity_name, [])):
         tag = turn.tagged.get(attr_key)
         if tag is not None:
@@ -162,6 +166,7 @@ def build_run_trace(
 
     total_in     = sum(c.llm_input_tokens        for c in calls)
     total_cached = sum(c.llm_cached_input_tokens  for c in calls)
+    total_write  = sum(c.llm_cache_write_tokens   for c in calls)
     total_out    = sum(c.llm_output_tokens        for c in calls)
     total_cost   = sum(c.llm_cost_usd             for c in calls)
     total_candidates = sum(len(cell.candidates) for cell in cells.values())
@@ -186,6 +191,7 @@ def build_run_trace(
         "duration_s":                round((finished - started).total_seconds(), 2),
         "total_input_tokens":        total_in,
         "total_cached_input_tokens": total_cached,
+        "total_cache_write_tokens":  total_write,
         "total_output_tokens":       total_out,
         "total_cost_usd":            round(total_cost, 6),
         "n_retrieval_calls":         n_retrieval_calls,

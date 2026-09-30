@@ -14,9 +14,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Union
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
-from input_layer.models import AttributeSchema, normalize_key
+from input_layer.models import AttributeSchema
 
 PathLike = Union[str, Path]
 

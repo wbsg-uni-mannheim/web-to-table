@@ -78,9 +78,9 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--exa-key",        default=os.environ.get("EXA_API_KEY",        ""))
 
     p.add_argument("--top-k",           type=int,   default=5)
-    p.add_argument("--match-threshold", type=float, default=0.5,
+    p.add_argument("--match-threshold", type=float, default=0.6,
                    help="Entity match confidence threshold — 'conflict' sources at or above "
-                        "this confidence are dropped (default 0.5).")
+                        "this confidence are dropped (default 0.6).")
     p.add_argument("--no-cache",  action="store_true", help="Disable retriever disk cache.")
     p.add_argument("--cache-dir", default=".retrieval_cache")
     p.add_argument("--prompt-cache-key", default=None,
@@ -152,6 +152,7 @@ def main() -> None:
     # ------------------------------------------------------------------ #
     # 2. Web retrieval — Exa, one query per (entity, attribute) cell
     # ------------------------------------------------------------------ #
+    started_at = datetime.now(timezone.utc)
     logger.info("=== Step 2: Web retrieval ===")
     from web_retrieval.retriever import ExaRetriever
     from web_retrieval.web_retrieval import retrieve_for_cells
@@ -195,8 +196,6 @@ def main() -> None:
         build_retrieval_meta,
     )
 
-    started_at = datetime.now(timezone.utc)
-
     records = run_pipeline1_value_oriented(
         spec,
         retriever,
@@ -231,9 +230,9 @@ def main() -> None:
                 match_str = "entity_match skipped"
 
             logger.info(
-                "  %r/%r | candidates=%d | %s | tokens in=%d (cached=%d) | cost=$%.6f",
+                "  %r/%r | candidates=%d | %s | tokens in=%d (cached=%d, write=%d) | cost=$%.6f",
                 entity_name, attr_key, n_candidates, match_str,
-                record.llm_input_tokens, record.llm_cached_input_tokens, record.llm_cost_usd,
+                record.llm_input_tokens, record.llm_cached_input_tokens, record.llm_cache_write_tokens, record.llm_cost_usd,
             )
 
     # ------------------------------------------------------------------ #
@@ -317,7 +316,7 @@ def main() -> None:
         "  candidates:       %d (pre-fusion)\n"
         "  filled:           %d / %d cells  (fill rate %.1f%%)\n"
         "  retrieval calls:  %d  |  distinct sources: %d\n"
-        "  tokens:           in=%d (cached=%d)  out=%d\n"
+        "  tokens:           in=%d (cached=%d, write=%d)  out=%d\n"
         "  cost:             $%.6f\n"
         "  duration:         %.1fs\n",
         args.task_name, PIPELINE_LABEL,
@@ -327,7 +326,8 @@ def main() -> None:
         s["filled_cells"], s["total_cells"],
         s["fill_rate"] * 100,
         s["n_retrieval_calls"], s["n_distinct_sources"],
-        s["total_input_tokens"], s["total_cached_input_tokens"], s["total_output_tokens"],
+        s["total_input_tokens"], s["total_cached_input_tokens"],
+        s.get("total_cache_write_tokens", 0), s["total_output_tokens"],
         s["total_cost_usd"],
         s["duration_s"],
     )

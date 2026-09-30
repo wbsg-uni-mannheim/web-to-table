@@ -231,9 +231,9 @@ def main() -> None:
         stop_reason_counts[result.stop_reason] = stop_reason_counts.get(result.stop_reason, 0) + 1
 
         logger.info(
-            "  %r | candidates=%d | turns=%d | stop=%s | tokens in=%d (cached=%d) | cost=$%.6f",
+            "  %r | candidates=%d | turns=%d | stop=%s | tokens in=%d (cached=%d, write=%d) | cost=$%.6f",
             entity_name, n_candidates, len(result.turns), result.stop_reason,
-            result.llm_input_tokens, result.llm_cached_input_tokens, result.llm_cost_usd,
+            result.llm_input_tokens, result.llm_cached_input_tokens, result.llm_cache_write_tokens, result.llm_cost_usd,
         )
 
     logger.info("  Stop reasons across entities: %s", stop_reason_counts)
@@ -322,7 +322,7 @@ def main() -> None:
         "  candidates:       %d (pre-fusion)\n"
         "  filled:           %d / %d cells  (fill rate %.1f%%)\n"
         "  retrieval calls:  %d  |  distinct sources: %d\n"
-        "  tokens:           in=%d (cached=%d)  out=%d\n"
+        "  tokens:           in=%d (cached=%d, write=%d)  out=%d\n"
         "  cost:             $%.6f\n"
         "  duration:         %.1fs",
         args.task_name, PIPELINE_LABEL,
@@ -332,7 +332,8 @@ def main() -> None:
         s["filled_cells"], s["total_cells"],
         s["fill_rate"] * 100,
         s["n_retrieval_calls"], s["n_distinct_sources"],
-        s["total_input_tokens"], s["total_cached_input_tokens"], s["total_output_tokens"],
+        s["total_input_tokens"], s["total_cached_input_tokens"],
+        s.get("total_cache_write_tokens", 0), s["total_output_tokens"],
         s["total_cost_usd"],
         s["duration_s"],
     )

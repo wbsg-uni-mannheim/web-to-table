@@ -93,6 +93,7 @@ def _process_entity(
     record.entity_match             = entity_match
     record.llm_input_tokens        += entity_match.llm_input_tokens
     record.llm_cached_input_tokens += entity_match.llm_cached_input_tokens
+    record.llm_cache_write_tokens  += entity_match.llm_cache_write_tokens
     record.llm_output_tokens       += entity_match.llm_output_tokens
     record.llm_cost_usd            += entity_match.llm_cost_usd
 
@@ -130,12 +131,13 @@ def _process_entity(
         entity_type=entity_type,
         source_matches=source_matches,
         source_index=source_index,
-        few_shot=get_few_shot_entity(entity.entity_type),
+        few_shot=get_few_shot_entity(entity_type),
         call_id=f"{entity.name}::t0::extraction",
     )
     record.extraction               = extraction
     record.llm_input_tokens        += extraction.llm_input_tokens
     record.llm_cached_input_tokens += extraction.llm_cached_input_tokens
+    record.llm_cache_write_tokens  += extraction.llm_cache_write_tokens
     record.llm_output_tokens       += extraction.llm_output_tokens
     record.llm_cost_usd            += extraction.llm_cost_usd
 
@@ -199,28 +201,31 @@ def build_stage_calls(records: Dict[str, EntityRecord]) -> List[StageCall]:
                 source_matches=em.source_matches,
                 llm_input_tokens=em.llm_input_tokens,
                 llm_cached_input_tokens=em.llm_cached_input_tokens,
+                llm_cache_write_tokens=em.llm_cache_write_tokens,
                 llm_output_tokens=em.llm_output_tokens,
                 llm_cost_usd=em.llm_cost_usd,
                 error=em.error,
             ))
 
-        if record.extraction is not None:
             ex = record.extraction
-            calls.append(StageCall(
-                call_id=f"{entity_name}::t0::extraction",
-                stage="extraction",
-                entity_name=entity_name,
-                attr_keys=attr_keys,
-                turn_index=0,
-                query_mode=None,
-                prompt=ex.prompt,
-                candidates_by_attr=ex.attributes,
-                llm_input_tokens=ex.llm_input_tokens,
-                llm_cached_input_tokens=ex.llm_cached_input_tokens,
-                llm_output_tokens=ex.llm_output_tokens,
-                llm_cost_usd=ex.llm_cost_usd,
-                error=ex.error,
-            ))
+            # Skip synthetic results (no LLM call made: all sources dropped / empty context)
+            if ex is not None and (ex.prompt is not None or ex.error is not None):
+                calls.append(StageCall(
+                    call_id=f"{entity_name}::t0::extraction",
+                    stage="extraction",
+                    entity_name=entity_name,
+                    attr_keys=attr_keys,
+                    turn_index=0,
+                    query_mode=None,
+                    prompt=ex.prompt,
+                    candidates_by_attr=ex.attributes,
+                    llm_input_tokens=ex.llm_input_tokens,
+                    llm_cached_input_tokens=ex.llm_cached_input_tokens,
+                    llm_cache_write_tokens=ex.llm_cache_write_tokens,
+                    llm_output_tokens=ex.llm_output_tokens,
+                    llm_cost_usd=ex.llm_cost_usd,
+                    error=ex.error,
+                ))
 
     return calls
 
@@ -284,10 +289,14 @@ def run_pipeline2_record_oriented(
 
     records: Dict[str, EntityRecord] = {}
     for entity in spec.entities:
+        rr = retrieval_results.get(entity.name)
+        if rr is None:
+            records[entity.name] = EntityRecord(entity_name=entity.name)
+            continue
         records[entity.name] = _process_entity(
             entity=entity,
             attributes=spec.attributes,
-            retrieval_result=retrieval_results[entity.name],
+            retrieval_result=rr,
             entity_type=spec.entity_type,
             entity_match_chain=entity_match_chain,
             extraction_chain=extraction_chain,
@@ -303,11 +312,12 @@ def run_pipeline2_record_oriented(
     total_cached = sum(r.llm_cached_input_tokens  for r in records.values())
     total_out    = sum(r.llm_output_tokens        for r in records.values())
     total_cost   = sum(r.llm_cost_usd             for r in records.values())
+    total_write  = sum(r.llm_cache_write_tokens for r in records.values())
 
     logger.info(
         "Pipeline 2 (Record-Oriented) complete | provider=%s | total_candidates=%d"
-        " | tokens in=%d (cached=%d) out=%d | total_cost=$%.4f",
-        entity_match_chain.provider, total_candidates, total_in, total_cached, total_out, total_cost,
+        " | tokens in=%d (cached=%d, write=%d) out=%d | total_cost=$%.4f",
+        entity_match_chain.provider, total_candidates, total_in, total_cached, total_write, total_out, total_cost,
     )
 
     return records

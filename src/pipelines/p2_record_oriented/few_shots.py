@@ -38,8 +38,8 @@ Expected JSON output:
       {"source_index": 2, "value": "Africa", "unit": null, "timestamp": "2026-06-30", "rationale": ""}
     ],
     "population": [
-      {"source_index": 1, "value": 0.69, "unit": "millions", "timestamp": "2025", "rationale": "Converted population to millions"},
-      {"source_index": 2, "value": 0.56, "unit": "millions", "timestamp": "2026-06-30", "rationale": "Converted population to millions"}
+      {"source_index": 1, "value": 0.70, "unit": "millions", "timestamp": "2025", "rationale": "Converted population to millions"},
+      {"source_index": 2, "value": 0.57, "unit": "millions", "timestamp": "2026-06-30", "rationale": "Converted population to millions"}
     ],
     "population_exceeds_national_capital": [
       {"source_index": 2, "value": false, "unit": null, "timestamp": "2026-06-30", 
@@ -112,8 +112,8 @@ Expected JSON output:
       {"source_index": 2, "value": "JPN", "unit": null, "timestamp": "2026-02-23", "rationale": "Converted country name"}
     ],
     "birth_date": [
-      {"source_index": 1, "value": "09/04/2000", "unit": null, "timestamp": null, "rationale": "Converted date format"},
-      {"source_index": 2, "value": "09/04/2001", "unit": null, "timestamp": null, "rationale": ""}
+      {"source_index": 1, "value": "09/04/2000", "unit": null, "timestamp": "2026-02-20", "rationale": "Converted date format"},
+      {"source_index": 2, "value": "09/04/2001", "unit": null, "timestamp": "2026-02-23", "rationale": ""}
     ],
     "country_ranked_above_host_country": [
       {"source_index": 2, "value": false, "unit": null, "timestamp": "2026-02-23", "rationale": "Derived: Japan gold medals 5 < Italy 10."}

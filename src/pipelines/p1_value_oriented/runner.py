@@ -108,6 +108,7 @@ def _process_cell(
     record.entity_match             = entity_match
     record.llm_input_tokens        += entity_match.llm_input_tokens
     record.llm_cached_input_tokens += entity_match.llm_cached_input_tokens
+    record.llm_cache_write_tokens  += entity_match.llm_cache_write_tokens
     record.llm_output_tokens       += entity_match.llm_output_tokens
     record.llm_cost_usd            += entity_match.llm_cost_usd
 
@@ -161,6 +162,7 @@ def _process_cell(
     record.extraction               = extraction
     record.llm_input_tokens        += extraction.llm_input_tokens
     record.llm_cached_input_tokens += extraction.llm_cached_input_tokens
+    record.llm_cache_write_tokens  += extraction.llm_cache_write_tokens
     record.llm_output_tokens       += extraction.llm_output_tokens
     record.llm_cost_usd            += extraction.llm_cost_usd
 
@@ -229,13 +231,15 @@ def build_stage_calls(records: Dict[str, Dict[str, CellRecord]]) -> List[StageCa
                     source_matches=em.source_matches,
                     llm_input_tokens=em.llm_input_tokens,
                     llm_cached_input_tokens=em.llm_cached_input_tokens,
+                    llm_cache_write_tokens=em.llm_cache_write_tokens,
                     llm_output_tokens=em.llm_output_tokens,
                     llm_cost_usd=em.llm_cost_usd,
                     error=em.error,
                 ))
 
-            if record.extraction is not None:
-                ex = record.extraction
+            ex = record.extraction
+            # Skip synthetic results (no LLM call made: all sources dropped / empty context)
+            if ex is not None and (ex.prompt is not None or ex.error is not None):
                 calls.append(StageCall(
                     call_id=f"{entity_name}::{attr_key}::t0::extraction",
                     stage="extraction",
@@ -247,6 +251,7 @@ def build_stage_calls(records: Dict[str, Dict[str, CellRecord]]) -> List[StageCa
                     candidates_by_attr=ex.attributes,
                     llm_input_tokens=ex.llm_input_tokens,
                     llm_cached_input_tokens=ex.llm_cached_input_tokens,
+                    llm_cache_write_tokens=ex.llm_cache_write_tokens,
                     llm_output_tokens=ex.llm_output_tokens,
                     llm_cost_usd=ex.llm_cost_usd,
                     error=ex.error,
@@ -349,11 +354,12 @@ def run_pipeline1_value_oriented(
     total_cached = sum(r.llm_cached_input_tokens  for cells in records.values() for r in cells.values())
     total_out    = sum(r.llm_output_tokens        for cells in records.values() for r in cells.values())
     total_cost   = sum(r.llm_cost_usd             for cells in records.values() for r in cells.values())
+    total_write  = sum(r.llm_cache_write_tokens for cells in records.values() for r in cells.values())
 
     logger.info(
         "Pipeline 1 (Value-Oriented) complete | provider=%s | total_candidates=%d"
-        " | tokens in=%d (cached=%d) out=%d | total_cost=$%.4f",
-        entity_match_chain.provider, total_candidates, total_in, total_cached, total_out, total_cost,
+        " | tokens in=%d (cached=%d, write=%d) out=%d | total_cost=$%.4f",
+        entity_match_chain.provider, total_candidates, total_in, total_cached, total_write, total_out, total_cost,
     )
 
     return records

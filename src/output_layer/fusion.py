@@ -53,6 +53,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
+from collections import Counter
 
 import pandas as pd
 
@@ -69,6 +70,7 @@ from PyDI.fusion import (
 from input_layer.models import AttributeSchema, AttributeType
 from core.models import CandidateValue, KNOWN_RESOLVERS
 from .models import FusedCell
+from .caster import cast_value
 
 logger = logging.getLogger(__name__)
 
@@ -107,27 +109,27 @@ def resolver_name_for(schema: AttributeSchema) -> str:
     return schema.fusion_resolver.strip().lower()
 
 
-# ---------------------------------------------------------------------------
-# Timestamp parsing
-# ---------------------------------------------------------------------------
+# # ---------------------------------------------------------------------------
+# # Timestamp parsing
+# # ---------------------------------------------------------------------------
 
-def _parse_timestamp(ts: Optional[str]) -> Optional[datetime]:
-    """Parse a candidate's timestamp string.
+# def _parse_timestamp(ts: Optional[str]) -> Optional[datetime]:
+#     """Parse a candidate's timestamp string.
 
-    Accepts bare years, year-month, and ISO-like full dates. Returns None
-    if unparseable, which excludes the candidate from recency comparison
-    (it is not treated as "oldest" -- see _reputation_recency_tiebreak).
-    """
-    if not ts:
-        return None
-    ts = ts.strip()
-    for fmt in ("%Y-%m-%d", "%Y-%m", "%Y"):
-        try:
-            return datetime.strptime(ts, fmt)
-        except ValueError:
-            continue
-    logger.debug("Unparseable timestamp %r -- excluded from recency comparison.", ts)
-    return None
+#     Accepts bare years, year-month, and ISO-like full dates. Returns None
+#     if unparseable, which excludes the candidate from recency comparison
+#     (it is not treated as "oldest" -- see _reputation_recency_tiebreak).
+#     """
+#     if not ts:
+#         return None
+#     ts = ts.strip()
+#     for fmt in ("%Y-%m-%d", "%Y-%m", "%Y"):
+#         try:
+#             return datetime.strptime(ts, fmt)
+#         except ValueError:
+#             continue
+#     logger.debug("Unparseable timestamp %r -- excluded from recency comparison.", ts)
+#     return None
 
 
 # ---------------------------------------------------------------------------
@@ -144,7 +146,7 @@ def _reputation_recency_tiebreak(cands: List[CandidateValue]) -> CandidateValue:
     """
     def sort_key(c: CandidateValue) -> Tuple[float, datetime]:
         rep = c.reputation_score if c.reputation_score is not None else 0.0
-        ts  = _parse_timestamp(c.timestamp) or datetime.min
+        ts  = c.parsed_timestamp or datetime.min
         return (rep, ts)
     return max(cands, key=sort_key)
 
@@ -184,7 +186,7 @@ def _resolve_most_recent(schema: AttributeSchema, cands: List[CandidateValue]) -
     per-attribute fusers -- which resolve each attribute's value column
     independently -- don't support without faking it via a wrapper.
     """
-    dated = [(c, _parse_timestamp(c.timestamp)) for c in cands]
+    dated = [(c, c.parsed_timestamp) for c in cands]
     dated_with_ts = [(c, ts) for c, ts in dated if ts is not None]
 
     if not dated_with_ts:
@@ -214,28 +216,35 @@ def _resolve_most_recent(schema: AttributeSchema, cands: List[CandidateValue]) -
 # Dataset construction (PyDI path)
 # ---------------------------------------------------------------------------
 
+def _src_key(c: CandidateValue) -> str:
+    """P3 restarts source_index at 1 every turn, so the same index can be
+    different pages. Key on the producing call as well."""
+    return f"{c.source_call_id or 'na'}#{c.source_index}"
+
+
 def _build_dataframe(entity_name, attrs, candidates):
-    """Return (df, correspondences). One row per (source_index, k-th distinct value
-    from that source). Unique _id per row (PyDI keys records by _id), linked by
-    correspondences into a single group."""
     per_attr = {}
     for s in attrs:
         by_src = {}
         for c in candidates[s.key]:
-            bucket = by_src.setdefault(c.source_index, [])
+            bucket = by_src.setdefault(_src_key(c), [])
             if all(c.value != b.value for b in bucket):  # same source repeating a value = not an extra vote
                 bucket.append(c)
         per_attr[s.key] = by_src
 
-    all_indices = sorted({i for by_src in per_attr.values() for i in by_src})
+    all_keys = sorted({k for by_src in per_attr.values() for k in by_src})
     rows = []
-    for idx in all_indices:
-        depth = max(len(by_src.get(idx, [])) for by_src in per_attr.values())
+    for n, key in enumerate(all_keys):
+        depth = max(len(by_src.get(key, [])) for by_src in per_attr.values())
         for j in range(depth):
-            row = {"_id": f"{entity_name}::src{idx}::{j}", "_source_index": idx}
+            row = {"_id": f"{entity_name}::src{n}::{j}", "_source_index": key}
             for s in attrs:
-                bucket = per_attr[s.key].get(idx, [])
-                row[s.key] = bucket[j].value if j < len(bucket) else None
+                bucket = per_attr[s.key].get(key, [])
+                val = bucket[j].value if j < len(bucket) else None
+                if s.attr_type == AttributeType.NUMERICAL and val is not None:
+                    num, err = cast_value(val, s.attr_type, s.key)
+                    val = num if err is None else None
+                row[s.key] = val
             rows.append(row)
 
     df = pd.DataFrame(rows)
@@ -262,6 +271,17 @@ def _parse_fused_row(fused_row, schema, candidates):
     n_in  = len(metadata.get(f"{key}_inputs") or [])
     value = fused_row.get(key)
     cands = candidates[key]
+
+    # PyDI voting breaks ties by row order -> route ties to the reputation+recency tiebreak.
+    if resolver_name_for(schema) == "voting" and cands:
+        counts = Counter(v for _, v in {(_src_key(c), repr(c.value)) for c in cands})
+        top = max(counts.values())
+        tied = {v for v, n in counts.items() if n == top}
+        if len(tied) > 1:
+            return _resolve_via_reputation_fallback(
+                schema, [c for c in cands if repr(c.value) in tied],
+                base_resolver="voting", base_reason=f"Voting tie between {len(tied)} values",
+            )
 
     if value is None or (isinstance(value, float) and pd.isna(value)):
         if cands:
@@ -326,6 +346,11 @@ class FusionRunner:
         schemas: List[AttributeSchema],
         candidates: Dict[str, List[CandidateValue]],
     ) -> Dict[str, FusedCell]:
+        candidates = {
+            k: [c for c in v if c.value is not None and not (isinstance(c.value, str) and not c.value.strip())]
+            for k, v in candidates.items()
+        }
+
         fused: Dict[str, FusedCell] = {}
 
         attrs_without = [s for s in schemas if not candidates.get(s.key)]
@@ -360,10 +385,14 @@ class FusionRunner:
         df, correspondences = _build_dataframe(entity_name, attrs_multiple, candidates)
 
         strategy, engine = self._get_strategy_and_engine(attrs_multiple)
-        result_df = engine.run(
-            datasets=[df], correspondences=correspondences,
-            id_column="_id", include_singletons=True,
-        )
+        try:
+            result_df = engine.run(
+                datasets=[df], correspondences=correspondences,
+                id_column="_id", include_singletons=True,
+            )
+        except Exception as exc:
+            logger.warning("PyDI fusion failed for %r: %s -- using reputation fallback.", entity_name, exc)
+            result_df = pd.DataFrame()
 
         if result_df.empty:
             for schema in attrs_multiple:

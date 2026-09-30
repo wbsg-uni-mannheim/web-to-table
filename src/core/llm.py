@@ -53,29 +53,36 @@ def default_model_for(provider: str) -> str:
 # Pricing — USD per 1M tokens.
 # ---------------------------------------------------------------------------
 
-# (input_rate, cached_input_rate, output_rate) — USD per 1M tokens.
-_PRICE_PER_M: Dict[str, tuple[float, float, float]] = {
-    "nvidia/nemotron-3-ultra-550b-a55b:free": (0,   0,   0),
-    "minimax/minimax-m3:free":                (0.0, 0.0, 0.0),
-    "gpt-5":                                  (1.25, 0.125, 10.00),
-    "gpt-5-mini":                             (0.25, 0.025, 2.00),
+# (input_rate, cached_input_rate, cache_write_rate, output_rate) — USD per 1M tokens.
+_PRICE_PER_M: Dict[str, tuple[float, float, float, float]] = {
+    "nvidia/nemotron-3-ultra-550b-a55b:free": (0,   0,   0,   0),
+    "gpt-5":                                  (1.25, 0.125,  0, 10.00),
+    "gpt-6.1-sol":                            (2, 0.1,  2.5, 10.00),
+    "gpt-5-mini":                             (0.25, 0.025,  0, 2.00),
+    "z-ai/glm-5.3-flash":                     (0.045, 0,  0, 0.14),
 }
 
 
-def estimate_cost(model: str, input_tokens: int, output_tokens: int, cached_input_tokens: int = 0) -> float:
-    """cached_input_tokens must be a subset of input_tokens (OpenAI's
-    prompt_tokens already includes cache hits) — billed at the cached
-    rate, with the remainder billed at the full input rate."""
+def estimate_cost(
+    model: str,
+    input_tokens: int,
+    output_tokens: int,
+    cached_input_tokens: int = 0,
+    cache_write_tokens: int = 0,
+) -> float:
+    """cached_input_tokens and cache_write_tokens are subsets of input_tokens."""
     prices = _PRICE_PER_M.get(model)
     if prices is None:
         logger.warning("No pricing entry for model %r — cost reported as $0.00.", model)
         return 0.0
-    uncached_input = max(input_tokens - cached_input_tokens, 0)
+    in_rate, cached_rate, write_rate, out_rate = prices
+    uncached_input = max(input_tokens - cached_input_tokens - cache_write_tokens, 0)
     return (
-        (uncached_input / 1_000_000) * prices[0]
-        + (cached_input_tokens / 1_000_000) * prices[1]
-        + (output_tokens / 1_000_000) * prices[2]
-    )
+        uncached_input * in_rate
+        + cached_input_tokens * cached_rate
+        + cache_write_tokens * write_rate
+        + output_tokens * out_rate
+    ) / 1_000_000
 
 
 # ---------------------------------------------------------------------------
@@ -96,15 +103,19 @@ class TokenCountHandler(BaseCallbackHandler):
         self.input_tokens:        int = 0
         self.output_tokens:       int = 0
         self.cached_input_tokens: int = 0  # subset of input_tokens billed at OpenAI's cached rate
+        self.cache_write_tokens: int = 0
 
     def on_llm_end(self, response, **kwargs) -> None:
         llm_output = response.llm_output or {}
         usage = llm_output.get("usage") or llm_output.get("token_usage") or {}
-        # logger.info("RAW USAGE DEBUG: llm_output=%r", llm_output) ## delete later
+        logger.info("RAW USAGE DEBUG: llm_output=%r", llm_output) ## delete later
         self.input_tokens  += int(usage.get("input_tokens")  or usage.get("prompt_tokens")    or 0)
         self.output_tokens += int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
         details = usage.get("prompt_tokens_details") or usage.get("input_tokens_details") or {}
         self.cached_input_tokens += int(details.get("cached_tokens") or 0)
+        self.cache_write_tokens += int(
+            details.get("cache_write_tokens") or details.get("cache_creation_tokens") or 0
+        )
 
 
 # ---------------------------------------------------------------------------

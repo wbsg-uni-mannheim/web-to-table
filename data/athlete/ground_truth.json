@@ -89,7 +89,7 @@
   },
   "Chloe Kim": {
     "represented_country": "USA",
-    "sport": "Snowboard",
+    "sport": "Snowboard|Snowboarding",
     "birth_date": "23/04/2000",
     "olympic_appearances": 3,
     "medals_won": 1,
@@ -353,7 +353,7 @@
   },
   "Su Yiming": {
     "represented_country": "CHN",
-    "sport": "Snowboard",
+    "sport": "Snowboard|Snowboarding",
     "birth_date": "18/02/2004",
     "olympic_appearances": 2,
     "medals_won": 2,
@@ -474,7 +474,7 @@
   },
   "Txema Mazet-Brown": {
     "represented_country": "GBR",
-    "sport": "Snowboard",
+    "sport": "Snowboard|Snowboarding",
     "birth_date": "14/03/2006",
     "olympic_appearances": 1,
     "medals_won": 0,

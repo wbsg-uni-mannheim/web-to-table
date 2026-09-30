@@ -7,7 +7,7 @@
       "values": {
         "country": "United States",
         "population": 8.80419,
-        "population_density": 7256,
+        "population_density": 10987,
         "population_exceeds_national_capital": true
       }
     },
@@ -16,13 +16,13 @@
       "values": {
         "country": "Singapore",
         "founding_year": "1819",
-        "population": 5.866139
+        "population": 6.21
       }
     },
     {
       "name": "Hong Kong",
       "values": {
-        "population_density": 2691,
+        "population_density": 7027,
         "mayor": "John Lee"
       }
     },
@@ -32,7 +32,7 @@
         "country": "United Kingdom",
         "founding_year": "47",
         "continent": "Europe",
-        "population": 8.799728,
+        "population": 9.18,
         "mayor": "Sadiq Khan",
         "population_exceeds_national_capital": false,
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
@@ -48,7 +48,7 @@
       "name": "Los Angeles",
       "values": {
         "founding_year": "1781",
-        "population_density": 2994,
+        "population_density": 3170,
         "population_exceeds_national_capital": true,
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
       }
@@ -58,7 +58,7 @@
       "values": {
         "founding_year": "1297",
         "continent": "Europe",
-        "population_density": 4875,
+        "population_density": 18276,
         "mayor": "Georges Marsan",
         "population_exceeds_national_capital": false
       }
@@ -69,7 +69,7 @@
         "country": "United Arab Emirates",
         "founding_year": "1833",
         "continent": "Asia",
-        "population": 3.944751,
+        "population": 4.807185,
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
       }
     },
@@ -87,7 +87,7 @@
       "name": "Tokyo",
       "values": {
         "continent": "Asia",
-        "population": 14.246219,
+        "population": 9.733276,
         "population_density": 15363,
         "population_exceeds_national_capital": false
       }
@@ -96,7 +96,7 @@
       "name": "Paris",
       "values": {
         "country": "France",
-        "founding_year": "250 BC",
+        "founding_year": "250 BCE",
         "population": 2.103778,
         "population_density": 19960,
         "mayor": "Emmanuel Grégoire"
@@ -117,7 +117,7 @@
       "values": {
         "country": "India",
         "continent": "Asia",
-        "population_density": 25563
+        "population_density": 20620
       }
     },
     {
@@ -131,7 +131,7 @@
       "name": "San Francisco",
       "values": {
         "continent": "North America",
-        "population_density": 1347,
+        "population_density": 7193,
         "mayor": "Daniel Lurie",
         "population_exceeds_national_capital": true,
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
@@ -141,7 +141,7 @@
       "name": "Seattle",
       "values": {
         "country": "United States",
-        "population_density": 1996,
+        "population_density": 3600,
         "population_exceeds_national_capital": true
       }
     },
@@ -151,7 +151,7 @@
         "founding_year": "1929",
         "continent": "Europe",
         "population": 0.000882,
-        "population_density": 1800,
+        "population_density": 2005,
         "population_exceeds_national_capital": false,
         "country_gdp_per_capita_trend_2025_2026": null
       }
@@ -159,8 +159,8 @@
     {
       "name": "Rome",
       "values": {
-        "founding_year": "753 BC",
-        "population_density": 2135
+        "founding_year": "753 BCE",
+        "population_density": 2200
       }
     },
     {
@@ -173,17 +173,17 @@
       "name": "Istanbul",
       "values": {
         "country": "Turkey",
-        "founding_year": "330",
+        "founding_year": "660 BCE",
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
       }
     },
     {
       "name": "Shanghai",
       "values": {
-        "founding_year": "1292",
+        "founding_year": "1291",
         "continent": "Asia",
         "population_density": 3922,
-        "mayor": "Gong Zheng",
+        "mayor": "Zhu Zhongming",
         "population_exceeds_national_capital": true,
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
       }
@@ -192,7 +192,7 @@
       "name": "Milan",
       "values": {
         "country": "Italy",
-        "founding_year": "600 BC",
+        "founding_year": "600 BCE",
         "continent": "Europe",
         "mayor": "Giuseppe Sala",
         "population_exceeds_national_capital": false
@@ -202,7 +202,7 @@
       "name": "Vancouver",
       "values": {
         "continent": "North America",
-        "population": 0.662248
+        "population": 0.751644
       }
     },
     {
@@ -228,7 +228,7 @@
       "name": "Sydney",
       "values": {
         "continent": "Australia",
-        "population_density": 449,
+        "population_density": 8318,
         "population_exceeds_national_capital": true,
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
       }
@@ -259,7 +259,7 @@
         "founding_year": "841",
         "continent": "Europe",
         "population": 0.592713,
-        "mayor": "Paul McAuliffe",
+        "mayor": "Daryl Barron",
         "population_exceeds_national_capital": false,
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
       }
@@ -297,7 +297,7 @@
       "name": "Seoul",
       "values": {
         "country": "South Korea",
-        "founding_year": "1395",
+        "founding_year": "18 BCE",
         "population": 9.668465,
         "mayor": "Oh Se-hoon",
         "population_exceeds_national_capital": false
@@ -309,7 +309,7 @@
         "country": "Brazil",
         "continent": "South America",
         "population": 6.730729,
-        "mayor": "Eduardo Paes",
+        "mayor": "Eduardo Cavaliere",
         "population_exceeds_national_capital": true,
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
       }
@@ -319,8 +319,8 @@
       "values": {
         "country": "Malaysia",
         "continent": "Asia",
-        "population_density": 36939,
-        "mayor": "Kamarulzaman Mat Salleh",
+        "population_density": 8689,
+        "mayor": "Datuk Fadlun Mak Ujud",
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
       }
     },
@@ -335,7 +335,7 @@
     {
       "name": "Cape Town",
       "values": {
-        "population": 3.776313
+        "population": 4.9743
       }
     },
     {
@@ -343,7 +343,7 @@
       "values": {
         "country": "Australia",
         "continent": "Australia",
-        "population_density": 1071
+        "population_density": 1921
       }
     },
     {
@@ -366,7 +366,7 @@
       "name": "Ulaanbaatar",
       "values": {
         "country": "Mongolia",
-        "population_density": 322,
+        "population_density": 358,
         "population_exceeds_national_capital": false,
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
       }
@@ -393,7 +393,7 @@
         "country": "Madagascar",
         "founding_year": "1625",
         "continent": "Africa",
-        "mayor": "Harilala Ramanantsoa",
+        "mayor": "Fenoherintsoa Ralambomanana",
         "population_exceeds_national_capital": false,
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
       }
@@ -403,8 +403,8 @@
       "values": {
         "founding_year": "11th century",
         "continent": "Europe",
-        "population": 0.14828,
-        "population_density": 2202,
+        "population": 0.150455,
+        "population_density": 2506,
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
       }
     },
@@ -414,13 +414,13 @@
         "country": "Japan",
         "continent": "Asia",
         "population": 1.061177,
-        "population_density": 1350,
-        "mayor": "Kazuko Kōri",
+        "population_density": 1395,
+        "mayor": "Kazuko Kori",
         "population_exceeds_national_capital": false
       }
     },
     {
-      "name": "Paris, Texas",
+      "name": "Paris (Texas)",
       "values": {
         "continent": "North America",
         "population_exceeds_national_capital": false,
@@ -431,7 +431,7 @@
       "name": "Toowoomba",
       "values": {
         "founding_year": "1849",
-        "population_density": 149,
+        "population_density": 227,
         "country_gdp_per_capita_trend_2025_2026": "Increasing"
       }
     },
@@ -439,16 +439,16 @@
       "name": "Berlin (New Hampshire)",
       "values": {
         "country": "United States",
-        "founding_year": "1829",
-        "population": 0.009425,
-        "mayor": "Paul Grenier"
+        "founding_year": "1771",
+        "population": 0.009527,
+        "mayor": "Robert Cone"
       }
     },
     {
       "name": "Milan (Tennessee)",
       "values": {
-        "population": 0.008171,
-        "population_density": 354,
+        "population": 0.008409,
+        "population_density": 362,
         "mayor": "Billy Warren Beasley"
       }
     }

@@ -16,11 +16,11 @@ import logging
 from typing import Any, Dict, List, Optional
 
 from langchain_core.prompts import ChatPromptTemplate
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from dotenv import load_dotenv
 
 from input_layer.models import AttributeSchema, Entity
-from core.models import CandidateValue, ExtractionResult, SourceMatch
+from core.models import CandidateValue, ExtractionResult, SourceMatch, SourceMeta
 from core.llm import (
     TokenCountHandler,
     build_llm,
@@ -29,7 +29,6 @@ from core.llm import (
     invoke_structured_with_fallback,
     MAX_TOKENS,
 )
-from core.source_context import SourceMeta
 from core.prompt_helpers import build_prefilled_block, build_schema_block
 
 load_dotenv()
@@ -178,7 +177,17 @@ class _CandidateOut(BaseModel):
     value:        Any
     unit:         Optional[str] = None
     timestamp:    Optional[str] = None
-    rationale:    str
+    rationale:    str = ""
+
+    @field_validator("unit", "timestamp", mode="before")
+    @classmethod
+    def _to_str(cls, v):
+        return None if v is None else str(v)
+
+    @field_validator("rationale", mode="before")
+    @classmethod
+    def _rationale(cls, v):
+        return "" if v is None else str(v)
 
 
 class _ExtractionOut(BaseModel):
@@ -283,7 +292,8 @@ class ExtractionChain:
         in_tok     = handler.input_tokens
         out_tok    = handler.output_tokens
         cached_tok = handler.cached_input_tokens
-        cost       = estimate_cost(self.model, in_tok, out_tok, cached_tok)
+        write_tok  = handler.cache_write_tokens
+        cost       = estimate_cost(self.model, in_tok, out_tok, cached_tok, write_tok)
 
         logger.info(
             "ExtractionChain %r | in=%d (cached=%d) out=%d tokens | cost=$%.6f",
@@ -295,6 +305,7 @@ class ExtractionChain:
                 prompt=prompt_value.to_messages()[0].content,
                 llm_input_tokens=in_tok,
                 llm_cached_input_tokens=cached_tok,
+                llm_cache_write_tokens=write_tok,
                 llm_output_tokens=out_tok,
                 llm_cost_usd=cost,
                 error=error or "LLM returned no output",
@@ -330,6 +341,7 @@ class ExtractionChain:
                     ),
                 )
                 for c in cands
+                if c.source_index in source_index
             ]
 
         for attr in target_attrs:
@@ -347,6 +359,7 @@ class ExtractionChain:
             prompt=prompt_value.to_messages()[0].content,
             llm_input_tokens=in_tok,
             llm_cached_input_tokens=cached_tok,
+            llm_cache_write_tokens=write_tok,
             llm_output_tokens=out_tok,
             llm_cost_usd=cost,
         )

@@ -209,6 +209,7 @@ def build_p3_graph(
                 source_matches=match_result.source_matches,
                 llm_input_tokens=match_result.llm_input_tokens,
                 llm_cached_input_tokens=match_result.llm_cached_input_tokens,
+                llm_cache_write_tokens=match_result.llm_cache_write_tokens,
                 llm_output_tokens=match_result.llm_output_tokens,
                 llm_cost_usd=match_result.llm_cost_usd,
                 error=match_result.error,
@@ -225,6 +226,7 @@ def build_p3_graph(
                 candidates_by_attr=extraction.attributes,
                 llm_input_tokens=extraction.llm_input_tokens,
                 llm_cached_input_tokens=extraction.llm_cached_input_tokens,
+                llm_cache_write_tokens=extraction.llm_cache_write_tokens,
                 llm_output_tokens=extraction.llm_output_tokens,
                 llm_cost_usd=extraction.llm_cost_usd,
                 error=extraction.error,
@@ -249,6 +251,7 @@ def build_p3_graph(
             queries_issued=1,
             budget_remaining=memory.budget_remaining(),
         )
+        stage_calls = [c for c in stage_calls if c.prompt is not None]  # drop synthetic (no LLM call)
         return {
             "stage_calls": stage_calls,
             "retrieval_calls": [retrieval_meta],
@@ -292,6 +295,7 @@ def build_p3_graph(
             reasoning=qgen.reasoning,
             llm_input_tokens=qgen.llm_input_tokens,
             llm_cached_input_tokens=qgen.llm_cached_input_tokens,
+            llm_cache_write_tokens=qgen.llm_cache_write_tokens,
             llm_output_tokens=qgen.llm_output_tokens,
             llm_cost_usd=qgen.llm_cost_usd,
             error=qgen.error,
@@ -311,7 +315,7 @@ def build_p3_graph(
                 entity=entity,
                 entity_type=entity_type,
                 context=context,
-                all_attrs=[attr],
+                all_attrs=all_attrs,
                 source_index=source_index,
                 query=query,   # NEW
             )
@@ -354,6 +358,7 @@ def build_p3_graph(
                 source_matches=match_result.source_matches,
                 llm_input_tokens=match_result.llm_input_tokens,
                 llm_cached_input_tokens=match_result.llm_cached_input_tokens,
+                llm_cache_write_tokens=match_result.llm_cache_write_tokens,
                 llm_output_tokens=match_result.llm_output_tokens,
                 llm_cost_usd=match_result.llm_cost_usd,
                 error=match_result.error,
@@ -370,6 +375,7 @@ def build_p3_graph(
                 candidates_by_attr=extraction.attributes,
                 llm_input_tokens=extraction.llm_input_tokens,
                 llm_cached_input_tokens=extraction.llm_cached_input_tokens,
+                llm_cache_write_tokens=extraction.llm_cache_write_tokens,
                 llm_output_tokens=extraction.llm_output_tokens,
                 llm_cost_usd=extraction.llm_cost_usd,
                 error=extraction.error,
@@ -377,7 +383,7 @@ def build_p3_graph(
         ]
         retrieval_meta = RetrievalCallMeta(
             entity_name=entity.name,
-            attr_key=None,  # P3's entity-level retrieval is not per-attribute
+            attr_key=attr_key,
             query=query,
             cached=retrieval.cached,
             n_results=len(retrieval.results),
@@ -394,6 +400,7 @@ def build_p3_graph(
             queries_issued=1,
             budget_remaining=memory.budget_remaining(),
         )
+        stage_calls = [c for c in stage_calls if c.prompt is not None]  # drop synthetic (no LLM call)
         return {
             "stage_calls": stage_calls,
             "retrieval_calls": [retrieval_meta],
@@ -465,6 +472,7 @@ def run_entity_via_graph(
         reason = last_state.get("final_stop_reason") or "sufficient_evidence"
         if turns:
             turns[-1].stop_reason = reason
+            turns[-1].final_tags = last_state.get("current_tags") or {}
         return EntityAgentResult(
             entity_name=entity.name,
             candidates=last_state["memory"].all_candidates(),

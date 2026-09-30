@@ -55,6 +55,7 @@ class EntityMatchResult(BaseModel):
     prompt:                   Optional[str] = None
     llm_input_tokens:         int   = 0
     llm_cached_input_tokens:  int   = 0  # subset of llm_input_tokens billed at cached rate
+    llm_cache_write_tokens:  int   = 0
     llm_output_tokens:        int   = 0
     llm_cost_usd:             float = 0.0
     error:                    Optional[str] = None
@@ -105,11 +106,14 @@ class CandidateValue(BaseModel):
         fuzzy=False: LLM-extracted timestamp text should already be a
         date-like string, not prose to mine a date out of — a wrong
         guessed date is worse than no date for a recency tiebreak.
+        Always returns a naive datetime (tzinfo dropped) so values compare
+        safely with each other and with datetime.min.
         Returns None on missing/unparseable input, never raises."""
         if not self.timestamp:
             return None
         try:
-            return dateutil_parser.parse(self.timestamp, default=_PARSE_ANCHOR, fuzzy=False)
+            dt = dateutil_parser.parse(self.timestamp, default=_PARSE_ANCHOR, fuzzy=False)
+            return dt.replace(tzinfo=None)
         except (ValueError, OverflowError, TypeError):
             return None
 
@@ -125,6 +129,7 @@ class ExtractionResult(BaseModel):
     prompt:                   Optional[str] = None
     llm_input_tokens:         int   = 0
     llm_cached_input_tokens:  int   = 0  # subset of llm_input_tokens billed at cached rate
+    llm_cache_write_tokens:  int   = 0
     llm_output_tokens:        int   = 0
     llm_cost_usd:             float = 0.0
     error:                    Optional[str] = None
@@ -260,6 +265,7 @@ class StageCall(BaseModel):
 
     llm_input_tokens:        int   = 0
     llm_cached_input_tokens: int   = 0
+    llm_cache_write_tokens:  int   = 0
     llm_output_tokens:       int   = 0
     llm_cost_usd:            float = 0.0
     error:                   Optional[str] = None
@@ -280,6 +286,7 @@ class AgentTurn(BaseModel):
     action_kind:      Optional[Literal["entity_level", "cell_level"]] = None
     turn_index:       int
     tagged:           Dict[str, AttrTag] = Field(default_factory=dict)
+    final_tags:       Dict[str, AttrTag] = Field(default_factory=dict)
     queries_issued:   int = 0
     budget_remaining: int = 0
     stop_reason:      Optional[str] = None
@@ -294,6 +301,7 @@ class QueryGenerationResult(BaseModel):
     prompt: Optional[str] = None
     llm_input_tokens: int = 0
     llm_cached_input_tokens: int = 0
+    llm_cache_write_tokens:  int   = 0
     llm_output_tokens: int = 0
     llm_cost_usd: float = 0.0
     error: Optional[str] = None
