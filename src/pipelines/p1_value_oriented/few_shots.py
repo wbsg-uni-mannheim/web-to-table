@@ -29,7 +29,7 @@ from input_layer.models import AttributeType
 _NUMERICAL_EXAMPLE = """\
 Attribute:
 - battery capacity (key: battery_capacity, type: numerical, unit: mAh)
-  Battery capacity in milliamp-hours.
+  Battery capacity in mAh, number only.
 
 Sources:
 [Source 1] Samsung Galaxy A55 Specs (https://www.devicespecs.com/37ea5) - Published: 2024-03-15
@@ -54,14 +54,14 @@ Expected output:
 _CATEGORICAL_EXAMPLE = """\
 Attribute:
 - continent (key: continent, type: categorical)
-  Continent where the city is located.
+  Continent where the city is located: Africa, Antarctica, Asia, Europe, North America, Oceania or South America.
 
 Sources:
 [Source 1] Suez City Data 2025 (https://www.geocities.com/egypt/suez)
 State: Suez | Country: Egypt | Continent: Asia | Population: 699,541
 
 [Source 2] Largest Cities by Population in Egypt (https://www.worldometers.info/egypt/) - Published: 2026-06-30
-Within Africa, Egypt has the third highest population. Top cities:... | 19 | Suez: 567,866 |
+Suez, a port city on the African side of the Suez Canal, ranks 19th in Egypt by population: 567,866.
 
 Expected output:
 
@@ -104,7 +104,7 @@ Expected output:
 _BOOLEAN_EXAMPLE = """\
 Attribute:
 - population exceeds national capital (key: population_exceeds_national_capital, type: boolean)
-  True if the city's population exceeds that of its country's capital; False otherwise or if the city is the capital.
+  True if the city proper's population exceeds that of its country's capital; False otherwise or if the city is the capital.
 
 Sources:
 [Source 1] Suez City Data 2026 (https://www.geocountries.com/egypt/suez)

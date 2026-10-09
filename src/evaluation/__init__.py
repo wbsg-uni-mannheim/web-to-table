@@ -111,6 +111,7 @@ from .stage_attribution import (
     compute_stage_attribution,
     stage_attribution_table,
     stratified_stage_attribution,
+    entity_matching_stats,
 )
 
 __all__ = [
@@ -170,6 +171,7 @@ __all__ = [
     "compute_stage_attribution",
     "stage_attribution_table",
     "stratified_stage_attribution",
+    "entity_matching_stats",
     # case analysis (6.3.2 failure patterns + 6.3.3 representative cases)
     "GOOD_REPUTATION_THRESHOLD",
     "export_candidates",

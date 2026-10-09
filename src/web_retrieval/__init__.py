@@ -29,12 +29,13 @@ from .retriever import (
     RetrievalResult,
     SearchResult,
     build_exclusion_list,
+    url_to_exclude_entry,
 )
 from .web_retrieval import (
     format_context_for_prompt,
     retrieve_for_cells,
     retrieve_for_entities,
-    retrieve_single_query
+    retrieve_single_query,
 )
 
 __all__ = [
@@ -48,6 +49,7 @@ __all__ = [
     "build_exclusion_list",
     "GLOBAL_EXCLUSION_LIST",
     "DATASET_EXCLUSION_MAP",
+    "url_to_exclude_entry",
     # Query building
     "build_cell_query",
     "build_entity_query",

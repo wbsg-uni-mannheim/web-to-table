@@ -22,7 +22,7 @@ Key features:
 - Uses entity names as the primary retrieval anchor.
 - Incorporates prefilled sibling values, phrased as a natural
   disambiguation clause, to distinguish e.g. "Berlin (Berlin)" from
-  "Berlin (New Hampshire)". Only easy and medium-categorical attributes
+  "Berlin (New Hampshire)". Only easy and medium attributes
   are used as disambiguation context, easy prioritized over medium: hard
   attributes and medium numerical/boolean attributes are inference-prone
   or time-sensitive and make weak, volatile disambiguation signal.
@@ -57,7 +57,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Dict, List, Optional
 
-from input_layer.models import AttributeSchema, Entity, TableSpec
+from input_layer.models import AttributeSchema, AttributeType, Entity, TableSpec
 
 
 # ---------------------------------------------------------------------------
@@ -123,7 +123,8 @@ def _context_values(
         schema = attr_key_map.get(key)
         if schema is None:
             continue
-        entry = f"{schema.name.lower()} {cell.value}"
+        unit = f" {schema.unit}" if schema.unit else ""
+        entry = f"{schema.name.lower()} {cell.value}{unit}"
         if schema.difficulty == "easy":
             easy.append(entry)
         elif schema.difficulty == "medium":
@@ -235,7 +236,7 @@ def build_cell_query(
     """
     subject = f"the {entity.entity_type} {entity.name}" if entity.entity_type else entity.name
 
-    clause = _boolean_clause(attr) if attr.attr_type == "boolean" else f"the {attr.name}"
+    clause = _boolean_clause(attr) if attr.attr_type == AttributeType.BOOLEAN else f"the {attr.name}"
 
     sentence = f"Provide {clause} for {subject}" + _year_clause(entity.entity_type, config) + "."
     sentence += _disambiguation_suffix(entity, attr_key_map, config, exclude_key=attr.key)
@@ -318,6 +319,7 @@ def build_queries_for_spec(
                 entity, spec.attributes, attr_key_map, config=config,
             )
             for entity in spec.entities
+            if any(not entity.is_prefilled(a.key) for a in spec.attributes)
         }
 
     if mode == "cell":

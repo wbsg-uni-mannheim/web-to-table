@@ -38,7 +38,7 @@ sys.path.insert(0, str(SRC_DIR))
 
 from core.models import AgentTurn, CandidateValue, RetrievalCallMeta, RunInfo, StageCall  # noqa: E402
 from input_layer.models import TableSpec                                                  # noqa: E402
-from output_layer import assemble, build_run_trace, write_run_trace, canonicalize_candidates  # noqa: E402
+from output_layer import assemble, build_run_trace, write_run_trace  # noqa: E402
 from output_layer.fusion import FusionRunner                                              # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(levelname)-8s  %(name)s  %(message)s",
@@ -147,10 +147,6 @@ def rerun_one(path: Path, trace: dict, fusion_runner: FusionRunner):
                    if turns_raw else None)
 
     cbe = candidates_from_trace(trace)
-    cbe = {
-        entity_name: canonicalize_candidates(spec.attributes, per_entity)
-        for entity_name, per_entity in cbe.items()
-    }
     n_loaded = sum(len(v) for per_e in cbe.values() for v in per_e.values())
     expected = trace["run_summary"].get("total_candidates")
     if expected and n_loaded == 0:

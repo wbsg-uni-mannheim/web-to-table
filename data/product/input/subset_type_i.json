@@ -1,0 +1,11 @@
+{
+  "table_title": "product",
+  "entity_type": "product",
+  "entities": [
+    { "name": "Apple iPhone 11 A2221" },
+    { "name": "Samsung Galaxy S22 5G SM-S9010" },
+    { "name": "Oppo A6s Pro" },
+    { "name": "HTC Wildfire E5 Plus" },
+    { "name": "Ulefone Armor 34" }
+  ]
+}

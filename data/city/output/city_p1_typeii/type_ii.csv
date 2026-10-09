@@ -1,0 +1,51 @@
+entity,country,founding year,continent,population,population density,mayor,population exceeds national capital,country gdp per capita trend 2025-2026
+New York,United States,1624,North America,8.80419,10987.0,Zohran Kwame Mamdani,True,Increasing
+Singapore,Singapore,1819,Asia,6.21,8646.8,Lawrence Wong Shyun Tsai,False,Increasing
+Hong Kong,China,1843,Asia,7.373527,7027.0,John Lee,,Increasing
+London,United Kingdom,47,Europe,9.18,5483.0,Sadiq Khan,False,Increasing
+"Washington, D.C.",United States,1790,North America,0.693645,3718.94,Muriel Bowser,False,Increasing
+Los Angeles,United States,1781,,3.869089,3170.0,Karen Bass,True,Increasing
+Monaco,Monaco,1297,Europe,0.038789,18276.0,Georges Marsan,False,
+Dubai,United Arab Emirates,1833,Asia,4.807185,108285.7,Mohammed bin Rashid Al Maktoum,,Increasing
+Chicago,United States,1837,North America,2.731585,4529.0,Brandon Johnson,,Increasing
+Tokyo,Japan,1889,Asia,9.733276,15363.0,Yuriko Koike,False,
+Paris,France,250 BCE,,2.103778,19960.0,Emmanuel Grégoire,False,Increasing
+Berlin,Germany,1237,Europe,3.913644,4392.0,Kai Wegner,False,Increasing
+Mumbai,India,1507,Asia,18.749,20620.0,Ritu Tawde,,
+Toronto,Canada,1793,North America,3.0,4529.53,Olivia Chow,True,Increasing
+San Francisco,United States,1776,North America,0.826079,7193.0,Daniel Lurie,True,Increasing
+Seattle,United States,1851,North America,0.766644,3600.0,Katie Wilson,True,Increasing
+Vatican City,Vatican City,1929,Europe,0.000882,1800.0,Raffaella Petrini,False,
+Rome,Italy,753 BCE,Europe,2.74,2200.0,Roberto Gualtieri,False,Increasing
+Philadelphia,United States,1682,North America,1.574281,4525.94,Cherelle L. Parker,,
+Istanbul,Turkey,660 BCE,Europe,15.754053,2948.0,Ekrem Imamoğlu,True,Increasing
+Shanghai,China,1291,Asia,24.870895,3922.0,Zhu Zhongming,True,Increasing
+Milan,Italy,600 BCE,Europe,1.362863,7502.0,Giuseppe Sala,False,Increasing
+Vancouver,Canada,1886,North America,0.751644,5759.0,Ken Sim,,
+Las Vegas,United States,1905,North America,0.641903,1844.0,Shelley Berkley,,Increasing
+Moscow,Russia,1147,Europe,13.274285,5286.453604141776,Sergei Semyonovich Sobyanin,False,Increasing
+Sydney,Australia,1788,Australia,0.237278,8318.0,Clover Moore,True,Increasing
+Beijing,People's Republic of China,1045 BCE,Asia,21.893095,1334.0,Yin Yong,False,
+Budapest,Hungary,1873,Europe,1.675777,3209.0,Gergely Karácsony,False,
+Dublin,Ireland,841,Europe,0.592713,5084.0,Daryl Barron,False,Increasing
+Bangkok,Thailand,1782,Asia,5.676648,3619.0,Chadchart Sittipunt,False,Increasing
+Manchester,United Kingdom,79,Europe,0.5029,4416.62,Garry Bridges,False,Increasing
+Madrid,Spain,865,Europe,3.50673,5802.0,José Luis Martínez-Almeida Navasqüés,False,Increasing
+Seoul,South Korea,18 BCE,Asia,9.668465,15391.0,Oh Se-hoon,False,Increasing
+Rio de Janeiro,Brazil,1565,South America,6.730729,5174.6,Eduardo Cavaliere,True,Increasing
+Kuala Lumpur,Malaysia,1857,Asia,2.111536,8689.0,Datuk Fadlun Mak Ujud,False,Increasing
+Buenos Aires,Argentina,1536,South America,3.121707,15355.0,Jorge Macri,False,Stable
+Cape Town,South Africa,1652,Africa,4.9743,1763.0,Geordin Hill-Lewis,False,
+Adelaide,Australia,1836,Australia,1.469163,1921.0,Jane Lomax-Smith,,Increasing
+Kyoto,Japan,794,Asia,1.448964,1727.0,Koji Matsui,,Decreasing
+Osaka,Japan,1889,,2.81749,12495.0,Hideyuki Yokoyama,,Decreasing
+Ulaanbaatar,Mongolia,1639,Asia,1.683369,358.0,B. Purevdagva,False,Increasing
+Lima,Peru,1535,South America,8.486866,3922.0,Renzo Reggiardo,False,Increasing
+Durban,South Africa,1835,Africa,0.595,2634.0,Cyril Xaba,,Increasing
+Antananarivo,Madagascar,1625,Africa,1.349501,8579.0,Fenoherintsoa Ralambomanana,False,Increasing
+Dundee,United Kingdom,11th century,Europe,0.150455,2506.0,Mark Flynn,,Increasing
+Sendai,Japan,1600,Asia,1.061177,1395.0,Kazuko Kori,False,Decreasing
+Paris (Texas),United States,1844,North America,0.025205,249.69,Mihir Pankaj,False,Increasing
+Toowoomba,Australia,1849,Oceania,0.1073,227.0,Geoff McDonald,False,Increasing
+Berlin (New Hampshire),United States,1771,North America,0.009527,59.4597,Robert Cone,,Increasing
+Milan (Tennessee),United States,1858,North America,0.008409,362.0,Billy Warren Beasley,,

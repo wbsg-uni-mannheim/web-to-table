@@ -230,9 +230,23 @@ class ReputationScorer:
 
         out: Dict[str, Optional[float]] = {}
         for r in payload.get("results", []):
-            domain = r.get("domain")
+            domain = (r.get("domain") or "").lower()
             if not domain:
                 continue
             found = bool(r.get("found", False))
-            out[domain] = (r.get("open_page_rank", 0) / 10.0) if found else None
+            try:
+                score = float(r.get("open_page_rank") or 0) / 10.0 if found else None
+            except (TypeError, ValueError):
+                continue  # transient miss, not cached
+            out[domain] = score
+            # API reduces subdomains to the registered domain and lists the
+            # original hosts under "hosts" -- key each host by the DOMAIN score
+            # (domain-level reputation by design; host scores penalize small
+            # subdomains).
+            for h in r.get("hosts") or []:
+                host = (h.get("host") or "").lower()
+                if host.startswith("www."):
+                    host = host[4:]
+                if host:
+                    out[host] = score
         return out

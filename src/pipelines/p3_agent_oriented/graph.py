@@ -153,8 +153,9 @@ def build_p3_graph(
         )
         urls = [r.url for r in retrieval.results if r.url]
 
-        if retrieval.error:
-            match_result, extraction = _null_match_and_extraction(attr_keys, retrieval.error)
+        if retrieval.error or retrieval.is_empty:
+            match_result, extraction = _null_match_and_extraction(
+                attr_keys, retrieval.error or "No sources retrieved.")
         else:
             context = format_context_for_prompt(retrieval, top_k=top_k_context)
             source_index = build_source_index(retrieval, top_k=top_k_context)
@@ -186,6 +187,7 @@ def build_p3_graph(
                 source_index=source_index,
                 few_shot=get_few_shot_entity(entity_type),
                 call_id=f"{entity.name}::t{turn_index}::extraction",   # <-- add
+                reuse_cached_prefix=(not match_result.error and matched_context is context),
             )
 
         # Mutating `memory` here (not returning it) is deliberate: it's
@@ -281,7 +283,7 @@ def build_p3_graph(
             # memory_snippet=attr_mem.snippet(),
             # excluded_domains_block=excluded_domains_block,
         )
-        query = qgen.query or f"{entity.display_name()} {attr.name}"  # last-resort fallback
+        query = qgen.query or f"{entity.display_name} {attr.name}"  # last-resort fallback
 
         qgen_call = StageCall(
             call_id=f"{entity.name}::t{turn_index}::query_generation",
@@ -306,8 +308,9 @@ def build_p3_graph(
         )
         urls = [r.url for r in retrieval.results if r.url]
 
-        if retrieval.error:
-            match_result, extraction = _null_match_and_extraction([attr_key], retrieval.error)
+        if retrieval.error or retrieval.is_empty:
+            match_result, extraction = _null_match_and_extraction(
+                [attr_key], retrieval.error or "No sources retrieved.")
         else:
             context = format_context_for_prompt(retrieval, top_k=top_k_context)
             source_index = build_source_index(retrieval, top_k=top_k_context)
@@ -340,6 +343,7 @@ def build_p3_graph(
                 source_index=source_index,
                 few_shot=get_few_shot_cell(attr.attr_type),
                 call_id=f"{entity.name}::t{turn_index}::extraction",   # <-- add
+                reuse_cached_prefix=(not match_result.error and matched_context is context),
             )
 
         memory.record_cell_turn(attr_key, query, extraction.attributes.get(attr_key, []), urls)

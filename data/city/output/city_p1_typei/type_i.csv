@@ -1,0 +1,51 @@
+entity,country,founding year,continent,population,population density,mayor,population exceeds national capital,country gdp per capita trend 2025-2026
+New York,United States,1624,North America,8.584629,8258.0,Zohran Kwame Mamdani,,Increasing
+Singapore,Singapore,1819,Asia,5.917348,8646.8,,False,Increasing
+Hong Kong,China,1841,Asia,7.373959,6713.9,John Lee,True,Increasing
+London,United Kingdom,43,Europe,9.122909,5483.0,Sadiq Khan,False,
+Los Angeles,United States,1781,North America,3.869089,2997.0,Karen Bass,,
+Monaco,Monaco,1215,Europe,0.0389,18333.0,Georges Marsan,False,
+Dubai,United Arab Emirates,1833,Asia,4.807185,108285.71,Mohammed bin Rashid Al Maktoum,True,
+Chicago,United States,1837,North America,2.731585,4594.62,Brandon Johnson,,Increasing
+Tokyo,Japan,1603,Asia,14.301986,6486.880551,Yuriko Koike,False,Increasing
+Paris,France,250 BCE,Europe,2.047602,19443.0,Emmanuel Grégoire,False,Increasing
+Berlin,Germany,1237,Europe,3.917196,4395.91,Kai Wegner,False,
+Toronto,Canada,1793,North America,>3,4529.53,Olivia Chow,True,Increasing
+Mumbai,India,1507,Asia,20.385414,25563.0,Ritu Tawde,True,
+San Francisco,United States,1776,North America,0.826079,6867.0,Daniel Lurie,,Increasing
+Vatican City,Vatican City,1929,Europe,0.000507,1151.0,Raffaella Petrini,False,
+Rome,Italy,753 BCE,Europe,2.74,2130.94,Roberto Gualtieri,False,Increasing
+Seattle,United States,1851,North America,0.784777,3470.67,Katie B. Wilson,,
+Istanbul,Turkey,667 BCE,Europe,15.754053,2913.0,Ekrem İmamoğlu,True,
+Shanghai,China,1292,Asia,24.870895,4343.0,Zhu Zhongming,True,
+"Washington, D.C.",United States,1790,North America,0.693645,3718.935991,Muriel Bowser,False,
+Philadelphia,United States,1682,North America,1.574281,4608.52,Cherelle L. Parker,True,
+Vancouver,Canada,1886,North America,0.694509,5759.0,Ken Sim,,Increasing
+Milan,Italy,600 BCE,Europe,1.362863,7498.15,Giuseppe Sala,False,
+Las Vegas,United States,1905,North America,0.679817,1849.74,Shelley Berkley,,
+Moscow,Russia,1147,Europe,13.3,4978.0,Sergei Semyonovich Sobyanin,False,Decreasing
+Sydney,Australia,1788,Oceania,0.237278,8887.0,Clover Moore,,
+Beijing,China,1264,Asia,21.912414,1330.0,Yin Yong,False,
+Budapest,Hungary,1873,Europe,1.675777,3209.25,Gergely Karácsony,False,
+Dublin,Ireland,841,Europe,1.5977,5046.0,Daryl Barron,False,Decreasing
+Bangkok,Thailand,1782,Asia,5.422567,3477.3,Chadchart Sittipunt,False,Increasing
+Manchester,United Kingdom,79,Europe,0.562893,4922.42,,,
+Madrid,Spain,865,Europe,3.497277,5653.0,José Luis Martínez-Almeida Navasqüés,False,
+Seoul,South Korea,18 BCE,Asia,9.289813,17000.0,Oh Se-hoon,False,Increasing
+Rio de Janeiro,Brazil,1565,South America,6.731133,5174.6,Eduardo Cavaliere Gonçalves Pinto,True,Increasing
+Kuala Lumpur,Malaysia,1859,Asia,2.1,8574.0,Fadlun Mak Ujud,False,Increasing
+Buenos Aires,Argentina,1536,South America,3.006,15378.0,Jorge Macri,False,Stable
+Cape Town,South Africa,1652,Africa,4.772846,1944.35,Geordin Hill-Lewis,False,
+Osaka,Japan,1889,Asia,2.81749,12495.0,Hideyuki Yokoyama,,Increasing
+Adelaide,Australia,1836,Oceania,1.58,1296.0,Jane Lomax-Smith,,Stable
+Kyoto,Japan,794,Asia,1.431713,1723.0,Koji Matsui,,
+Ulaanbaatar,Mongolia,1639,Asia,1.405,179.6,Byaruuzanyn Pürevdagva,False,
+Lima,Peru,1535,South America,7.7,3922.0,Renzo Andres Reggiardo Barreto,False,Increasing
+Durban,South Africa,1835,Africa,3.721021,1502.0,Cyril Xaba,True,
+Antananarivo,Madagascar,1625,Africa,1.275207,14490.99,Fenoherintsoa Ralambomanana,False,Increasing
+Dundee,United Kingdom,1191,Europe,0.14988,2200.78,Mark Flynn,,
+Sendai,Japan,1600,Asia,1.096225,,Kazuko Kori,,Stable
+Paris (Texas),United States,1844,,0.025205,276.5,Mihir Pankaj,,
+Toowoomba,Australia,1860,Oceania,0.173,230.0,Geoff McDonald,False,
+Berlin (New Hampshire),United States,1771,North America,0.009473,59.46,Robert Cone,,
+Milan (Tennessee),United States,1858,North America,0.00849,353.67,B. W. Beasley,,

@@ -1,0 +1,15 @@
+{
+  "table_title": "athlete",
+  "entity_type": "athlete",
+  "entities": [
+    {
+      "name": "Alysa Liu",
+      "values": {
+        "represented_country": "USA",
+        "olympic_appearances": 2,
+        "medals_won": 2,
+        "medal_change_since_previous_olympics": 2
+      }
+    }
+  ]
+}

@@ -1,6 +1,5 @@
 node_modules/
 scratch/
-results/
 ground_truth_building/
 archive/
 .env
@@ -10,4 +9,3 @@ archive/
 .pytest_cache/
 __pycache__/
 dist/
-data/

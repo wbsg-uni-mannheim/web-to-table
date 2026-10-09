@@ -23,8 +23,9 @@ the first point where evidence is missing or never became usable:
   4. A source matched, but extraction produced zero candidates
      -> extraction_failure. Evidence reached extraction and never became
      a candidate.
-  5. At least one candidate existed, but the final assembled cell is still
-     wrong/null/hallucinated -> fusion_failure. Deliberate catch-all: a
+  5. at least one candidate existed and one matched GT, but the final cell 
+     is still wrong → fusion_failure; candidates existed but none matched 
+     GT → extraction_failure. Deliberate catch-all: a
      candidate surviving to this point could still be wrong for several
      distinct reasons (never had the correct value at all, correct value
      present but not selected, resolver misapplied a correct consensus) --
@@ -86,18 +87,35 @@ def _entity_matched(run: RunArtifact, cell: CellReport) -> Optional[bool]:
     return any(c.error or any(sm.match_status in ("match", "no_signal") for sm in c.source_matches) for c in em)
 
 
-def attribute_failure(run: RunArtifact, cell: CellReport) -> str:
+def attribute_failure(
+    run: RunArtifact,
+    cell: CellReport,
+    *,
+    gt_value=None,
+    has_gt: bool = False,
+    attr_type: str = "unknown",
+    fusion_resolver: Optional[str] = None,
+    match_config: Optional[MatchConfig] = None,
+) -> str:
     if cell.null_reason and "fusion_contract_violation" in cell.null_reason:
         return "fusion_failure"
     if cell.candidates:  # candidates prove retrieval + matching passed
-        return "fusion_failure"
+        if not has_gt or gt_value is None:  # hallucination: a value was extracted that shouldn't exist
+            return "extraction_failure"
+        cfg = match_config or MatchConfig()
+        correct_present = any(
+            values_match(c.value, gt_value, attr_type=attr_type, attr_key=cell.attr_key,
+                         fusion_resolver=fusion_resolver, config=cfg)
+            for c in cell.candidates if c.value is not None
+        )
+        # correct value reached fusion but wasn't chosen -> fusion; never extracted -> extraction
+        return "fusion_failure" if correct_present else "extraction_failure"
 
     had_evidence = _retrieval_had_evidence(run, cell)
     if had_evidence is None:
         return "unattributed"
     if not had_evidence:
         return "retrieval_failure"
-
     matched = _entity_matched(run, cell)
     if matched is None:
         return "unattributed"
@@ -163,7 +181,8 @@ def compute_stage_attribution(
         if not _is_failing_cell(cell, gt_value, has_gt, attr_type, fusion_resolver, match_config):
             continue
         total += 1
-        counts[attribute_failure(run, cell)] += 1
+        counts[attribute_failure(run, cell, gt_value=gt_value, has_gt=has_gt, attr_type=attr_type,
+                           fusion_resolver=fusion_resolver, match_config=match_config)] += 1
     info = run.trace.run_info
     return StageAttributionResult(dataset=info.dataset, pipeline=info.pipeline, counts=dict(counts), total_failures=total)
 
@@ -220,12 +239,16 @@ def stratified_stage_attribution(
         }
         fusion_resolver = fusion_resolver_for(schema, cell.attr_key)
         is_failing = _is_failing_cell(cell, gt_value, has_gt, ctx["attr_type"], fusion_resolver, match_config)
+        stage = attribute_failure(
+            run, cell, gt_value=gt_value, has_gt=has_gt, attr_type=ctx["attr_type"],
+            fusion_resolver=fusion_resolver, match_config=match_config,
+        ) if is_failing else None
         for dim in dimensions:
             v = ctx[dim]
             n_total[dim][v] += 1
             if is_failing:
                 n_failed[dim][v] += 1
-                stage_counts[dim][v][attribute_failure(run, cell)] += 1
+                stage_counts[dim][v][stage] += 1
 
     rows = []
     for dim in dimensions:
@@ -243,4 +266,44 @@ def stratified_stage_attribution(
                 row[stage] = n
                 row[f"{stage}_pct"] = (n / failed) if failed else None
             rows.append(row)
+    return rows
+
+
+def entity_matching_stats(run: RunArtifact, gt: Optional[DatasetGroundTruth] = None) -> List[dict]:
+    """Per (dimension, value): sources judged by entity matching and how many were dropped (conflict)."""
+    calls = run.calls()
+    if calls is None:
+        return []
+    stats: Dict[tuple, Counter] = defaultdict(Counter)
+    for c in calls.values():
+        if c.stage != "entity_match":
+            continue
+        ent = gt.entities.get(c.entity_name) if gt else None
+        n_conf = sum(sm.match_status == "conflict" for sm in c.source_matches)
+        for key in (("all", "all"),
+                    ("coverage", ent.meta.get("coverage") if ent else None),
+                    ("query_mode", c.query_mode or "none")):
+            s = stats[key]
+            s["n_calls"] += 1
+            if c.error:
+                s["n_call_errors"] += 1
+                continue
+            s["n_sources"] += len(c.source_matches)
+            s["n_match"] += sum(sm.match_status == "match" for sm in c.source_matches)
+            s["n_no_signal"] += sum(sm.match_status == "no_signal" for sm in c.source_matches)
+            s["n_conflict"] += n_conf
+            s["n_calls_any_dropped"] += int(n_conf > 0)
+            s["n_calls_all_dropped"] += int(bool(c.source_matches) and n_conf == len(c.source_matches))
+    rows = []
+    for (dim, val), s in stats.items():
+        ok_calls = s["n_calls"] - s["n_call_errors"]
+        rows.append({
+            "dataset": run.dataset, "pipeline": run.pipeline,
+            "input_mode": str(run.trace.run_info.input_mode),
+            "dimension": dim, "value": val,
+            **{k: s[k] for k in ("n_calls", "n_call_errors", "n_sources", "n_match", "n_no_signal",
+                                 "n_conflict", "n_calls_any_dropped", "n_calls_all_dropped")},
+            "source_drop_rate": s["n_conflict"] / s["n_sources"] if s["n_sources"] else None,
+            "calls_any_dropped_rate": s["n_calls_any_dropped"] / ok_calls if ok_calls else None,
+        })
     return rows

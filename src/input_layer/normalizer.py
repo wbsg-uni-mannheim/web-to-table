@@ -59,6 +59,8 @@ def _coerce_attribute(raw: str | dict) -> AttributeSchema:
     unit            = str(raw.get("unit", "")).strip()
     fusion_resolver = raw.get("fusion_resolver")
     difficulty      = raw.get("difficulty")
+    fusion_resolver = str(fusion_resolver).strip().lower() if fusion_resolver is not None else None
+    difficulty      = str(difficulty).strip().lower() if difficulty is not None else None
 
     return AttributeSchema(
         name=name,

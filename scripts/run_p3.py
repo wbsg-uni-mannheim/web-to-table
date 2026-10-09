@@ -72,7 +72,7 @@ def _parse_args() -> argparse.Namespace:
                    help="Input filename under data/<dataset>/input/ (e.g. berlin_type_i.json).")
     p.add_argument("--output", required=True,
                    help="Output filename stem, written as "
-                        "data/<dataset>/output/<dataset>_p3_<date>/<output>.json "
+                        "data/<dataset>/output/<dataset>_p3_<typei|typeii>/<output>.json "
                         "and .csv. Any extension you pass is stripped.")
 
     p.add_argument("--task-name", default="p3_agent_oriented_run")
@@ -117,6 +117,9 @@ def _git_commit() -> str:
 def main() -> None:
     args = _parse_args()
 
+    if args.provider == "openai" and not args.prompt_cache_key:
+        args.prompt_cache_key = f"{args.dataset}_{PIPELINE_LABEL}"
+
     # --- Validate API keys ---
     if not args.exa_key:
         logger.error("No Exa API key. Pass --exa-key or set EXA_API_KEY.")
@@ -152,23 +155,25 @@ def main() -> None:
         logger.error("Schema file not found: %s", schema_path)
         sys.exit(1)
 
-    run_date     = datetime.now(timezone.utc).strftime("%d%m%Y")
-    run_dir_name = f"{args.dataset}_p3_{run_date}"
-    output_dir   = Path("data") / args.dataset / "output" / run_dir_name
-    output_dir.mkdir(parents=True, exist_ok=True)
-    stem = Path(args.output).stem
-
     # ------------------------------------------------------------------ #
     # 1. Load TableSpec
     # ------------------------------------------------------------------ #
     logger.info("=== Step 1: Loading input ===")
     from input_layer.json_loader import from_json_file
+    from input_layer.models import InputMode
 
     spec = from_json_file(input_path, schema_source=schema_path)
     logger.info(
         "TableSpec loaded | title=%r | entity_type=%r | shape=%s | cells_to_fill=%d",
         spec.table_title, spec.entity_type, spec.shape, len(spec.cells_to_fill()),
     )
+
+    mode_tag   = "typeii" if spec.input_mode == InputMode.PARTIAL_TABLE else "typei"
+    output_dir = Path("data") / args.dataset / "output" / f"{args.dataset}_p3_{mode_tag}"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    stem = Path(args.output).stem
+    if (output_dir / f"{stem}.json").exists():
+        logger.warning("Overwriting existing run: %s", output_dir / f"{stem}.json")
 
     # ------------------------------------------------------------------ #
     # 2. Construct the retriever only — no upfront retrieval pass.
@@ -246,12 +251,7 @@ def main() -> None:
     # across P1/P2/P3.
     # ------------------------------------------------------------------ #
     logger.info("=== Step 4: Output Layer (fusion + assembly) ===")
-    from output_layer import assemble, to_dataframe, canonicalize_candidates
-
-    cbe = {
-        entity_name: canonicalize_candidates(spec.attributes, per_entity)
-        for entity_name, per_entity in cbe.items()
-    }
+    from output_layer import assemble, to_dataframe
 
     assembled_table = assemble(
         spec,

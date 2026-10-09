@@ -30,7 +30,7 @@ fusion internally and produces one AssembledTable ready for a run trace.
 """
 
 from .assembler import assemble, to_value_table, CandidatesByEntity
-from .caster import cast_value, canonicalize_candidates
+from .caster import cast_value
 from .fusion import (
     FusionRunner,
     resolver_name_for,
@@ -67,7 +67,6 @@ __all__ = [
     "CandidatesByEntity",
     # Casting
     "cast_value",
-    "canonicalize_candidates",
     # Fusion
     "FusionRunner",
     "KNOWN_RESOLVERS",

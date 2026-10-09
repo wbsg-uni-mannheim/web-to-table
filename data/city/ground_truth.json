@@ -2,7 +2,7 @@
   "New York": {
     "country": "United States",
     "founding_year": "1624",
-    "continent": "North America|Americas",
+    "continent": "North America",
     "population": 8.80419,
     "population_density": 10987,
     "mayor": "Zohran Mamdani|Zohran Kwame Mamdani",
@@ -16,7 +16,7 @@
     "continent": "Asia",
     "population": 6.21,
     "population_density": 8158,
-    "mayor": "Lawrence Wong",
+    "mayor": "Lawrence Wong|Lawrence Wong Shyun Tsai",
     "population_exceeds_national_capital": false,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "head"
@@ -34,7 +34,7 @@
   },
   "London": {
     "country": "United Kingdom",
-    "founding_year": "47",
+    "founding_year": "43|47",
     "continent": "Europe",
     "population": 9.18,
     "population_density": 5598,
@@ -46,7 +46,7 @@
   "Washington, D.C.": {
     "country": "United States",
     "founding_year": "1790",
-    "continent": "North America|Americas",
+    "continent": "North America",
     "population": 0.696,
     "population_density": 3934,
     "mayor": "Muriel Bowser",
@@ -57,10 +57,10 @@
   "Los Angeles": {
     "country": "United States",
     "founding_year": "1781",
-    "continent": "North America|Americas",
+    "continent": "North America",
     "population": 3.898747,
     "population_density": 3170,
-    "mayor": "Karen Bass",
+    "mayor": "Karen Bass|Karen Ruth Bass",
     "population_exceeds_national_capital": true,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "head"
@@ -82,7 +82,7 @@
     "continent": "Asia",
     "population": 4.807185,
     "population_density": 3224,
-    "mayor": "Mohammed bin Rashid Al Maktoum",
+    "mayor": "Mohammed bin Rashid Al Maktoum|Mohammed bin Rashid",
     "population_exceeds_national_capital": true,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "head"
@@ -90,7 +90,7 @@
   "Chicago": {
     "country": "United States",
     "founding_year": "1837",
-    "continent": "North America|Americas",
+    "continent": "North America",
     "population": 2.746388,
     "population_density": 4529,
     "mayor": "Brandon Johnson",
@@ -104,9 +104,9 @@
     "continent": "Asia",
     "population": 9.733276,
     "population_density": 15363,
-    "mayor": "Koike Yuriko",
+    "mayor": "Koike Yuriko|Yuriko Koike",
     "population_exceeds_national_capital": false,
-    "country_gdp_per_capita_trend_2025_2026": "Stable",
+    "country_gdp_per_capita_trend_2025_2026": "Decreasing",
     "coverage": "head"
   },
   "Paris": {
@@ -122,7 +122,7 @@
   },
   "Berlin": {
     "country": "Germany",
-    "founding_year": "1237",
+    "founding_year": "1237|1244",
     "continent": "Europe",
     "population": 3.913644,
     "population_density": 4392,
@@ -137,7 +137,7 @@
     "continent": "Asia",
     "population": 12.6,
     "population_density": 20620,
-    "mayor": "Ritu Tawde",
+    "mayor": "Ritu Rajesh Tawde|Ritu Tawde",
     "population_exceeds_national_capital": true,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "head"
@@ -145,7 +145,7 @@
   "Toronto": {
     "country": "Canada",
     "founding_year": "1793|1834",
-    "continent": "North America|Americas",
+    "continent": "North America",
     "population": 3.03,
     "population_density": 4427,
     "mayor": "Olivia Chow",
@@ -156,7 +156,7 @@
   "San Francisco": {
     "country": "United States",
     "founding_year": "1776",
-    "continent": "North America|Americas",
+    "continent": "North America",
     "population": 0.808988,
     "population_density": 7193,
     "mayor": "Daniel Lurie",
@@ -167,10 +167,10 @@
   "Seattle": {
     "country": "United States",
     "founding_year": "1851",
-    "continent": "North America|Americas",
+    "continent": "North America",
     "population": 0.737015,
     "population_density": 3600,
-    "mayor": "Katie Wilson",
+    "mayor": "Katie Wilson|Katie B. Wilson",
     "population_exceeds_national_capital": true,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "head"
@@ -200,17 +200,17 @@
   "Philadelphia": {
     "country": "United States",
     "founding_year": "1682",
-    "continent": "North America|Americas",
+    "continent": "North America",
     "population": 1.603797,
     "population_density": 4339,
-    "mayor": "Cherelle Parker",
+    "mayor": "Cherelle Parker|Cherelle L. Parker",
     "population_exceeds_national_capital": true,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "middle"
   },
   "Istanbul": {
     "country": "Turkey",
-    "founding_year": "660 BCE",
+    "founding_year": "660 BCE|330",
     "continent": "Europe|Asia",
     "population": 15.655924,
     "population_density": 2930,
@@ -221,7 +221,7 @@
   },
   "Shanghai": {
     "country": "People's Republic of China|China",
-    "founding_year": "1291|1292",
+    "founding_year": "746|1291|1292",
     "continent": "Asia",
     "population": 24.870895,
     "population_density": 3922,
@@ -244,7 +244,7 @@
   "Vancouver": {
     "country": "Canada",
     "founding_year": "1886",
-    "continent": "North America|Americas",
+    "continent": "North America",
     "population": 0.751644,
     "population_density": 6526,
     "mayor": "Ken Sim",
@@ -255,7 +255,7 @@
   "Las Vegas": {
     "country": "United States",
     "founding_year": "1905",
-    "continent": "North America|Americas",
+    "continent": "North America",
     "population": 0.641903,
     "population_density": 1844,
     "mayor": "Shelley Berkley",
@@ -269,7 +269,7 @@
     "continent": "Europe",
     "population": 13.274285,
     "population_density": 5181,
-    "mayor": "Sergey Sobyanin",
+    "mayor": "Sergey Sobyanin|Sergei Sobyanin|Sergei Semyonovich Sobyanin",
     "population_exceeds_national_capital": false,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "middle"
@@ -277,11 +277,11 @@
   "Sydney": {
     "country": "Australia",
     "founding_year": "1788",
-    "continent": "Australia",
+    "continent": "Oceania",
     "population": 0.222106,
     "population_density": 8318,
     "mayor": "Clover Moore",
-    "population_exceeds_national_capital": true,
+    "population_exceeds_national_capital": false,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "middle"
   },
@@ -298,7 +298,7 @@
   },
   "Budapest": {
     "country": "Hungary",
-    "founding_year": "1873",
+    "founding_year": "41|1873",
     "continent": "Europe",
     "population": 1.685209,
     "population_density": 3209,
@@ -326,12 +326,12 @@
     "population_density": 3619,
     "mayor": "Chadchart Sittipunt",
     "population_exceeds_national_capital": false,
-    "country_gdp_per_capita_trend_2025_2026": "Stable",
+    "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "middle"
   },
   "Manchester": {
     "country": "United Kingdom",
-    "founding_year": "1301",
+    "founding_year": "79|1301",
     "continent": "Europe",
     "population": 0.547627,
     "population_density": 4737,
@@ -346,14 +346,14 @@
     "continent": "Europe",
     "population": 3.50673,
     "population_density": 5802,
-    "mayor": "Jos\u00e9 Luis Mart\u00ednez-Almeida",
+    "mayor": "José Luis Martínez-Almeida|José Luis Martínez-Almeida Navasqüés",
     "population_exceeds_national_capital": false,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "middle"
   },
   "Seoul": {
     "country": "South Korea",
-    "founding_year": "18 BCE",
+    "founding_year": "18 BCE|1395",
     "continent": "Asia",
     "population": 9.668465,
     "population_density": 15974,
@@ -365,10 +365,10 @@
   "Rio de Janeiro": {
     "country": "Brazil",
     "founding_year": "1565",
-    "continent": "South America|Americas",
+    "continent": "South America",
     "population": 6.730729,
     "population_density": 5342,
-    "mayor": "Eduardo Cavaliere",
+    "mayor": "Eduardo Cavaliere|Eduardo Cavaliere Gonçalves Pinto",
     "population_exceeds_national_capital": true,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "middle"
@@ -377,9 +377,9 @@
     "country": "Malaysia",
     "founding_year": "1857",
     "continent": "Asia",
-    "population": 9.00028,
+    "population": 2.111536,
     "population_density": 8689,
-    "mayor": "Datuk Fadlun Mak Ujud",
+    "mayor": "Fadlun Mak Ujud",
     "population_exceeds_national_capital": false,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "middle"
@@ -387,7 +387,7 @@
   "Buenos Aires": {
     "country": "Argentina",
     "founding_year": "1580",
-    "continent": "South America|Americas",
+    "continent": "South America",
     "population": 3.121707,
     "population_density": 15355,
     "mayor": "Jorge Macri",
@@ -409,7 +409,7 @@
   "Adelaide": {
     "country": "Australia",
     "founding_year": "1836",
-    "continent": "Australia",
+    "continent": "Oceania",
     "population": 0.029906,
     "population_density": 1921,
     "mayor": "Jane Lomax-Smith",
@@ -425,7 +425,7 @@
     "population_density": 1750,
     "mayor": "Koji Matsui",
     "population_exceeds_national_capital": false,
-    "country_gdp_per_capita_trend_2025_2026": "Stable",
+    "country_gdp_per_capita_trend_2025_2026": "Decreasing",
     "coverage": "middle"
   },
   "Osaka": {
@@ -436,7 +436,7 @@
     "population_density": 12558,
     "mayor": "Hideyuki Yokoyama",
     "population_exceeds_national_capital": false,
-    "country_gdp_per_capita_trend_2025_2026": "Stable",
+    "country_gdp_per_capita_trend_2025_2026": "Decreasing",
     "coverage": "middle"
   },
   "Ulaanbaatar": {
@@ -445,7 +445,7 @@
     "continent": "Asia",
     "population": 1.682636,
     "population_density": 358,
-    "mayor": "Byaruuzanyn Pürevdagva",
+    "mayor": "Byaruuzanyn Pürevdagva|B. Purevdagva",
     "population_exceeds_national_capital": false,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "tail"
@@ -453,10 +453,10 @@
   "Lima": {
     "country": "Peru",
     "founding_year": "1535",
-    "continent": "South America|Americas",
+    "continent": "South America",
     "population": 9.60,
     "population_density": 3592,
-    "mayor": "Renzo Reggiardo",
+    "mayor": "Renzo Reggiardo|Renzo Andres Reggiardo Barreto",
     "population_exceeds_national_capital": false,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "tail"
@@ -467,14 +467,14 @@
     "continent": "Africa",
     "population": 0.595061,
     "population_density": 2634,
-    "mayor": "Vusumuzi Cyril Xaba|Cyril Xaba",
+    "mayor": "Vusumuzi Cyril Xaba|Cyril Vusumuzi Xaba|Cyril Xaba",
     "population_exceeds_national_capital": false,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "tail"
   },
   "Antananarivo": {
     "country": "Madagascar",
-    "founding_year": "1625",
+    "founding_year": "1610|1625",
     "continent": "Africa",
     "population": 2.567094,
     "population_density": 29712,
@@ -485,7 +485,7 @@
   },
   "Dundee": {
     "country": "United Kingdom",
-    "founding_year": "11th century",
+    "founding_year": "1191",
     "continent": "Europe",
     "population": 0.150455,
     "population_density": 2506,
@@ -500,15 +500,15 @@
     "continent": "Asia",
     "population": 1.061177,
     "population_density": 1395,
-    "mayor": "Kazuko Kori",
+    "mayor": "Kazuko Kori|Kazuko Kōri",
     "population_exceeds_national_capital": false,
-    "country_gdp_per_capita_trend_2025_2026": "Stable",
+    "country_gdp_per_capita_trend_2025_2026": "Decreasing",
     "coverage": "tail"
   },
-  "Paris, Texas": {
+  "Paris (Texas)": {
     "country": "United States",
-    "founding_year": "1845",
-    "continent": "North America|Americas",
+    "founding_year": "1844|1845",
+    "continent": "North America",
     "population": 0.025351,
     "population_density": 278,
     "mayor": "Mihir Pankaj",
@@ -518,8 +518,8 @@
   },
   "Toowoomba": {
     "country": "Australia",
-    "founding_year": "1849",
-    "continent": "Australia",
+    "founding_year": "1849|1904",
+    "continent": "Oceania",
     "population": 0.112978,
     "population_density": 227,
     "mayor": "Geoff McDonald",
@@ -530,7 +530,7 @@
   "Berlin (New Hampshire)": {
     "country": "United States",
     "founding_year": "1771|1829|1897",
-    "continent": "North America|Americas",
+    "continent": "North America",
     "population": 0.009527,
     "population_density": 60,
     "mayor": "Robert Cone",
@@ -540,11 +540,11 @@
   },
   "Milan (Tennessee)": {
     "country": "United States",
-    "founding_year": "1858",
-    "continent": "North America|Americas",
+    "founding_year": "1858|1866",
+    "continent": "North America",
     "population": 0.008409,
     "population_density": 362,
-    "mayor": "Billy Warren Beasley|B.W. Beasley",
+    "mayor": "Billy Warren Beasley|B.W. Beasley|B. W. Beasley",
     "population_exceeds_national_capital": false,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "tail"

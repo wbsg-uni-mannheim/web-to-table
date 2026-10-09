@@ -46,8 +46,12 @@ class AttributeMemory:
     seen_urls: Set[str] = field(default_factory=set)
 
     def add_candidates(self, new_candidates: List[CandidateValue]) -> None:
-        self.candidates.extend(new_candidates)
-        self.seen_urls.update(c.source_url for c in new_candidates if c.source_url)  # NEW
+        real = [
+            c for c in new_candidates
+            if c.value is not None and not (isinstance(c.value, str) and not c.value.strip())
+        ]
+        self.candidates.extend(real)
+        self.seen_urls.update(c.source_url for c in real if c.source_url)
 
     def queries_tried_block(self) -> str:
         """Cell-level queries already tried for this attribute, for the query-gen prompt."""

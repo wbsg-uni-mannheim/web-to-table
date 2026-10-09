@@ -13,8 +13,29 @@ it would either duplicate or force pipeline-to-pipeline imports.
 from __future__ import annotations
 
 from typing import Dict, List
+from langchain_core.messages import HumanMessage
 
 from input_layer.models import AttributeSchema, Entity
+
+
+SHARED_PREFIX_TEMPLATE = """\
+## Entity
+Name: {entity_name}
+Type: {entity_type}
+
+## Known values
+{prefilled_block}
+
+## Retrieved sources
+{context}
+"""
+
+def build_cached_messages(prefix: str, suffix: str, *, breakpoint: bool) -> list:
+    """Prefix block gets the cache breakpoint; suffix (task) is never cached."""
+    prefix_block = {"type": "text", "text": prefix}
+    if breakpoint:
+        prefix_block["prompt_cache_breakpoint"] = {"mode": "explicit"}
+    return [HumanMessage(content=[prefix_block, {"type": "text", "text": suffix}])]
 
 
 def build_schema_block(attributes: List[AttributeSchema]) -> str:

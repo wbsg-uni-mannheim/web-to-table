@@ -63,6 +63,12 @@ _PRICE_PER_M: Dict[str, tuple[float, float, float, float]] = {
 }
 
 
+_EXPLICIT_CACHE_MODELS = {"gpt-6.1-sol"}   # older models reject the cache fields
+
+def supports_explicit_cache(provider: str, model: Optional[str]) -> bool:
+    return provider == "openai" and (model or _DEFAULT_MODELS[provider]) in _EXPLICIT_CACHE_MODELS
+
+
 def estimate_cost(
     model: str,
     input_tokens: int,
@@ -108,7 +114,7 @@ class TokenCountHandler(BaseCallbackHandler):
     def on_llm_end(self, response, **kwargs) -> None:
         llm_output = response.llm_output or {}
         usage = llm_output.get("usage") or llm_output.get("token_usage") or {}
-        logger.info("RAW USAGE DEBUG: llm_output=%r", llm_output) ## delete later
+        # logger.info("RAW USAGE DEBUG: llm_output=%r", llm_output) ## delete later
         self.input_tokens  += int(usage.get("input_tokens")  or usage.get("prompt_tokens")    or 0)
         self.output_tokens += int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
         details = usage.get("prompt_tokens_details") or usage.get("input_tokens_details") or {}
@@ -177,6 +183,7 @@ def build_llm(
     max_tokens: int,
     *,
     prompt_cache_key: Optional[str] = None,
+    explicit_cache: bool = True,
 ):
     """
     prompt_cache_key only applies to OpenAI's automatic prompt caching.
@@ -203,8 +210,14 @@ def build_llm(
         kwargs: dict = {"model": resolved_model, "api_key": resolved_key, "max_tokens": max_tokens}
         if provider == "openrouter":
             kwargs["base_url"] = "https://openrouter.ai/api/v1"
-        if prompt_cache_key and provider == "openai":
-            kwargs["model_kwargs"] = {"prompt_cache_key": prompt_cache_key}
+        if provider == "openai":
+            extra: dict = {}
+            if prompt_cache_key:
+                extra["prompt_cache_key"] = prompt_cache_key
+            if explicit_cache and resolved_model in _EXPLICIT_CACHE_MODELS:
+                extra["prompt_cache_options"] = {"mode": "explicit"}
+            if extra:
+                kwargs["extra_body"] = extra
         return ChatOpenAI(**kwargs)
 
     raise ValueError(f"Unknown provider '{provider}'. Supported: {sorted(_ENV_KEYS)}")

@@ -1,0 +1,6060 @@
+{
+  "Apple iPhone 11": [
+    {
+      "entity_name": "Apple iPhone 11",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 11",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 11",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Samsung Galaxy S22 Ultra 5G SM-S908N": [
+    {
+      "entity_name": "Samsung Galaxy S22 Ultra 5G SM-S908N",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S22 Ultra 5G SM-S908N",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S22 Ultra 5G SM-S908N",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S22 Ultra 5G SM-S908N",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S22 Ultra 5G SM-S908N",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S22 Ultra 5G SM-S908N",
+      "action_kind": "cell_level",
+      "turn_index": 5,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 0,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Apple iPhone 13": [
+    {
+      "entity_name": "Apple iPhone 13",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 13",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 13",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 13",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 13",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Apple iPhone 12 Pro Max": [
+    {
+      "entity_name": "Apple iPhone 12 Pro Max",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 12 Pro Max",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 12 Pro Max",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "gpu": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Apple iPhone 12": [
+    {
+      "entity_name": "Apple iPhone 12",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 12",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 12",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Xiaomi Redmi Note 10 Pro (Global)": [
+    {
+      "entity_name": "Xiaomi Redmi Note 10 Pro (Global)",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Samsung Galaxy S21 Ultra 5G SM-G998B/DS": [
+    {
+      "entity_name": "Samsung Galaxy S21 Ultra 5G SM-G998B/DS",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S21 Ultra 5G SM-G998B/DS",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S21 Ultra 5G SM-G998B/DS",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S21 Ultra 5G SM-G998B/DS",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Samsung Galaxy S21 Ultra 5G SM-G998U": [
+    {
+      "entity_name": "Samsung Galaxy S21 Ultra 5G SM-G998U",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S21 Ultra 5G SM-G998U",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S21 Ultra 5G SM-G998U",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S21 Ultra 5G SM-G998U",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S21 Ultra 5G SM-G998U",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Apple iPhone 13 Pro Max": [
+    {
+      "entity_name": "Apple iPhone 13 Pro Max",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 13 Pro Max",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 13 Pro Max",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 13 Pro Max",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Apple iPhone 11 Pro Max": [
+    {
+      "entity_name": "Apple iPhone 11 Pro Max",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 11 Pro Max",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 11 Pro Max",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Apple iPhone 11 Pro": [
+    {
+      "entity_name": "Apple iPhone 11 Pro",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 11 Pro",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Samsung Galaxy S22 5G SM-S9010": [
+    {
+      "entity_name": "Samsung Galaxy S22 5G SM-S9010",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S22 5G SM-S9010",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Samsung Galaxy S22 5G SM-S901B": [
+    {
+      "entity_name": "Samsung Galaxy S22 5G SM-S901B",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S22 5G SM-S901B",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S22 5G SM-S901B",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S22 5G SM-S901B",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S22 5G SM-S901B",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S22 5G SM-S901B",
+      "action_kind": "cell_level",
+      "turn_index": 5,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 0,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Apple iPhone 12 Pro": [
+    {
+      "entity_name": "Apple iPhone 12 Pro",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 12 Pro",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Apple iPhone 12 mini": [
+    {
+      "entity_name": "Apple iPhone 12 mini",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Samsung Galaxy S21+ 5G SM-G996B/DS": [
+    {
+      "entity_name": "Samsung Galaxy S21+ 5G SM-G996B/DS",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S21+ 5G SM-G996B/DS",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S21+ 5G SM-G996B/DS",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S21+ 5G SM-G996B/DS",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S21+ 5G SM-G996B/DS",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Samsung Galaxy S22+ 5G SM-S906B": [
+    {
+      "entity_name": "Samsung Galaxy S22+ 5G SM-S906B",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S22+ 5G SM-S906B",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Samsung Galaxy S22+ 5G SM-S906B",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Apple iPhone 13 mini": [
+    {
+      "entity_name": "Apple iPhone 13 mini",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 13 mini",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Apple iPhone 13 mini",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Google Pixel 10 Pro": [
+    {
+      "entity_name": "Google Pixel 10 Pro",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Google Pixel 10 Pro",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Google Pixel 10 Pro",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Google Pixel 10 Pro",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Sony Xperia 1 VII": [
+    {
+      "entity_name": "Sony Xperia 1 VII",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Tecno Camon 40": [
+    {
+      "entity_name": "Tecno Camon 40",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Camon 40",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Camon 40",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Camon 40",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Camon 40",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Camon 40",
+      "action_kind": "cell_level",
+      "turn_index": 5,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 0,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Google Pixel 10": [
+    {
+      "entity_name": "Google Pixel 10",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Google Pixel 10",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Google Pixel 10 Pro XL": [
+    {
+      "entity_name": "Google Pixel 10 Pro XL",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Google Pixel 10 Pro XL",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Google Pixel 10 Pro XL",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Google Pixel 10 Pro XL",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Google Pixel 10 Pro XL",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Oppo A6 Pro (China)": [
+    {
+      "entity_name": "Oppo A6 Pro (China)",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oppo A6 Pro (China)",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Xiaomi Redmi Note 10 Pro (China)": [
+    {
+      "entity_name": "Xiaomi Redmi Note 10 Pro (China)",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Xiaomi Redmi Note 10 Pro (China)",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Xiaomi Redmi Note 10 Pro (China)",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Tecno Pova 7 5G": [
+    {
+      "entity_name": "Tecno Pova 7 5G",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Pova 7 5G",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Pova 7 5G",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Asus ROG Phone 8": [
+    {
+      "entity_name": "Asus ROG Phone 8",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Asus ROG Phone 8",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Asus ROG Phone 8",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Asus ROG Phone 8",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Sony Xperia 10 VII": [
+    {
+      "entity_name": "Sony Xperia 10 VII",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Sony Xperia 10 VII",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Asus ROG Phone 9": [
+    {
+      "entity_name": "Asus ROG Phone 9",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Xiaomi Redmi Note 10 Pro (India)": [],
+  "Xiaomi 18 Pro Max": [
+    {
+      "entity_name": "Xiaomi 18 Pro Max",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Xiaomi 18 Pro Max",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Xiaomi 18 Pro Max",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Xiaomi 18 Pro Max",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Tecno Spark 50 4G": [
+    {
+      "entity_name": "Tecno Spark 50 4G",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Spark 50 4G",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Spark 50 4G",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Spark 50 4G",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Spark 50 4G",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Spark 50 4G",
+      "action_kind": "cell_level",
+      "turn_index": 5,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 0,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Oppo A6s 5G (Global)": [
+    {
+      "entity_name": "Oppo A6s 5G (Global)",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oppo A6s 5G (Global)",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oppo A6s 5G (Global)",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oppo A6s 5G (Global)",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Oscal Tiger 12": [
+    {
+      "entity_name": "Oscal Tiger 12",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Oppo A6s Pro 5G (China)": [
+    {
+      "entity_name": "Oppo A6s Pro 5G (China)",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oppo A6s Pro 5G (China)",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oppo A6s Pro 5G (China)",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oppo A6s Pro 5G (China)",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Tecno Pova 8 5G": [
+    {
+      "entity_name": "Tecno Pova 8 5G",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Pova 8 5G",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Pova 8 5G",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Pova 8 5G",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Pova 8 5G",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Tecno Pova 8 5G",
+      "action_kind": "cell_level",
+      "turn_index": 5,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 0,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "HTC Wildfire E5 Plus": [
+    {
+      "entity_name": "HTC Wildfire E5 Plus",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5 Plus",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5 Plus",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5 Plus",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5 Plus",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5 Plus",
+      "action_kind": "cell_level",
+      "turn_index": 5,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 0,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Micromax Vdeo 5": [
+    {
+      "entity_name": "Micromax Vdeo 5",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Micromax Vdeo 5",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Micromax Vdeo 5",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Micromax Vdeo 5",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Micromax Vdeo 5",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Micromax Vdeo 5",
+      "action_kind": "cell_level",
+      "turn_index": 5,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 0,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "HTC Wildfire E5 Life": [
+    {
+      "entity_name": "HTC Wildfire E5 Life",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5 Life",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5 Life",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5 Life",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5 Life",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Umidigi G9 5G": [
+    {
+      "entity_name": "Umidigi G9 5G",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Umidigi G9 5G",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Umidigi G9 5G",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Umidigi G9 5G",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Oscal Tiger 10": [
+    {
+      "entity_name": "Oscal Tiger 10",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Meizu Mblu 22": [
+    {
+      "entity_name": "Meizu Mblu 22",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Meizu Mblu 22",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "HTC Wildfire E5": [
+    {
+      "entity_name": "HTC Wildfire E5",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "HTC Wildfire E5",
+      "action_kind": "cell_level",
+      "turn_index": 5,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 0,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Ulefone Armor 34": [
+    {
+      "entity_name": "Ulefone Armor 34",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Huawei nova 16": [
+    {
+      "entity_name": "Huawei nova 16",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Huawei nova 16",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Huawei nova 16",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Huawei nova 16",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Coolpad C16": [
+    {
+      "entity_name": "Coolpad C16",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Coolpad C16",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Coolpad C16",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Coolpad C16",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Oppo A6s 4G": [
+    {
+      "entity_name": "Oppo A6s 4G",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oppo A6s 4G",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oppo A6s 4G",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oppo A6s 4G",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Oppo A6s 5G (India)": [
+    {
+      "entity_name": "Oppo A6s 5G (India)",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "chipset": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu_designer": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oppo A6s 5G (India)",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oppo A6s 5G (India)",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oppo A6s 5G (India)",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "chipset": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu_designer": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "RugOne Xever 8": [
+    {
+      "entity_name": "RugOne Xever 8",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "gpu": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "RugOne Xever 8",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "RugOne Xever 8",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "RugOne Xever 8",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "RugOne Xever 8",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "RugOne Xever 8",
+      "action_kind": "cell_level",
+      "turn_index": 5,
+      "tagged": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "gpu": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 0,
+      "stop_reason": "sufficient_evidence"
+    }
+  ],
+  "Oukitel G5": [
+    {
+      "entity_name": "Oukitel G5",
+      "action_kind": "entity_level",
+      "turn_index": 0,
+      "tagged": {
+        "launch_os": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "screen_size": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 5,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oukitel G5",
+      "action_kind": "entity_level",
+      "turn_index": 1,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oukitel G5",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oukitel G5",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oukitel G5",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Oukitel G5",
+      "action_kind": "cell_level",
+      "turn_index": 5,
+      "tagged": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {
+        "launch_os": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "battery_capacity": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "screen_size": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "larger_screen_than_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "battery_capacity_difference_from_predecessor": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "queries_issued": 1,
+      "budget_remaining": 0,
+      "stop_reason": "sufficient_evidence"
+    }
+  ]
+}

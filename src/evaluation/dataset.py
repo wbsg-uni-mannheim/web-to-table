@@ -16,7 +16,7 @@ from typing import Any, Dict, Iterable, List, Optional, Union
 
 from pydantic import BaseModel
 
-from input_layer.models import AttributeSchema
+from input_layer.normalizer import AttributeSchema, _coerce_attribute
 
 PathLike = Union[str, Path]
 
@@ -44,7 +44,7 @@ def load_dataset_schema(path: PathLike) -> DatasetSchema:
     return DatasetSchema(
         table_title=data.get("table_title", ""),
         entity_type=data.get("entity_type", ""),
-        attributes=[AttributeSchema.model_validate(a) for a in attrs_raw],  # was AttributeSpec
+        attributes=[_coerce_attribute(a) for a in attrs_raw],
     )
 
 

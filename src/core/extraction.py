@@ -28,8 +28,9 @@ from core.llm import (
     estimate_cost,
     invoke_structured_with_fallback,
     MAX_TOKENS,
+    supports_explicit_cache,
 )
-from core.prompt_helpers import build_prefilled_block, build_schema_block
+from core.prompt_helpers import build_prefilled_block, build_schema_block, SHARED_PREFIX_TEMPLATE, build_cached_messages
 
 load_dotenv()
 logger = logging.getLogger(__name__)
@@ -52,15 +53,6 @@ logger = logging.getLogger(__name__)
 # P2: extract all target_attrs from full record context, no cross-source
 # reasoning — each attribute is grounded in a single source at a time.
 RECORD_ORIENTED_TEMPLATE = """\
-## Entity
-Name: {entity_name}
-Type: {entity_type}
-
-## Known values
-{prefilled_block}
-
-## Retrieved sources
-{context}
 
 ---
 
@@ -115,15 +107,6 @@ Include every attribute key even if its candidate list is empty ([]).
 # values / ## Retrieved sources, byte-identical wording) so
 # entity_match -> extraction caching still hits for P1.
 CELL_ORIENTED_TEMPLATE = """\
-## Entity
-Name: {entity_name}
-Type: {entity_type}
-
-## Known values
-{prefilled_block}
-
-## Retrieved sources
-{context}
 
 ---
 
@@ -222,9 +205,10 @@ class ExtractionChain:
     ) -> None:
         provider = provider.strip().lower()
         self._llm     = build_llm(provider, api_key, model, max_tokens, prompt_cache_key=prompt_cache_key)
-        self._prompt  = ChatPromptTemplate.from_template(prompt_template or RECORD_ORIENTED_TEMPLATE)
+        self._suffix  = prompt_template or RECORD_ORIENTED_TEMPLATE
         self.provider = provider
         self.model    = model or default_model_for(provider)
+        self._use_breakpoint = supports_explicit_cache(provider, self.model)
         logger.info("ExtractionChain ready | provider=%s | model=%s", self.provider, self.model)
 
     def run(
@@ -238,7 +222,8 @@ class ExtractionChain:
         source_matches: List[SourceMatch],
         source_index: Dict[int, SourceMeta],
         few_shot: str,
-        call_id: str,          # <-- add
+        call_id: str,
+        reuse_cached_prefix: bool = False,
     ) -> ExtractionResult:
         """
         Extract and normalise candidates for all target attributes. Empty
@@ -266,7 +251,11 @@ class ExtractionChain:
             "few_shot":        few_shot,
         }
 
-        prompt_value = self._prompt.invoke(prompt_vars)
+        prefix       = SHARED_PREFIX_TEMPLATE.format(**prompt_vars)
+        suffix       = self._suffix.format(**prompt_vars)
+        prompt_value = build_cached_messages(
+            prefix, suffix, breakpoint=self._use_breakpoint and reuse_cached_prefix)
+        prompt_text  = prefix + suffix
         handler      = TokenCountHandler()
 
         if self.provider == "openai":
@@ -302,7 +291,7 @@ class ExtractionChain:
 
         if error or llm_out is None:
             return ExtractionResult(
-                prompt=prompt_value.to_messages()[0].content,
+                prompt=prompt_text,
                 llm_input_tokens=in_tok,
                 llm_cached_input_tokens=cached_tok,
                 llm_cache_write_tokens=write_tok,
@@ -342,6 +331,7 @@ class ExtractionChain:
                 )
                 for c in cands
                 if c.source_index in source_index
+                and status_by_idx.get(c.source_index) != "conflict"
             ]
 
         for attr in target_attrs:
@@ -356,7 +346,7 @@ class ExtractionChain:
 
         return ExtractionResult(
             attributes=attributes,
-            prompt=prompt_value.to_messages()[0].content,
+            prompt=prompt_text,
             llm_input_tokens=in_tok,
             llm_cached_input_tokens=cached_tok,
             llm_cache_write_tokens=write_tok,

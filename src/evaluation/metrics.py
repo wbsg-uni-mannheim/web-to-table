@@ -150,19 +150,36 @@ class EfficiencyMetrics:
     runtime_s: Optional[float]
     cost_per_filled_cell: Optional[float]
     runtime_per_filled_cell: Optional[float]
+    input_tokens: Optional[int] = None
+    cached_input_tokens: Optional[int] = None
+    cache_write_tokens: Optional[int] = None
+    output_tokens: Optional[int] = None
+    cache_hit_rate: Optional[float] = None
+    cache_reuse_ratio: Optional[float] = None
 
 
 def efficiency_metrics(run: RunArtifact) -> EfficiencyMetrics:
     s = run.trace.run_summary
     cost = s.get("total_cost_usd")
     inp, out = s.get("total_input_tokens"), s.get("total_output_tokens")
+    cached, write = s.get("total_cached_input_tokens"), s.get("total_cache_write_tokens")
     tokens = (inp + out) if inp is not None and out is not None else None
-    n_calls = s.get("n_retrieval_calls")
     runtime = s.get("duration_s")
     filled = sum(1 for c in non_prefilled_cells(run).values() if not c.is_null)
-    cost_per = (cost / filled) if cost is not None and filled else None
-    runtime_per = (runtime / filled) if runtime is not None and filled else None
-    return EfficiencyMetrics(cost, tokens, n_calls, runtime, cost_per, runtime_per)
+    return EfficiencyMetrics(
+        cost_usd=cost,
+        total_tokens=tokens,
+        n_retrieval_calls=s.get("n_retrieval_calls"),
+        runtime_s=runtime,
+        cost_per_filled_cell=(cost / filled) if cost is not None and filled else None,
+        runtime_per_filled_cell=(runtime / filled) if runtime is not None and filled else None,
+        input_tokens=inp,
+        cached_input_tokens=cached,
+        cache_write_tokens=write,
+        output_tokens=out,
+        cache_hit_rate=(cached / inp) if cached is not None and inp else None,
+        cache_reuse_ratio=(cached / write) if cached is not None and write else None,
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -181,7 +198,7 @@ def gt_value_for(gt: DatasetGroundTruth, entity_name: str, attr_key: str):
 
 def attr_type_for(schema: DatasetSchema, attr_key: str) -> str:
     attr = schema.attr_key_map.get(attr_key)
-    return attr.attr_type if attr is not None else "unknown"
+    return attr.attr_type.value if attr is not None else "unknown"
 
 
 def fusion_resolver_for(schema: DatasetSchema, attr_key: str) -> Optional[str]:
@@ -355,6 +372,12 @@ class RunMetrics:
             "runtime_s": self.efficiency.runtime_s,
             "cost_per_filled_cell": self.efficiency.cost_per_filled_cell,
             "runtime_per_filled_cell": self.efficiency.runtime_per_filled_cell,
+            "input_tokens": self.efficiency.input_tokens,
+            "cached_input_tokens": self.efficiency.cached_input_tokens,
+            "cache_write_tokens": self.efficiency.cache_write_tokens,
+            "output_tokens": self.efficiency.output_tokens,
+            "cache_hit_rate": self.efficiency.cache_hit_rate,
+            "cache_reuse_ratio": self.efficiency.cache_reuse_ratio,
             "cell_accuracy": self.cell_accuracy,
             "fully_correct_rate": self.fully_correct_rate,
         }

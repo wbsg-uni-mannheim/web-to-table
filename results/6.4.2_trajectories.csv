@@ -1,0 +1,301 @@
+dataset,entity_name,pipeline,run_stem,trajectory
+athlete,Alysa Liu,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Ilia Malinin,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Eileen Gu,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Lindsey Vonn,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Sidney Crosby,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Mikaela Shiffrin,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Madison Chock,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Jutta Leerdam,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Chloe Kim,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Connor Hellebuyck,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Connor McDavid,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Johannes Høsflot Klæbo,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Laurence Fournier Beaudry,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Evan Bates,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Lucas Pinheiro Braathen,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Auston Matthews,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Jordan Stolz,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Riku Miura,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Ryuichi Kihara,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Adeliia Petrosian,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Matt Weston (skeleton racer),p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Marie-Philip Poulin,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Francesca Lollobrigida,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> stop:sufficient_evidence
+athlete,Laila Edwards,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Vadym Kolesnik,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Federica Brignone,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> stop:sufficient_evidence
+athlete,Franjo von Allmen,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Mikaël Kingsbury,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Marco Odermatt,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Petr Gumennik,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Marc Kennedy,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Domen Prevc,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Su Yiming,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Nikita Filippov (ski mountaineer),p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Sturla Holm Lægreid,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Julia Simon (biathlete),p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Ebba Andersson (cross-country skier),p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Quentin Fillon Maillet,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Choi Min-jeong,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Max Langenhan,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Francesco Friedrich,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Campbell Wright,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Axel Brown,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Txema Mazet-Brown,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Maryna Zuyeva,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Georg Fleischhauer,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Hanna Huskova,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Julia Pleshkova,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Benjamin Lynch,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Julian Schmid (skier),p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Alysa Liu,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Ilia Malinin,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Eileen Gu,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Lindsey Vonn,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Sidney Crosby,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Mikaela Shiffrin,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Madison Chock,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Jutta Leerdam,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Chloe Kim,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Connor Hellebuyck,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Connor McDavid,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Johannes Høsflot Klæbo,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Laurence Fournier Beaudry,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Evan Bates,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Lucas Pinheiro Braathen,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Auston Matthews,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Jordan Stolz,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Riku Miura,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Ryuichi Kihara,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Adeliia Petrosian,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Matt Weston (skeleton racer),p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Marie-Philip Poulin,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Francesca Lollobrigida,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Laila Edwards,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Vadym Kolesnik,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Federica Brignone,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Franjo von Allmen,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Mikaël Kingsbury,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Marco Odermatt,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Petr Gumennik,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,
+athlete,Marc Kennedy,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Domen Prevc,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Su Yiming,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Nikita Filippov (ski mountaineer),p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Sturla Holm Lægreid,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Julia Simon (biathlete),p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Ebba Andersson (cross-country skier),p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Quentin Fillon Maillet,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Choi Min-jeong,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Max Langenhan,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Francesco Friedrich,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Campbell Wright,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Axel Brown,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Txema Mazet-Brown,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Maryna Zuyeva,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Georg Fleischhauer,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+athlete,Hanna Huskova,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Julia Pleshkova,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+athlete,Benjamin Lynch,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+athlete,Julian Schmid (skier),p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+city,New York,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Singapore,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Hong Kong,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,London,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> stop:sufficient_evidence
+city,Los Angeles,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Monaco,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Dubai,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Chicago,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Tokyo,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Paris,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Berlin,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Toronto,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Mumbai,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,San Francisco,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Vatican City,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Rome,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Seattle,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Istanbul,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Shanghai,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,"Washington, D.C.",p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Philadelphia,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Vancouver,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Milan,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+city,Las Vegas,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Moscow,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Sydney,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Beijing,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Budapest,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Dublin,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Bangkok,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Manchester,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Madrid,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Seoul,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+city,Rio de Janeiro,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Kuala Lumpur,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Buenos Aires,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Cape Town,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Osaka,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Adelaide,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Kyoto,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Ulaanbaatar,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+city,Lima,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Durban,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Antananarivo,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Dundee,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Sendai,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Paris (Texas),p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Toowoomba,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Berlin (New Hampshire),p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Milan (Tennessee),p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,New York,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Singapore,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Hong Kong,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,London,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+city,"Washington, D.C.",p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+city,Los Angeles,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Monaco,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Dubai,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Chicago,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Tokyo,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Paris,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+city,Berlin,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Mumbai,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Toronto,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+city,San Francisco,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+city,Seattle,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Vatican City,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+city,Rome,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Philadelphia,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Istanbul,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+city,Shanghai,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+city,Milan,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+city,Vancouver,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Las Vegas,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Moscow,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+city,Sydney,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+city,Beijing,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Budapest,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+city,Dublin,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Bangkok,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,
+city,Manchester,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+city,Madrid,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+city,Seoul,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Rio de Janeiro,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+city,Kuala Lumpur,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+city,Buenos Aires,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+city,Cape Town,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Adelaide,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Kyoto,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+city,Osaka,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Ulaanbaatar,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+city,Lima,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Durban,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+city,Antananarivo,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+city,Dundee,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Sendai,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+city,Paris (Texas),p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+city,Toowoomba,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Berlin (New Hampshire),p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+city,Milan (Tennessee),p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Apple iPhone 11,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> stop:sufficient_evidence
+product,Apple iPhone 11 Pro,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,Apple iPhone 11 Pro Max,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Samsung Galaxy S22 5G SM-S9010,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Samsung Galaxy S22 5G SM-S901B,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Samsung Galaxy S22 Ultra 5G SM-S908N,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Samsung Galaxy S22+ 5G SM-S906B,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Apple iPhone 13,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Apple iPhone 13 Pro Max,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Apple iPhone 13 mini,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Apple iPhone 12,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,Apple iPhone 12 Pro Max,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> stop:sufficient_evidence
+product,Apple iPhone 12 Pro,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> stop:sufficient_evidence
+product,Apple iPhone 12 mini,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Xiaomi Redmi Note 10 Pro (Global),p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Xiaomi Redmi Note 10 Pro (India),p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Xiaomi Redmi Note 10 Pro (China),p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Samsung Galaxy S21 Ultra 5G SM-G998B/DS,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Samsung Galaxy S21 Ultra 5G SM-G998U,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Samsung Galaxy S21+ 5G SM-G996B/DS,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Google Pixel 10,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Google Pixel 10 Pro,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Google Pixel 10 Pro XL,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Sony Xperia 10 VII,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Sony Xperia 1 VII,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> stop:sufficient_evidence
+product,Oppo A6 Pro (China),p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Oppo A6s Pro 5G (China),p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Oppo A6s 5G (Global),p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Oppo A6s 5G (India),p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Oppo A6s 4G,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,HTC Wildfire E5 Plus,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,HTC Wildfire E5,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,HTC Wildfire E5 Life,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Tecno Camon 40,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Tecno Pova 8 5G,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,Tecno Pova 7 5G,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Asus ROG Phone 9,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,Asus ROG Phone 8,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,Huawei nova 16,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Xiaomi 18 Pro Max,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Micromax Vdeo 5,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Meizu Mblu 22,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Ulefone Armor 34,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,RugOne Xever 8,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Oukitel G5,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Umidigi G9 5G,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Oscal Tiger 12,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Oscal Tiger 10,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Tecno Spark 50 4G,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Coolpad C16,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:budget_exhausted
+product,Apple iPhone 11,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,Samsung Galaxy S22 Ultra 5G SM-S908N,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Apple iPhone 13,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Apple iPhone 12 Pro Max,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,Apple iPhone 12,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,Xiaomi Redmi Note 10 Pro (Global),p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+product,Samsung Galaxy S21 Ultra 5G SM-G998B/DS,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Samsung Galaxy S21 Ultra 5G SM-G998U,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Apple iPhone 13 Pro Max,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Apple iPhone 11 Pro Max,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,Apple iPhone 11 Pro,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+product,Samsung Galaxy S22 5G SM-S9010,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+product,Samsung Galaxy S22 5G SM-S901B,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Apple iPhone 12 Pro,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+product,Apple iPhone 12 mini,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+product,Samsung Galaxy S21+ 5G SM-G996B/DS,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Samsung Galaxy S22+ 5G SM-S906B,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,Apple iPhone 13 mini,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,Google Pixel 10 Pro,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Sony Xperia 1 VII,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+product,Tecno Camon 40,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Google Pixel 10,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+product,Google Pixel 10 Pro XL,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Oppo A6 Pro (China),p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+product,Xiaomi Redmi Note 10 Pro (China),p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,Tecno Pova 7 5G,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> stop:sufficient_evidence
+product,Asus ROG Phone 8,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Sony Xperia 10 VII,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+product,Asus ROG Phone 9,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+product,Xiaomi Redmi Note 10 Pro (India),p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,
+product,Xiaomi 18 Pro Max,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Tecno Spark 50 4G,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Oppo A6s 5G (Global),p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Oscal Tiger 12,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+product,Oppo A6s Pro 5G (China),p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Tecno Pova 8 5G,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,HTC Wildfire E5 Plus,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Micromax Vdeo 5,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,HTC Wildfire E5 Life,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Umidigi G9 5G,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Oscal Tiger 10,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+product,Meizu Mblu 22,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> stop:sufficient_evidence
+product,HTC Wildfire E5,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Ulefone Armor 34,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> stop:sufficient_evidence
+product,Huawei nova 16,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Coolpad C16,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Oppo A6s 4G,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Oppo A6s 5G (India),p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,RugOne Xever 8,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence
+product,Oukitel G5,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,entity_level -> entity_level -> cell_level -> cell_level -> cell_level -> cell_level -> stop:sufficient_evidence

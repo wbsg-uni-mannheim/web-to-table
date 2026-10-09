@@ -76,7 +76,7 @@ from evaluation import (  # noqa: E402
     stratified_null_breakdown,
 )
 from evaluation.metrics import is_type2
-from evaluation.stage_attribution import stratified_stage_attribution  # noqa: E402
+from evaluation.stage_attribution import stratified_stage_attribution, entity_matching_stats  # noqa: E402
 from evaluation.case_analysis import (  # noqa: E402
     export_candidates,
     export_cell_comparisons,
@@ -98,6 +98,7 @@ from evaluation.agent_analysis import (  # noqa: E402
 )
 
 logger = logging.getLogger("run_evaluation")
+WRITTEN_CSVS: List[Path] = []
 
 # --------------------------------------------------------------------------- #
 # Fixed column orders (kept explicit so CSVs are stable/reviewable even when
@@ -109,7 +110,7 @@ METRICS_COLUMNS = [
     "output_density", "density_gain", "fusion_ratio", "schema_validity",
     "cell_accuracy", "fully_correct_rate", "null_precision", "null_recall",
     "cost_usd", "total_tokens", "n_retrieval_calls", "runtime_s",
-    "cost_per_filled_cell", "runtime_per_filled_cell",
+    "cost_per_filled_cell", "runtime_per_filled_cell", "input_tokens", "cached_input_tokens", "cache_write_tokens", "output_tokens", "cache_hit_rate", "cache_reuse_ratio",
 ]
 
 NULL_BREAKDOWN_COLUMNS = [
@@ -148,6 +149,12 @@ CANDIDATES_COLUMNS = [
     "reputation_score", "rationale", "cell_pred_value", "cell_is_null",
 ]
 
+ENTITY_MATCHING_COLUMNS = [
+    "dataset", "pipeline", "input_mode", "dimension", "value",
+    "n_calls", "n_call_errors", "n_sources", "n_match", "n_no_signal", "n_conflict",
+    "n_calls_any_dropped", "n_calls_all_dropped", "source_drop_rate", "calls_any_dropped_rate",
+    "run_stem",
+]
 
 def discover_datasets(data_root: Path) -> Dict[str, tuple]:
     """Finds every (schema.json, ground_truth.json) pair under data_root and
@@ -191,6 +198,45 @@ def write_csv(rows: List[dict], path: Path, *, fieldnames: Optional[List[str]] =
         writer.writeheader()
         writer.writerows(rows)
     logger.info("Wrote %d rows -> %s", len(rows), path)
+    WRITTEN_CSVS.append(path)
+
+
+# Excel sheet names are capped at 31 characters, so long file names are abbreviated.
+_SHEET_ABBREV = [("stratified", "strat"), ("distribution", "dist"), ("breakdown", "bkdn"),
+                 ("attribution", "attr"), ("discussion", "disc"), ("comparison", "comp"),
+                 ("difficulty", "diff")]
+
+
+def _sheet_name(stem: str, used: set) -> str:
+    name = stem
+    for long, short in _SHEET_ABBREV:
+        name = name.replace(long, short)
+    name = base = name[:31]
+    i = 2
+    while name in used:
+        suffix = f"_{i}"
+        name = base[:31 - len(suffix)] + suffix
+        i += 1
+    used.add(name)
+    return name
+
+
+def write_excel(csv_paths: List[Path], path: Path) -> None:
+    """One sheet per CSV, in the order the CSVs were written."""
+    if not csv_paths:
+        return
+    import pandas as pd
+    used: set = set()
+    with pd.ExcelWriter(path, engine="openpyxl") as xw:
+        for csv_path in csv_paths:
+            # Only empty cells become NaN, so values like "NA" or "None" stay as text.
+            df = pd.read_csv(csv_path, keep_default_na=False, na_values=[""])
+            sheet = _sheet_name(csv_path.stem, used)
+            df.to_excel(xw, sheet_name=sheet, index=False)
+            ws = xw.sheets[sheet]
+            ws.freeze_panes = "A2"
+            ws.auto_filter.ref = ws.dimensions
+    logger.info("Wrote %d sheets -> %s", len(csv_paths), path)
 
 
 def write_input_type_comparison(runs, datasets, match_configs, out_dir: Path) -> None:
@@ -272,6 +318,7 @@ def main() -> None:
     trajectory_flow_rows: List[dict] = []
     query_rows: List[dict] = []
     agent_rows: List[dict] = []  # 6.4.4 attribute-level discussion
+    matching_rows: List[dict] = []
 
     for run in runs:
         schema_gt = datasets.get(run.dataset)
@@ -297,6 +344,9 @@ def main() -> None:
                 "hallucination": bd.hallucination,
                 "null_precision": bd.null_precision, "null_recall": bd.null_recall,
             })
+        for r in entity_matching_stats(run, gt):
+            r["run_stem"] = str(run.stem_path)
+            matching_rows.append(r)
 
         if schema is not None and gt is not None:
             # -- 6.3.1 stage attribution ---------------------------------- #
@@ -342,6 +392,7 @@ def main() -> None:
                 "run_stem": str(run.stem_path), "dataset": run.dataset, "pipeline": run.pipeline,
                 "sufficient": eb.sufficient, "exhausted": eb.exhausted,
                 "cut_short_by_budget": eb.cut_short_by_budget, "exhausted_rate": eb.exhausted_rate,
+                "exhausted_rate_total": eb.exhausted_rate_total,
             })
 
             for r in exhaustion_breakdown_by_difficulty(run, schema):
@@ -390,6 +441,7 @@ def main() -> None:
 
     # -- write: 6.3.1 ------------------------------------------------------ #
     write_csv(stage_rows, args.out_dir / "6.3.1_stage_attribution.csv", fieldnames=STAGE_ATTRIBUTION_COLUMNS)
+    write_csv(matching_rows, args.out_dir / "6.3.1_entity_matching.csv", fieldnames=ENTITY_MATCHING_COLUMNS)
     if args.stratified:
         write_csv(stratified_stage_rows, args.out_dir / "6.3.1_stratified_stage_attribution.csv")
 
@@ -412,6 +464,8 @@ def main() -> None:
         if args.query_samples:
             write_csv(query_rows, args.out_dir / "6.4.3_query_samples.csv")
         write_csv(agent_rows, args.out_dir / "6.4.4_attribute_level_discussion.csv")
+        
+    write_excel(WRITTEN_CSVS, args.out_dir / "evaluation_results.xlsx")
 
 
 if __name__ == "__main__":

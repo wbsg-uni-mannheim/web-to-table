@@ -32,7 +32,6 @@ from input_layer.models import TableSpec
 from pydantic import BaseModel
 
 from .models import AssembledTable
-from .caster import canonicalize_candidates
 
 logger = logging.getLogger(__name__)
 

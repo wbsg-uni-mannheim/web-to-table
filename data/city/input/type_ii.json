@@ -151,7 +151,7 @@
         "founding_year": "1929",
         "continent": "Europe",
         "population": 0.000882,
-        "population_density": 2005,
+        "population_density": 1800,
         "population_exceeds_national_capital": false,
         "country_gdp_per_capita_trend_2025_2026": null
       }
@@ -274,7 +274,7 @@
         "population_density": 3619,
         "mayor": "Chadchart Sittipunt",
         "population_exceeds_national_capital": false,
-        "country_gdp_per_capita_trend_2025_2026": "Stable"
+        "country_gdp_per_capita_trend_2025_2026": "Increasing"
       }
     },
     {
@@ -351,7 +351,7 @@
       "values": {
         "country": "Japan",
         "population": 1.448964,
-        "country_gdp_per_capita_trend_2025_2026": "Stable"
+        "country_gdp_per_capita_trend_2025_2026": "Decreasing"
       }
     },
     {
@@ -359,7 +359,7 @@
       "values": {
         "founding_year": "1889",
         "mayor": "Hideyuki Yokoyama",
-        "country_gdp_per_capita_trend_2025_2026": "Stable"
+        "country_gdp_per_capita_trend_2025_2026": "Decreasing"
       }
     },
     {

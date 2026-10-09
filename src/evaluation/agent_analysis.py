@@ -153,7 +153,7 @@ def exhaustion_breakdown_by_difficulty(run: RunArtifact, schema: Optional[Datase
             bd.cut_short_by_budget += 1
     return [
         {"difficulty": d, "sufficient": bd.sufficient, "exhausted": bd.exhausted,
-         "cut_short_by_budget": bd.cut_short_by_budget, "exhausted_rate": bd.exhausted_rate}
+         "cut_short_by_budget": bd.cut_short_by_budget, "exhausted_rate": bd.exhausted_rate, "exhausted_rate_total": bd.exhausted_rate_total}
         for d, bd in counts.items()
     ]
 
@@ -249,6 +249,10 @@ class ExhaustionBreakdown:
     def total(self) -> int:
         return self.sufficient + self.exhausted + self.cut_short_by_budget
 
+    @property
+    def exhausted_rate_total(self) -> Optional[float]:
+        return self.exhausted / self.total if self.total else None
+    
     @property
     def exhausted_rate(self) -> Optional[float]:
         denom = self.exhausted + self.cut_short_by_budget
@@ -354,7 +358,7 @@ def export_free_form_queries(run: RunArtifact, schema: DatasetSchema) -> List[di
                 "run_stem": str(run.stem_path),
                 "entity_name": call.entity_name,
                 "attr_key": attr_key,
-                "attr_type": attr.attr_type if attr else None,
+                "attr_type": attr.attr_type.value if attr else None,
                 "difficulty": attr.difficulty if attr else None,
                 "turn_index": call.turn_index,       # 1st vs 2nd reformulation attempt
                 "insufficiency_reason": reason,       # why this query was issued
@@ -475,7 +479,7 @@ def attribute_level_discussion(
             "attr_key": cell.attr_key,
             "difficulty": attr.difficulty if attr else None,
             "final_tag": tags[key],
-            "budget_exhausted": tags[key] == "exhausted",
+            "attr_exhausted": tags[key] == "exhausted",
             "n_reformulations": reformulations.get(key, 0),
             "is_correct": is_correct,
         })

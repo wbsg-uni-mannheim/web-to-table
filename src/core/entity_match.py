@@ -24,15 +24,16 @@ from core.llm import (
     estimate_cost,
     invoke_structured_with_fallback,
     MAX_TOKENS,
+    supports_explicit_cache,
 )
 from core.source_context import filter_context, split_sources  # re-exported for callers
 from core.models import EntityMatchResult, SourceMatch, SourceMeta
-from core.prompt_helpers import build_prefilled_block
+from core.prompt_helpers import build_prefilled_block, SHARED_PREFIX_TEMPLATE, build_cached_messages
 
 load_dotenv()
 logger = logging.getLogger(__name__)
 
-DEFAULT_MATCH_THRESHOLD = 0.5   # conservative: uncertain conflicts are dropped
+DEFAULT_MATCH_THRESHOLD = 0.6   # conservative: uncertain conflicts are dropped
 
 # Shared prefix (entity + prefilled values + sources) is placed first,
 # with wording identical to extraction.py's template, so OpenAI's
@@ -48,15 +49,6 @@ DEFAULT_MATCH_THRESHOLD = 0.5   # conservative: uncertain conflicts are dropped
 # but passes the unfiltered context here, the prefixes diverge and the
 # cache never hits.
 _PROMPT_TEMPLATE = """\
-## Entity
-Name: {entity_name}
-Type: {entity_type}
-
-## Known values
-{prefilled_block}
-
-## Retrieved sources
-{context}
 
 {query_context_block}
 ---
@@ -121,9 +113,10 @@ class EntityMatchChain:
     ) -> None:
         provider        = provider.strip().lower()
         self._llm       = build_llm(provider, api_key, model, max_tokens, prompt_cache_key=prompt_cache_key)
-        self._prompt    = ChatPromptTemplate.from_template(_PROMPT_TEMPLATE)
+        self._suffix    = _PROMPT_TEMPLATE
         self.provider   = provider
         self.model      = model or default_model_for(provider)
+        self._use_breakpoint = supports_explicit_cache(provider, self.model)
         self._threshold = match_threshold
         logger.info(
             "EntityMatchChain ready | provider=%s | model=%s | threshold=%.2f",
@@ -155,7 +148,7 @@ class EntityMatchChain:
         )
 
         if query:
-            query_line = "and the query"
+            query_line = " and the query"
             query_conflict_clause = ", and that entity is not needed to answer the query"
             query_match_clause = ", OR the source is needed to answer the query even without naming the target entity"
             query_no_signal_clause = " nor information needed to answer the query"
@@ -176,7 +169,10 @@ class EntityMatchChain:
             "query_match_clause":     query_match_clause,        # NEW
             "query_no_signal_clause": query_no_signal_clause,    # NEW
         }
-        prompt_value   = self._prompt.invoke(prompt_vars)
+        prefix       = SHARED_PREFIX_TEMPLATE.format(**prompt_vars)
+        suffix       = self._suffix.format(**prompt_vars)
+        prompt_value = build_cached_messages(prefix, suffix, breakpoint=self._use_breakpoint)
+        prompt_text  = prefix + suffix
         handler        = TokenCountHandler()
         if self.provider == "openai":
             structured_llm = self._llm.with_structured_output(_EntityMatchOut, method="json_mode") #function_calling
@@ -211,7 +207,7 @@ class EntityMatchChain:
 
         if error or llm_out is None:
             return EntityMatchResult(
-                prompt=prompt_value.to_messages()[0].content,
+                prompt=prompt_text,
                 llm_input_tokens=in_tok,
                 llm_cached_input_tokens=cached_tok,
                 llm_cache_write_tokens=write_tok,
@@ -275,7 +271,7 @@ class EntityMatchChain:
 
         return EntityMatchResult(
             source_matches=source_matches,
-            prompt=prompt_value.to_messages()[0].content,
+            prompt=prompt_text,
             llm_input_tokens=in_tok,
             llm_cached_input_tokens=cached_tok,
             llm_cache_write_tokens=write_tok,

@@ -92,7 +92,6 @@ class CandidateValue(BaseModel):
     source_call_id:   Optional[str] = None
     source_url:       Optional[str] = None
     value:            Any
-    raw_value:        Any = None   # original extracted value, set only if canonicalized
     unit:             Optional[str] = None
     timestamp:        Optional[str] = None
     rationale:        str = ""

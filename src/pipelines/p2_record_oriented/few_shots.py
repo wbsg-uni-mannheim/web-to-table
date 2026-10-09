@@ -17,18 +17,18 @@ Type: city
 
 Attributes to extract:
 - continent (key: continent, type: categorical)
-  Continent where the city is located.
+  Continent where the city is located: Africa, Antarctica, Asia, Europe, North America, Oceania or South America.
 - population (key: population, type: numerical, unit: millions)
-  Most recent city population.
+  Most recent city proper population as of 2026.
 - population exceeds national capital (key: population_exceeds_national_capital, type: boolean)
-  True if the city's population exceeds that of its country's capital; False otherwise or if the city is the capital.  
+  True if the city proper's population exceeds that of its country's capital; False otherwise or if the city is the capital.
 
 Retrieved sources:
 [Source 1] Suez City Data 2025 (https://www.geocities.com/egypt/suez)
 State: Suez | Country: Egypt | Continent: Asia | Population: 699,541
 
 [Source 2] Largest Cities by Population in Egypt (https://www.worldometers.info/egypt/) - Published: 2026-06-30
-Within Africa, Egypt has the third highest population. Top cities: 1 | Cairo (capital): 25,566,102 |...| 19 | Suez: 567,866 |
+Suez, a port city on the African side of the Suez Canal, ranks 19th in Egypt by population: 567,866. Top cities: 1 | Cairo (capital): 25,566,102 |...| 19 | Suez: 567,866 |
 
 Expected JSON output:
 {
@@ -55,11 +55,11 @@ Type: product
 
 Attributes to extract:
 - battery capacity (key: battery_capacity, type: numerical, unit: mAh)
-  Battery capacity in milliamp-hours.
+  Battery capacity in mAh, number only.
 - gpu (key: gpu, type: categorical)
-  Graphics processing unit integrated with the chipset.
+  GPU as vendor plus model name with core count (e.g. 'Arm Mali-G615 MC2', 'Apple GPU (4-core)').
 - larger screen than predecessor (key: larger_screen_than_predecessor, type: boolean)
-  True if screen area exceeds the previous model in the same product line.
+  True if screen area exceeds that of the previous generation in the same series and variant; False otherwise; null if no predecessor.
 
 Sources provided:
 [Source 1] Samsung Galaxy A55 Specs (https://www.devicespecs.com/37ea5) - Published: 2024-03-15
@@ -95,7 +95,7 @@ Attributes to extract:
 - birth date (key: birth_date, type: temporal)
   Athlete birth date in DD/MM/YYYY format.
 - country ranked above host country (key: country_ranked_above_host_country, type: boolean)
-  True if athlete's country ranked above host country in the overall medal standings at the Olympics 2026.
+  True if the athlete's country ranked above the host country in 2026 Winter Olympics medal table (gold-first order); False otherwise or if the athlete represents the host country.
 
 Sources provided:
 [Source 1] Kaori Sakamoto (https://www.isuresults.com/sakamoto.htm) - Published: 2026-02-20

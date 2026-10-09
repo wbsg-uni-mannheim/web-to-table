@@ -38,7 +38,7 @@ def normalize_key(name: str) -> str:
          'Area km²'              -> 'area_km2'
     """
     return (
-        name.lower()
+        name.strip().lower()
         .replace("(", "").replace(")", "")
         .replace("[", "").replace("]", "")
         .replace("²", "2").replace("³", "3")

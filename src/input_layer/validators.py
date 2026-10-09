@@ -103,11 +103,10 @@ def validate_schema(schema: Any) -> None:
         )
     for i, attr in enumerate(schema):
         if isinstance(attr, str):
-            if not attr.strip():
-                raise InputValidationError(
-                    f"Attribute at index {i} is empty.",
-                    field=f"schema[{i}]", value=attr,
-                )
+            raise InputValidationError(
+                f"Attribute at index {i} must be a dict with 'name' and 'fusion_resolver'.",
+                field=f"schema[{i}]", value=attr,
+            )
         elif isinstance(attr, dict):
             if "name" not in attr or not str(attr["name"]).strip():
                 raise InputValidationError(

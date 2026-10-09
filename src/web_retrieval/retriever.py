@@ -148,15 +148,18 @@ def build_exclusion_list(entity_type: str = "") -> List[str]:
 def url_to_exclude_entry(url: str) -> str:
     """
     Convert a result URL into a bare domain for Exa's exclude_domains,
-    e.g. "https://x.com/a/b" -> "x.com". Domain-level (not path-level):
+    e.g. "https://www.x.com/a/b" -> "x.com". Domain-level (not path-level):
     a page's info is often repeated site-wide, so excluding just the one
     URL risks the same content resurfacing on another page of that site.
+    Lowercased and "www."-stripped to match source_reputation._hostname().
     """
     try:
-        parsed = urlparse(url)
+        host = urlparse(url).hostname  # lowercased, no port/user info
     except Exception:
         return url
-    return parsed.netloc or url
+    if not host:
+        return url
+    return host[4:] if host.startswith("www.") else host
 
 
 # ---------------------------------------------------------------------------

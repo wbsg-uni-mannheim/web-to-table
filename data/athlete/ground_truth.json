@@ -6,7 +6,7 @@
     "olympic_appearances": 2,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 2,
+    "medal_change_since_previous_olympics": 2,
     "country_ranked_above_host_country": true,
     "coverage": "head"
   },
@@ -17,7 +17,7 @@
     "olympic_appearances": 1,
     "medals_won": 1,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": true,
     "coverage": "head"
   },
@@ -28,7 +28,7 @@
     "olympic_appearances": 2,
     "medals_won": 3,
     "represent_birth_country": false,
-    "medal_change_since_previous_Olympics": 0,
+    "medal_change_since_previous_olympics": 0,
     "country_ranked_above_host_country": false,
     "coverage": "head"
   },
@@ -39,7 +39,7 @@
     "olympic_appearances": 5,
     "medals_won": 0,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": -1,
+    "medal_change_since_previous_olympics": -1,
     "country_ranked_above_host_country": true,
     "coverage": "head"
   },
@@ -50,7 +50,7 @@
     "olympic_appearances": 3,
     "medals_won": 1,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 0,
+    "medal_change_since_previous_olympics": 0,
     "country_ranked_above_host_country": false,
     "coverage": "head"
   },
@@ -61,7 +61,7 @@
     "olympic_appearances": 4,
     "medals_won": 1,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 1,
+    "medal_change_since_previous_olympics": 1,
     "country_ranked_above_host_country": true,
     "coverage": "head"
   },
@@ -72,7 +72,7 @@
     "olympic_appearances": 4,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 1,
+    "medal_change_since_previous_olympics": 1,
     "country_ranked_above_host_country": true,
     "coverage": "head"
   },
@@ -83,7 +83,7 @@
     "olympic_appearances": 2,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 1,
+    "medal_change_since_previous_olympics": 1,
     "country_ranked_above_host_country": true,
     "coverage": "head"
   },
@@ -94,7 +94,7 @@
     "olympic_appearances": 3,
     "medals_won": 1,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 0,
+    "medal_change_since_previous_olympics": 0,
     "country_ranked_above_host_country": true,
     "coverage": "head"
   },
@@ -105,7 +105,7 @@
     "olympic_appearances": 1,
     "medals_won": 1,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": true,
     "coverage": "head"
   },
@@ -116,7 +116,7 @@
     "olympic_appearances": 1,
     "medals_won": 1,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": false,
     "coverage": "head"
   },
@@ -127,7 +127,7 @@
     "olympic_appearances": 3,
     "medals_won": 6,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 2,
+    "medal_change_since_previous_olympics": 2,
     "country_ranked_above_host_country": true,
     "coverage": "head"
   },
@@ -138,7 +138,7 @@
     "olympic_appearances": 2,
     "medals_won": 1,
     "represent_birth_country": false,
-    "medal_change_since_previous_Olympics": 1,
+    "medal_change_since_previous_olympics": 1,
     "country_ranked_above_host_country": false,
     "coverage": "head"
   },
@@ -149,7 +149,7 @@
     "olympic_appearances": 5,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 1,
+    "medal_change_since_previous_olympics": 1,
     "country_ranked_above_host_country": true,
     "coverage": "head"
   },
@@ -160,7 +160,7 @@
     "olympic_appearances": 2,
     "medals_won": 1,
     "represent_birth_country": false,
-    "medal_change_since_previous_Olympics": 1,
+    "medal_change_since_previous_olympics": 1,
     "country_ranked_above_host_country": false,
     "coverage": "head"
   },
@@ -171,7 +171,7 @@
     "olympic_appearances": 1,
     "medals_won": 1,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": true,
     "coverage": "head"
   },
@@ -182,7 +182,7 @@
     "olympic_appearances": 2,
     "medals_won": 3,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 3,
+    "medal_change_since_previous_olympics": 3,
     "country_ranked_above_host_country": true,
     "coverage": "head"
   },
@@ -193,7 +193,7 @@
     "olympic_appearances": 2,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 1,
+    "medal_change_since_previous_olympics": 1,
     "country_ranked_above_host_country": false,
     "coverage": "head"
   },
@@ -204,7 +204,7 @@
     "olympic_appearances": 4,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 1,
+    "medal_change_since_previous_olympics": 1,
     "country_ranked_above_host_country": false,
     "coverage": "head"
   },
@@ -215,7 +215,7 @@
     "olympic_appearances": 1,
     "medals_won": 0,
     "represent_birth_country": false,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": false,
     "coverage": "head"
   },
@@ -226,7 +226,7 @@
     "olympic_appearances": 2,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 2,
+    "medal_change_since_previous_olympics": 2,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -237,7 +237,7 @@
     "olympic_appearances": 5,
     "medals_won": 1,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 0,
+    "medal_change_since_previous_olympics": 0,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -248,7 +248,7 @@
     "olympic_appearances": 4,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 0,
+    "medal_change_since_previous_olympics": 0,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -259,7 +259,7 @@
     "olympic_appearances": 1,
     "medals_won": 1,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": true,
     "coverage": "middle"
   },
@@ -270,7 +270,7 @@
     "olympic_appearances": 1,
     "medals_won": 0,
     "represent_birth_country": false,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": true,
     "coverage": "middle"
   },
@@ -281,7 +281,7 @@
     "olympic_appearances": 5,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 0,
+    "medal_change_since_previous_olympics": 0,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -292,7 +292,7 @@
     "olympic_appearances": 1,
     "medals_won": 3,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -303,7 +303,7 @@
     "olympic_appearances": 4,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 1,
+    "medal_change_since_previous_olympics": 1,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -314,7 +314,7 @@
     "olympic_appearances": 2,
     "medals_won": 3,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 2,
+    "medal_change_since_previous_olympics": 2,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -325,7 +325,7 @@
     "olympic_appearances": 1,
     "medals_won": 0,
     "represent_birth_country": false,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -336,7 +336,7 @@
     "olympic_appearances": 4,
     "medals_won": 1,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 0,
+    "medal_change_since_previous_olympics": 0,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -347,7 +347,7 @@
     "olympic_appearances": 1,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -358,7 +358,7 @@
     "olympic_appearances": 2,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 0,
+    "medal_change_since_previous_olympics": 0,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -369,7 +369,7 @@
     "olympic_appearances": 1,
     "medals_won": 1,
     "represent_birth_country": false,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -380,7 +380,7 @@
     "olympic_appearances": 2,
     "medals_won": 5,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 4,
+    "medal_change_since_previous_olympics": 4,
     "country_ranked_above_host_country": true,
     "coverage": "middle"
   },
@@ -391,7 +391,7 @@
     "olympic_appearances": 2,
     "medals_won": 4,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 3,
+    "medal_change_since_previous_olympics": 3,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -402,7 +402,7 @@
     "olympic_appearances": 3,
     "medals_won": 4,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 3,
+    "medal_change_since_previous_olympics": 3,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -413,7 +413,7 @@
     "olympic_appearances": 3,
     "medals_won": 4,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": -1,
+    "medal_change_since_previous_olympics": -1,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -424,7 +424,7 @@
     "olympic_appearances": 3,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": -1,
+    "medal_change_since_previous_olympics": -1,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -435,7 +435,7 @@
     "olympic_appearances": 2,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 2,
+    "medal_change_since_previous_olympics": 2,
     "country_ranked_above_host_country": false,
     "coverage": "middle"
   },
@@ -446,7 +446,7 @@
     "olympic_appearances": 4,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": 0,
+    "medal_change_since_previous_olympics": 0,
     "country_ranked_above_host_country": false,
     "coverage": "tail"
   },
@@ -457,7 +457,7 @@
     "olympic_appearances": 2,
     "medals_won": 0,
     "represent_birth_country": false,
-    "medal_change_since_previous_Olympics": 0,
+    "medal_change_since_previous_olympics": 0,
     "country_ranked_above_host_country": true,
     "coverage": "tail"
   },
@@ -468,7 +468,7 @@
     "olympic_appearances": 2,
     "medals_won": 0,
     "represent_birth_country": false,
-    "medal_change_since_previous_Olympics": 0,
+    "medal_change_since_previous_olympics": 0,
     "country_ranked_above_host_country": false,
     "coverage": "tail"
   },
@@ -479,7 +479,7 @@
     "olympic_appearances": 1,
     "medals_won": 0,
     "represent_birth_country": false,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": false,
     "coverage": "tail"
   },
@@ -490,7 +490,7 @@
     "olympic_appearances": 3,
     "medals_won": 0,
     "represent_birth_country": false,
-    "medal_change_since_previous_Olympics": 0,
+    "medal_change_since_previous_olympics": 0,
     "country_ranked_above_host_country": false,
     "coverage": "tail"
   },
@@ -501,7 +501,7 @@
     "olympic_appearances": 1,
     "medals_won": 2,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": false,
     "coverage": "tail"
   },
@@ -509,10 +509,10 @@
     "represented_country": "AIN",
     "sport": "Freestyle Skiing",
     "birth_date": "28/08/1992",
-    "olympic_appearances": 3,
+    "olympic_appearances": 4,
     "medals_won": 0,
     "represent_birth_country": false,
-    "medal_change_since_previous_Olympics": -1,
+    "medal_change_since_previous_olympics": -1,
     "country_ranked_above_host_country": false,
     "coverage": "tail"
   },
@@ -523,7 +523,7 @@
     "olympic_appearances": 2,
     "medals_won": 0,
     "represent_birth_country": false,
-    "medal_change_since_previous_Olympics": 0,
+    "medal_change_since_previous_olympics": 0,
     "country_ranked_above_host_country": false,
     "coverage": "tail"
   },
@@ -534,7 +534,7 @@
     "olympic_appearances": 1,
     "medals_won": 0,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": null,
+    "medal_change_since_previous_olympics": null,
     "country_ranked_above_host_country": false,
     "coverage": "tail"
   },
@@ -545,7 +545,7 @@
     "olympic_appearances": 2,
     "medals_won": 0,
     "represent_birth_country": true,
-    "medal_change_since_previous_Olympics": -1,
+    "medal_change_since_previous_olympics": -1,
     "country_ranked_above_host_country": false,
     "coverage": "tail"
   }

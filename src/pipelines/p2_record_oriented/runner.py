@@ -82,6 +82,12 @@ def _process_entity(
         logger.info("All attributes prefilled for %r — skipping all stages.", entity.name)
         return record
 
+    if retrieval_result.is_empty:
+        logger.info("%r | no sources retrieved — skipping LLM stages.", entity.name)
+        record.extraction = ExtractionResult(attributes={a.key: [] for a in target_attrs})
+        record.error = "No sources retrieved."
+        return record
+
     # ── Stage 1: Entity Matching ────────────────────────────────────────────
     entity_match = entity_match_chain.run(
         entity=entity,
@@ -133,6 +139,7 @@ def _process_entity(
         source_index=source_index,
         few_shot=get_few_shot_entity(entity_type),
         call_id=f"{entity.name}::t0::extraction",
+        reuse_cached_prefix=(not entity_match.error and matched_context is full_context),
     )
     record.extraction               = extraction
     record.llm_input_tokens        += extraction.llm_input_tokens

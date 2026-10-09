@@ -98,7 +98,8 @@ class QueryGenerationChain:
         prompt_cache_key: Optional[str] = None,
     ) -> None:
         provider      = provider.strip().lower()
-        self._llm     = build_llm(provider, api_key, model, max_tokens, prompt_cache_key=prompt_cache_key)
+        self._llm     = build_llm(provider, api_key, model, max_tokens,
+                                  prompt_cache_key=prompt_cache_key, explicit_cache=False)
         self._prompt  = ChatPromptTemplate.from_template(_PROMPT_TEMPLATE)
         self.provider = provider
         self.model = model or default_model_for(provider)

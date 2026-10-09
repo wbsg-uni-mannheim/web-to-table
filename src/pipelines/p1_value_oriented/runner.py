@@ -81,6 +81,11 @@ def _process_cell(
     if retrieval_result.error:
         logger.warning("Retrieval error for %r/%r: %s", entity.name, attr.key, retrieval_result.error)
         return _error_record(entity, attr.key, retrieval_result, f"Retrieval error: {retrieval_result.error}")
+    if retrieval_result.is_empty:
+        logger.info("%r/%r | no sources retrieved — skipping LLM stages.", entity.name, attr.key)
+        record.extraction = ExtractionResult(attributes={attr.key: []})
+        record.error = "No sources retrieved."
+        return record
 
     # ── Already-prefilled gate ──────────────────────────────────────────────
     # Defensive: retrieve_for_cells() already builds queries only for
@@ -101,6 +106,7 @@ def _process_cell(
     entity_match = entity_match_chain.run(
         entity=entity,
         entity_type=entity_type,
+        query=retrieval_result.query,
         context=full_context,
         all_attrs=all_attrs,
         source_index=source_index,
@@ -126,8 +132,6 @@ def _process_cell(
             "Stage 1 %r/%r | %d/%d sources kept (match+no_signal)",
             entity.name, attr.key, n_match, n_total,
         )
-        n_match = len(entity_match.matching_indices)
-        n_total = len(entity_match.source_matches)
         if n_match == n_total:
             matched_context = full_context  # nothing dropped — reuse original string for cache hit
         else:
@@ -158,6 +162,7 @@ def _process_cell(
         source_index=source_index,
         few_shot=get_few_shot_cell(attr.attr_type),
         call_id=f"{entity.name}::{attr.key}::t0::extraction",
+        reuse_cached_prefix=(not entity_match.error and matched_context is full_context),
     )
     record.extraction               = extraction
     record.llm_input_tokens        += extraction.llm_input_tokens

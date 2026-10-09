@@ -30,7 +30,6 @@ expected type.
 
 from __future__ import annotations
 
-import re
 import logging
 from typing import Any, Optional
 
@@ -149,52 +148,3 @@ def cast_value(
     if error:
         logger.warning("Cast error for %r: %s", attr_key, error)
     return cast_val, error
-
-_ERA_BCE = re.compile(r"(?<![A-Za-z])B\.?C\.?(?:E\.?)?(?![A-Za-z])", re.I)   # BC, B.C., BCE, B.C.E., 600BC
-_ERA_CE  = re.compile(r"(?<![A-Za-z])(?:A\.?D\.?|C\.?E\.?)(?![A-Za-z])", re.I) # AD, A.D., CE, C.E.
-_NEG_YEAR = re.compile(r"^\s*[-−–]\s*(\d+)\s*$")                                # -600, −600
-_APPROX = re.compile(r"^\s*(?:circa|ca\.?|c\.?|approx(?:\.|imately)?|about|~)(?![A-Za-z])\s*", re.I)
-
-def canonicalize_temporal(v: str) -> str:
-    if isinstance(v, bool):
-        return str(v)
-    if isinstance(v, (int, float)):
-        n = int(v) if float(v).is_integer() else v
-        if isinstance(n, int) and n < 0:
-            return f"{-n} BCE"
-        return str(n)
-
-    s = _APPROX.sub("", v.strip(), count=1) or v.strip()
-
-    if re.fullmatch(r"-?\d+\.0+", s):
-        s = s.split(".")[0]
-
-    m = _NEG_YEAR.match(s)
-    if m:
-        return f"{m.group(1)} BCE"
-
-    if _ERA_BCE.search(s):
-        s = _ERA_BCE.sub(" BCE", s)
-        s = re.sub(r"^\s*[-−–]\s*", "", s)   # "-600 BC" -> "600 BCE": sign redundant once era is explicit
-    else:
-        s = _ERA_CE.sub("", s)
-
-    return re.sub(r"\s+", " ", s).strip()
-
-def canonicalize_candidates(schemas, candidates):
-    by_key = {s.key: s for s in schemas}
-    out = {}
-    for key, cands in candidates.items():
-        s = by_key.get(key)
-        if not s or s.attr_type != AttributeType.TEMPORAL:
-            out[key] = cands
-            continue
-        new = []
-        for c in cands:
-            if c.value is not None:
-                canon = canonicalize_temporal(c.value)
-                if canon != c.value:
-                    c = c.model_copy(update={"value": canon, "raw_value": c.value})
-            new.append(c)
-        out[key] = new
-    return out
