@@ -140,13 +140,13 @@ CELL_COMPARISONS_COLUMNS = [
     "source_quality", "gt_value", "pred_value", "candidate_values", "n_candidates",
     "is_correct", "failure_kind", "stage", "any_candidate_matches_gt", "is_null", "null_reason",
     "resolver", "fusion_reason", "winning_source_url",
-    "case_disagreement", "case_all_wrong", "case_sample_6_3_3",
+    "case_disagreement", "case_all_wrong", "case_sample_6_3_3", "run_stem",
 ]
 
 CANDIDATES_COLUMNS = [
-    "pipeline", "dataset", "entity_name", "attr_key", "candidate_index", "candidate_value",
+    "pipeline", "dataset", "input_mode", "entity_name", "attr_key", "candidate_index", "candidate_value",
     "unit", "timestamp", "source_index", "source_call_id", "source_url", "match_status",
-    "reputation_score", "rationale", "cell_pred_value", "cell_is_null",
+    "reputation_score", "rationale", "cell_pred_value", "cell_is_null", "run_stem",
 ]
 
 ENTITY_MATCHING_COLUMNS = [
@@ -371,8 +371,13 @@ def main() -> None:
 
             # -- 6.3.2 / 6.3.3 -------------------------------------------- #
             if args.cell_comparison:
-                cell_rows.extend(export_cell_comparisons(run, schema, gt, match_config=match_config))
-                candidate_rows.extend(export_candidates(run))
+                for r in export_cell_comparisons(run, schema, gt, match_config=match_config):
+                    r["run_stem"] = str(run.stem_path)
+                    cell_rows.append(r)
+                for r in export_candidates(run):
+                    r["input_mode"] = row.get("input_mode")
+                    r["run_stem"] = str(run.stem_path)
+                    candidate_rows.append(r)
 
         # -- 6.4 P3 process-trace tables ---------------------------------- #
         # Need `schema` (difficulty slicing) but not GT; exhaustion_vs_correctness

@@ -56,7 +56,7 @@ def default_model_for(provider: str) -> str:
 # (input_rate, cached_input_rate, cache_write_rate, output_rate) — USD per 1M tokens.
 _PRICE_PER_M: Dict[str, tuple[float, float, float, float]] = {
     "nvidia/nemotron-3-ultra-550b-a55b:free": (0,   0,   0,   0),
-    "gpt-5":                                  (1.25, 0.125,  0, 10.00),
+    "gpt-5.5":                                (5, 0.5,  0, 30.00),
     "gpt-6.1-sol":                            (2, 0.1,  2.5, 10.00),
     "gpt-5-mini":                             (0.25, 0.025,  0, 2.00),
     "z-ai/glm-5.3-flash":                     (0.045, 0,  0, 0.14),

@@ -1,7 +1,8 @@
 cut_short_by_budget,dataset,exhausted,exhausted_rate,exhausted_rate_total,pipeline,run_stem,sufficient
-0,athlete,23,1.0,0.0575,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,377
+0,athlete,15,1.0,0.0375,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,385
+0,athlete,23,1.0,0.0575,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,377
 0,athlete,9,1.0,0.045,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,191
 29,city,31,0.5166666666666667,0.0775,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,340
-9,city,14,0.6086956521739131,0.07,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,177
+6,city,14,0.7,0.07,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,180
 26,product,49,0.6533333333333333,0.1225,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,325
 0,product,25,1.0,0.125,p3_agent_oriented,data\product\output\product_p3_typeii\type_ii.json,175

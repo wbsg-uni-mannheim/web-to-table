@@ -1,54 +1,104 @@
 budget_exhausted,dataset,entity_name,n_cell_level_turns,n_distinct_sources,n_entity_level_turns,n_turns,n_unclassified_turns,pipeline,run_stem,stop_reason
-False,athlete,Alysa Liu,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Ilia Malinin,3,14,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Eileen Gu,1,14,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Lindsey Vonn,1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Sidney Crosby,2,10,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Mikaela Shiffrin,2,13,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Madison Chock,1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Jutta Leerdam,2,13,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Chloe Kim,2,17,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Connor Hellebuyck,3,15,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Connor McDavid,4,18,2,6,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Johannes Høsflot Klæbo,2,14,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Laurence Fournier Beaudry,2,13,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Evan Bates,2,13,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Lucas Pinheiro Braathen,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Auston Matthews,3,14,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Jordan Stolz,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Riku Miura,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Ryuichi Kihara,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Adeliia Petrosian,3,15,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Matt Weston (skeleton racer),1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Marie-Philip Poulin,2,11,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Francesca Lollobrigida,0,5,1,1,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Laila Edwards,3,15,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Vadym Kolesnik,3,14,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Federica Brignone,0,5,1,1,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Franjo von Allmen,3,16,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Mikaël Kingsbury,2,12,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Marco Odermatt,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Petr Gumennik,4,11,2,6,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Marc Kennedy,2,13,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Domen Prevc,4,15,2,6,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Su Yiming,2,10,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Nikita Filippov (ski mountaineer),3,13,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Sturla Holm Lægreid,2,14,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Julia Simon (biathlete),1,9,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Ebba Andersson (cross-country skier),1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Quentin Fillon Maillet,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Choi Min-jeong,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Max Langenhan,1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Francesco Friedrich,2,14,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Campbell Wright,1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Axel Brown,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Txema Mazet-Brown,4,13,2,6,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Maryna Zuyeva,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Georg Fleischhauer,3,14,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Hanna Huskova,3,12,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Julia Pleshkova,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Benjamin Lynch,4,12,2,6,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
-False,athlete,Julian Schmid (skier),1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei\type_i.json,sufficient_evidence
+False,athlete,Alysa Liu,2,15,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Ilia Malinin,3,16,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Eileen Gu,1,14,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Lindsey Vonn,2,13,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Sidney Crosby,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Mikaela Shiffrin,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Madison Chock,1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Jutta Leerdam,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Chloe Kim,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Connor Hellebuyck,3,16,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Connor McDavid,4,17,2,6,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Johannes Høsflot Klæbo,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Laurence Fournier Beaudry,1,13,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Evan Bates,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Lucas Pinheiro Braathen,1,13,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Auston Matthews,3,13,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Jordan Stolz,1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Riku Miura,1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Ryuichi Kihara,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Adeliia Petrosian,4,19,2,6,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Matt Weston (skeleton racer),1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Marie-Philip Poulin,2,9,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Francesca Lollobrigida,0,5,1,1,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Laila Edwards,3,13,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Vadym Kolesnik,3,14,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Federica Brignone,0,5,1,1,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Franjo von Allmen,2,17,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Mikaël Kingsbury,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Marco Odermatt,2,15,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Petr Gumennik,3,14,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Marc Kennedy,1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Domen Prevc,3,13,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Su Yiming,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Nikita Filippov (ski mountaineer),1,8,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Sturla Holm Lægreid,0,7,2,2,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Julia Simon (biathlete),2,10,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Ebba Andersson (cross-country skier),1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Quentin Fillon Maillet,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Choi Min-jeong,1,14,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Max Langenhan,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Francesco Friedrich,1,13,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Campbell Wright,2,13,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Axel Brown,1,13,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Txema Mazet-Brown,3,14,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Maryna Zuyeva,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Georg Fleischhauer,3,15,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Hanna Huskova,2,13,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Julia Pleshkova,1,13,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Benjamin Lynch,4,12,2,6,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Julian Schmid (skier),1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt55\type_i.json,sufficient_evidence
+False,athlete,Alysa Liu,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Ilia Malinin,3,14,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Eileen Gu,1,14,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Lindsey Vonn,1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Sidney Crosby,2,10,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Mikaela Shiffrin,2,13,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Madison Chock,1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Jutta Leerdam,2,13,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Chloe Kim,2,17,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Connor Hellebuyck,3,15,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Connor McDavid,4,18,2,6,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Johannes Høsflot Klæbo,2,14,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Laurence Fournier Beaudry,2,13,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Evan Bates,2,13,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Lucas Pinheiro Braathen,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Auston Matthews,3,14,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Jordan Stolz,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Riku Miura,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Ryuichi Kihara,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Adeliia Petrosian,3,15,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Matt Weston (skeleton racer),1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Marie-Philip Poulin,2,11,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Francesca Lollobrigida,0,5,1,1,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Laila Edwards,3,15,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Vadym Kolesnik,3,14,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Federica Brignone,0,5,1,1,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Franjo von Allmen,3,16,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Mikaël Kingsbury,2,12,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Marco Odermatt,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Petr Gumennik,4,11,2,6,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Marc Kennedy,2,13,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Domen Prevc,4,15,2,6,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Su Yiming,2,10,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Nikita Filippov (ski mountaineer),3,13,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Sturla Holm Lægreid,2,14,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Julia Simon (biathlete),1,9,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Ebba Andersson (cross-country skier),1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Quentin Fillon Maillet,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Choi Min-jeong,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Max Langenhan,1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Francesco Friedrich,2,14,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Campbell Wright,1,10,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Axel Brown,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Txema Mazet-Brown,4,13,2,6,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Maryna Zuyeva,1,11,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Georg Fleischhauer,3,14,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Hanna Huskova,3,12,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Julia Pleshkova,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Benjamin Lynch,4,12,2,6,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
+False,athlete,Julian Schmid (skier),1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typei_gpt61sol\type_i.json,sufficient_evidence
 False,athlete,Alysa Liu,1,12,2,3,0,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,sufficient_evidence
 False,athlete,Ilia Malinin,3,14,2,5,0,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,sufficient_evidence
 False,athlete,Eileen Gu,2,16,2,4,0,p3_agent_oriented,data\athlete\output\athlete_p3_typeii\type_ii.json,sufficient_evidence
@@ -149,56 +199,56 @@ True,city,Paris (Texas),4,20,2,6,0,p3_agent_oriented,data\city\output\city_p3_ty
 True,city,Toowoomba,4,24,2,6,0,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,budget_exhausted
 True,city,Berlin (New Hampshire),4,24,2,6,0,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,budget_exhausted
 True,city,Milan (Tennessee),4,17,2,6,0,p3_agent_oriented,data\city\output\city_p3_typei\type_i.json,budget_exhausted
-True,city,New York,4,25,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,budget_exhausted
-False,city,Singapore,3,20,2,5,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-True,city,Hong Kong,4,25,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,budget_exhausted
+False,city,New York,1,14,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Singapore,3,21,2,5,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Hong Kong,2,15,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,London,0,5,1,1,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,"Washington, D.C.",1,14,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Los Angeles,2,15,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Monaco,2,13,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Dubai,2,17,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Chicago,2,16,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Tokyo,4,24,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Los Angeles,1,14,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Monaco,2,16,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Dubai,2,15,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Chicago,3,18,2,5,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Tokyo,3,19,2,5,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Paris,0,10,2,2,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Berlin,3,19,2,5,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Mumbai,2,17,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Berlin,4,24,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Mumbai,4,27,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Toronto,0,8,2,2,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,San Francisco,0,5,1,1,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Seattle,3,21,2,5,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Seattle,2,16,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Vatican City,0,7,2,2,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Rome,2,17,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-True,city,Philadelphia,4,23,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,budget_exhausted
-False,city,Istanbul,0,10,2,2,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Rome,1,14,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+True,city,Philadelphia,4,24,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,budget_exhausted
+False,city,Istanbul,0,5,1,1,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Shanghai,0,5,1,1,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Milan,1,14,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Vancouver,3,23,2,5,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Las Vegas,4,21,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Milan,1,15,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Vancouver,3,24,2,5,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Las Vegas,2,18,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Moscow,0,5,1,1,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Sydney,0,9,2,2,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-True,city,Beijing,4,26,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,budget_exhausted
+False,city,Beijing,4,26,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Budapest,1,13,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Dublin,2,17,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Dublin,1,13,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Bangkok,0,0,0,0,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,
 False,city,Manchester,0,10,2,2,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Madrid,1,12,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Madrid,2,20,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Seoul,2,18,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Rio de Janeiro,0,10,2,2,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Kuala Lumpur,0,5,1,1,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Buenos Aires,1,15,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-True,city,Cape Town,4,26,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,budget_exhausted
-False,city,Adelaide,4,27,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-True,city,Kyoto,4,22,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,budget_exhausted
-False,city,Osaka,2,13,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Buenos Aires,0,10,2,2,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+True,city,Cape Town,4,28,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,budget_exhausted
+False,city,Adelaide,4,26,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Kyoto,3,22,2,5,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Osaka,3,19,2,5,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Ulaanbaatar,0,7,2,2,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Lima,2,18,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Durban,1,11,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Lima,2,19,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Durban,2,17,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Antananarivo,0,8,2,2,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Dundee,2,13,2,4,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Sendai,1,13,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Dundee,3,19,2,5,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+False,city,Sendai,1,14,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
 False,city,Paris (Texas),0,9,2,2,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Toowoomba,3,18,2,5,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-False,city,Berlin (New Hampshire),4,25,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
-True,city,Milan (Tennessee),4,17,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,budget_exhausted
+False,city,Toowoomba,1,13,2,3,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,sufficient_evidence
+True,city,Berlin (New Hampshire),4,25,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,budget_exhausted
+True,city,Milan (Tennessee),4,20,2,6,0,p3_agent_oriented,data\city\output\city_p3_typeii\type_ii.json,budget_exhausted
 False,product,Apple iPhone 11,0,9,2,2,0,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,sufficient_evidence
 False,product,Apple iPhone 11 Pro,1,12,2,3,0,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,sufficient_evidence
 False,product,Apple iPhone 11 Pro Max,2,15,2,4,0,p3_agent_oriented,data\product\output\product_p3_typei\type_i.json,sufficient_evidence

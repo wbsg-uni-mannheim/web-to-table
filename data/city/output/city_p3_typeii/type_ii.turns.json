@@ -33,16 +33,16 @@
       "turn_index": 1,
       "tagged": {
         "founding_year": {
-          "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "continent": {
           "tag": "entity_level",
           "insufficiency_reason": "no candidates found yet"
         },
         "mayor": {
-          "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "entity_level",
@@ -60,93 +60,12 @@
       "turn_index": 2,
       "tagged": {
         "founding_year": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "mayor": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 3,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "New York",
-      "action_kind": "cell_level",
-      "turn_index": 3,
-      "tagged": {
-        "founding_year": {
           "tag": "sufficient",
           "insufficiency_reason": ""
         },
         "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "mayor": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 2,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "New York",
-      "action_kind": "cell_level",
-      "turn_index": 4,
-      "tagged": {
-        "founding_year": {
           "tag": "sufficient",
           "insufficiency_reason": ""
-        },
-        "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
-        },
-        "mayor": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 1,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "New York",
-      "action_kind": "cell_level",
-      "turn_index": 5,
-      "tagged": {
-        "founding_year": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
         },
         "mayor": {
           "tag": "sufficient",
@@ -163,8 +82,8 @@
           "insufficiency_reason": ""
         },
         "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "mayor": {
           "tag": "sufficient",
@@ -176,8 +95,8 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 0,
-      "stop_reason": "budget_exhausted"
+      "budget_remaining": 3,
+      "stop_reason": "sufficient_evidence"
     }
   ],
   "Singapore": [
@@ -320,7 +239,7 @@
         },
         "mayor": {
           "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
+          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
         },
         "population_exceeds_national_capital": {
           "tag": "sufficient",
@@ -342,7 +261,7 @@
         },
         "mayor": {
           "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
+          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
         },
         "population_exceeds_national_capital": {
           "tag": "sufficient",
@@ -451,8 +370,8 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "cell_level",
@@ -486,78 +405,8 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 2,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Hong Kong",
-      "action_kind": "cell_level",
-      "turn_index": 4,
-      "tagged": {
-        "country": {
           "tag": "sufficient",
           "insufficiency_reason": ""
-        },
-        "founding_year": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "continent": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "population": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "population_exceeds_national_capital": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 1,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Hong Kong",
-      "action_kind": "cell_level",
-      "turn_index": 5,
-      "tagged": {
-        "country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "founding_year": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "continent": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "population": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "population_exceeds_national_capital": {
-          "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "cell_level",
@@ -582,17 +431,17 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 0,
-      "stop_reason": "budget_exhausted"
+      "budget_remaining": 2,
+      "stop_reason": "sufficient_evidence"
     }
   ],
   "London": [
@@ -799,8 +648,8 @@
       "turn_index": 1,
       "tagged": {
         "country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
         },
         "continent": {
           "tag": "entity_level",
@@ -831,33 +680,6 @@
         },
         "continent": {
           "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "population": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "mayor": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 3,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Los Angeles",
-      "action_kind": "cell_level",
-      "turn_index": 3,
-      "tagged": {
-        "country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "continent": {
-          "tag": "cell_level",
           "insufficiency_reason": "not enough candidates; none from a reputable source"
         },
         "population": {
@@ -875,8 +697,8 @@
           "insufficiency_reason": ""
         },
         "continent": {
-          "tag": "exhausted",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population": {
           "tag": "sufficient",
@@ -888,7 +710,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 2,
+      "budget_remaining": 3,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -977,7 +799,7 @@
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         }
       },
       "final_tags": {
@@ -991,7 +813,7 @@
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         }
       },
       "queries_issued": 1,
@@ -1194,6 +1016,29 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Chicago",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "continent": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "population": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "population_exceeds_national_capital": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
       "final_tags": {
         "continent": {
           "tag": "sufficient",
@@ -1209,7 +1054,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 2,
+      "budget_remaining": 1,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -1255,8 +1100,8 @@
           "insufficiency_reason": "no candidates found yet"
         },
         "mayor": {
-          "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "entity_level",
@@ -1279,11 +1124,11 @@
         },
         "founding_year": {
           "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         },
         "mayor": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "cell_level",
@@ -1306,15 +1151,15 @@
         },
         "founding_year": {
           "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         },
         "mayor": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         }
       },
       "final_tags": {},
@@ -1332,43 +1177,16 @@
           "insufficiency_reason": ""
         },
         "founding_year": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "mayor": {
           "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 1,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Tokyo",
-      "action_kind": "cell_level",
-      "turn_index": 5,
-      "tagged": {
-        "country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "founding_year": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         },
         "mayor": {
           "tag": "sufficient",
           "insufficiency_reason": ""
         },
         "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         }
       },
       "final_tags": {
@@ -1390,7 +1208,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 0,
+      "budget_remaining": 1,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -1566,6 +1384,29 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Berlin",
+      "action_kind": "cell_level",
+      "turn_index": 5,
+      "tagged": {
+        "founding_year": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "continent": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "country_gdp_per_capita_trend_2025_2026": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
       "final_tags": {
         "founding_year": {
           "tag": "sufficient",
@@ -1576,12 +1417,12 @@
           "insufficiency_reason": ""
         },
         "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 1,
+      "budget_remaining": 0,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -1654,8 +1495,8 @@
       "turn_index": 2,
       "tagged": {
         "founding_year": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         },
         "population": {
           "tag": "sufficient",
@@ -1685,8 +1526,8 @@
       "turn_index": 3,
       "tagged": {
         "founding_year": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         },
         "population": {
           "tag": "sufficient",
@@ -1697,12 +1538,74 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "cell_level",
           "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Mumbai",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "founding_year": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "population": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "mayor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "population_exceeds_national_capital": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "country_gdp_per_capita_trend_2025_2026": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 1,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Mumbai",
+      "action_kind": "cell_level",
+      "turn_index": 5,
+      "tagged": {
+        "founding_year": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "population": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "mayor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "population_exceeds_national_capital": {
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
+        },
+        "country_gdp_per_capita_trend_2025_2026": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         }
       },
       "final_tags": {
@@ -1719,8 +1622,8 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "sufficient",
@@ -1728,7 +1631,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 2,
+      "budget_remaining": 0,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -1905,20 +1808,20 @@
       "turn_index": 1,
       "tagged": {
         "founding_year": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
         },
         "continent": {
           "tag": "entity_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "insufficiency_reason": "no candidates found yet"
         },
         "population": {
           "tag": "sufficient",
           "insufficiency_reason": ""
         },
         "mayor": {
-          "tag": "entity_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "entity_level",
@@ -1941,7 +1844,7 @@
         },
         "continent": {
           "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "insufficiency_reason": "no candidates found yet"
         },
         "population": {
           "tag": "sufficient",
@@ -1971,8 +1874,8 @@
           "insufficiency_reason": ""
         },
         "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population": {
           "tag": "sufficient",
@@ -1983,39 +1886,8 @@
           "insufficiency_reason": ""
         },
         "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 2,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Seattle",
-      "action_kind": "cell_level",
-      "turn_index": 4,
-      "tagged": {
-        "founding_year": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "continent": {
           "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
-        },
-        "population": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "mayor": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "insufficiency_reason": "no candidates found yet"
         }
       },
       "final_tags": {
@@ -2041,7 +1913,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 1,
+      "budget_remaining": 2,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -2149,7 +2021,7 @@
         },
         "mayor": {
           "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
         },
         "population_exceeds_national_capital": {
           "tag": "sufficient",
@@ -2169,41 +2041,6 @@
       "entity_name": "Rome",
       "action_kind": "cell_level",
       "turn_index": 2,
-      "tagged": {
-        "country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "continent": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "population": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "mayor": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "population_exceeds_national_capital": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 3,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Rome",
-      "action_kind": "cell_level",
-      "turn_index": 3,
       "tagged": {
         "country": {
           "tag": "sufficient",
@@ -2257,7 +2094,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 2,
+      "budget_remaining": 3,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -2483,8 +2320,8 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "cell_level",
@@ -2513,8 +2350,8 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "cell_level",
@@ -2553,37 +2390,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 5,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Istanbul",
-      "action_kind": "entity_level",
-      "turn_index": 1,
-      "tagged": {
-        "continent": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "population": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "population_density": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "mayor": {
-          "tag": "entity_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
-        },
-        "population_exceeds_national_capital": {
-          "tag": "entity_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
-        }
-      },
       "final_tags": {
         "continent": {
           "tag": "sufficient",
@@ -2607,7 +2413,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 4,
+      "budget_remaining": 5,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -2888,8 +2694,8 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "cell_level",
@@ -2914,8 +2720,8 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "sufficient",
@@ -2965,12 +2771,12 @@
           "insufficiency_reason": ""
         },
         "founding_year": {
-          "tag": "entity_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "continent": {
           "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         },
         "population_exceeds_national_capital": {
           "tag": "entity_level",
@@ -2996,8 +2802,8 @@
           "insufficiency_reason": ""
         },
         "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
           "tag": "cell_level",
@@ -3023,65 +2829,11 @@
           "insufficiency_reason": ""
         },
         "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
           "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 2,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Las Vegas",
-      "action_kind": "cell_level",
-      "turn_index": 4,
-      "tagged": {
-        "country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "founding_year": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
-        },
-        "population_exceeds_national_capital": {
-          "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 1,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Las Vegas",
-      "action_kind": "cell_level",
-      "turn_index": 5,
-      "tagged": {
-        "country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "founding_year": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
-        },
-        "population_exceeds_national_capital": {
-          "tag": "exhausted",
           "insufficiency_reason": "no candidates found yet"
         }
       },
@@ -3100,11 +2852,11 @@
         },
         "population_exceeds_national_capital": {
           "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 0,
+      "budget_remaining": 2,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -3180,8 +2932,8 @@
       "turn_index": 1,
       "tagged": {
         "country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
         },
         "founding_year": {
           "tag": "sufficient",
@@ -3192,8 +2944,8 @@
           "insufficiency_reason": ""
         },
         "mayor": {
-          "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         }
       },
       "final_tags": {
@@ -3307,8 +3059,8 @@
       "turn_index": 3,
       "tagged": {
         "founding_year": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "continent": {
           "tag": "cell_level",
@@ -3334,8 +3086,8 @@
       "turn_index": 4,
       "tagged": {
         "founding_year": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "continent": {
           "tag": "sufficient",
@@ -3361,8 +3113,8 @@
       "turn_index": 5,
       "tagged": {
         "founding_year": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "continent": {
           "tag": "sufficient",
@@ -3379,8 +3131,8 @@
       },
       "final_tags": {
         "founding_year": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "continent": {
           "tag": "sufficient",
@@ -3397,7 +3149,7 @@
       },
       "queries_issued": 1,
       "budget_remaining": 0,
-      "stop_reason": "budget_exhausted"
+      "stop_reason": "sufficient_evidence"
     }
   ],
   "Budapest": [
@@ -3525,21 +3277,6 @@
           "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 3,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Dublin",
-      "action_kind": "cell_level",
-      "turn_index": 3,
-      "tagged": {
-        "population_density": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
-        }
-      },
       "final_tags": {
         "population_density": {
           "tag": "sufficient",
@@ -3547,7 +3284,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 2,
+      "budget_remaining": 3,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -3680,15 +3417,15 @@
         },
         "founding_year": {
           "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         },
         "continent": {
-          "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "mayor": {
-          "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
           "tag": "sufficient",
@@ -3710,12 +3447,43 @@
           "insufficiency_reason": ""
         },
         "founding_year": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "continent": {
           "tag": "sufficient",
           "insufficiency_reason": ""
         },
-        "continent": {
+        "mayor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "population_exceeds_national_capital": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Madrid",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "country": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "founding_year": {
           "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "continent": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "mayor": {
           "tag": "sufficient",
@@ -3749,7 +3517,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 3,
+      "budget_remaining": 2,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -4005,37 +3773,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 4,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Buenos Aires",
-      "action_kind": "cell_level",
-      "turn_index": 2,
-      "tagged": {
-        "founding_year": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "population": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "mayor": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "population_exceeds_national_capital": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "founding_year": {
           "tag": "sufficient",
@@ -4059,7 +3796,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 3,
+      "budget_remaining": 4,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -4366,16 +4103,16 @@
       "turn_index": 1,
       "tagged": {
         "founding_year": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "entity_level",
+          "insufficiency_reason": "no candidates found yet"
         },
         "population": {
           "tag": "sufficient",
           "insufficiency_reason": ""
         },
         "mayor": {
-          "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
           "tag": "entity_level",
@@ -4405,8 +4142,8 @@
           "insufficiency_reason": ""
         },
         "mayor": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
           "tag": "cell_level",
@@ -4471,7 +4208,7 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "cell_level",
+          "tag": "exhausted",
           "insufficiency_reason": "no candidates found yet"
         },
         "country_gdp_per_capita_trend_2025_2026": {
@@ -4641,8 +4378,8 @@
           "insufficiency_reason": ""
         },
         "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population_density": {
           "tag": "sufficient",
@@ -4672,8 +4409,8 @@
           "insufficiency_reason": ""
         },
         "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population_density": {
           "tag": "sufficient",
@@ -4684,39 +4421,8 @@
           "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
         },
         "population_exceeds_national_capital": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 1,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Kyoto",
-      "action_kind": "cell_level",
-      "turn_index": 5,
-      "tagged": {
-        "founding_year": {
           "tag": "sufficient",
           "insufficiency_reason": ""
-        },
-        "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
-        },
-        "population_density": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "mayor": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
-        },
-        "population_exceeds_national_capital": {
-          "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
         }
       },
       "final_tags": {
@@ -4733,17 +4439,17 @@
           "insufficiency_reason": ""
         },
         "mayor": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 0,
-      "stop_reason": "budget_exhausted"
+      "budget_remaining": 1,
+      "stop_reason": "sufficient_evidence"
     }
   ],
   "Osaka": [
@@ -4866,6 +4572,37 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Osaka",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "country": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "continent": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "population": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "population_density": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "population_exceeds_national_capital": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
       "final_tags": {
         "country": {
           "tag": "sufficient",
@@ -4884,12 +4621,12 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 2,
+      "budget_remaining": 1,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -5008,8 +4745,8 @@
       "turn_index": 1,
       "tagged": {
         "country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         },
         "continent": {
           "tag": "entity_level",
@@ -5124,8 +4861,8 @@
           "insufficiency_reason": ""
         },
         "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "exhausted",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         }
       },
       "queries_issued": 1,
@@ -5210,6 +4947,33 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Durban",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "founding_year": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "population": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "mayor": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "population_exceeds_national_capital": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
       "final_tags": {
         "founding_year": {
           "tag": "sufficient",
@@ -5224,12 +4988,12 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 3,
+      "budget_remaining": 2,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -5264,7 +5028,7 @@
         },
         "population_density": {
           "tag": "entity_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
+          "insufficiency_reason": "no candidates found yet"
         }
       },
       "final_tags": {
@@ -5316,8 +5080,8 @@
           "insufficiency_reason": ""
         },
         "mayor": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
         },
         "population_exceeds_national_capital": {
           "tag": "entity_level",
@@ -5339,8 +5103,8 @@
           "insufficiency_reason": ""
         },
         "mayor": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
         },
         "population_exceeds_national_capital": {
           "tag": "cell_level",
@@ -5362,11 +5126,34 @@
           "insufficiency_reason": ""
         },
         "mayor": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
         },
         "population_exceeds_national_capital": {
           "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 2,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Dundee",
+      "action_kind": "cell_level",
+      "turn_index": 4,
+      "tagged": {
+        "country": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "mayor": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
+        },
+        "population_exceeds_national_capital": {
+          "tag": "exhausted",
           "insufficiency_reason": "no candidates found yet"
         }
       },
@@ -5385,7 +5172,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 2,
+      "budget_remaining": 1,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -5585,7 +5372,7 @@
         },
         "continent": {
           "tag": "entity_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "insufficiency_reason": "no candidates found yet"
         },
         "population": {
           "tag": "sufficient",
@@ -5593,11 +5380,11 @@
         },
         "mayor": {
           "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "insufficiency_reason": "not enough candidates; none from a reputable source; none with a fresh 2025-2026 timestamp"
         },
         "population_exceeds_national_capital": {
           "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         }
       },
       "final_tags": {},
@@ -5609,68 +5396,6 @@
       "entity_name": "Toowoomba",
       "action_kind": "cell_level",
       "turn_index": 2,
-      "tagged": {
-        "country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "continent": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "population": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "mayor": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "population_exceeds_national_capital": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 3,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Toowoomba",
-      "action_kind": "cell_level",
-      "turn_index": 3,
-      "tagged": {
-        "country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "continent": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "population": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "mayor": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "population_exceeds_national_capital": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 2,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Toowoomba",
-      "action_kind": "cell_level",
-      "turn_index": 4,
       "tagged": {
         "country": {
           "tag": "sufficient",
@@ -5711,12 +5436,12 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "exhausted",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 1,
+      "budget_remaining": 3,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -5843,8 +5568,8 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "cell_level",
@@ -5870,26 +5595,26 @@
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
         },
         "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
         }
       },
       "final_tags": {
         "continent": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         },
         "population_density": {
           "tag": "sufficient",
           "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "exhausted",
+          "insufficiency_reason": "no candidates found yet"
         },
         "country_gdp_per_capita_trend_2025_2026": {
           "tag": "sufficient",
@@ -5898,7 +5623,7 @@
       },
       "queries_issued": 1,
       "budget_remaining": 0,
-      "stop_reason": "sufficient_evidence"
+      "stop_reason": "budget_exhausted"
     }
   ],
   "Milan (Tennessee)": [
@@ -5939,8 +5664,8 @@
       "turn_index": 1,
       "tagged": {
         "country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "entity_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         },
         "founding_year": {
           "tag": "entity_level",
@@ -5970,12 +5695,12 @@
       "turn_index": 2,
       "tagged": {
         "country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "founding_year": {
           "tag": "cell_level",
           "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "founding_year": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "continent": {
           "tag": "cell_level",
@@ -6001,16 +5726,16 @@
       "turn_index": 3,
       "tagged": {
         "country": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "founding_year": {
           "tag": "sufficient",
           "insufficiency_reason": ""
         },
-        "founding_year": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
-        },
         "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
           "tag": "cell_level",
@@ -6032,16 +5757,16 @@
       "turn_index": 4,
       "tagged": {
         "country": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "founding_year": {
           "tag": "sufficient",
           "insufficiency_reason": ""
         },
-        "founding_year": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
-        },
         "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
           "tag": "cell_level",
@@ -6063,16 +5788,16 @@
       "turn_index": 5,
       "tagged": {
         "country": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "founding_year": {
           "tag": "sufficient",
           "insufficiency_reason": ""
         },
-        "founding_year": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
-        },
         "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
           "tag": "exhausted",
@@ -6085,24 +5810,24 @@
       },
       "final_tags": {
         "country": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        },
+        "founding_year": {
           "tag": "sufficient",
           "insufficiency_reason": ""
         },
-        "founding_year": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
-        },
         "continent": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "population_exceeds_national_capital": {
           "tag": "exhausted",
           "insufficiency_reason": "no candidates found yet"
         },
         "country_gdp_per_capita_trend_2025_2026": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
         }
       },
       "queries_issued": 1,

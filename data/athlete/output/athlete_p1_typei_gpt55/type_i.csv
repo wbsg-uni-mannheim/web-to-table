@@ -1,0 +1,51 @@
+entity,represented country,sport,birth date,olympic appearances,medals won,represent birth country,medal change since previous Olympics,country ranked above host country
+Alysa Liu,USA,Figure skating,08/08/2005,2.0,2.0,True,2.0,True
+Ilia Malinin,USA,Figure Skating,02/12/2004,1.0,1.0,True,,True
+Eileen Gu,CHN,Freestyle skiing,03/09/2003,2.0,3.0,False,0.0,False
+Lindsey Vonn,USA,Alpine skiing,18/10/1984,5.0,0.0,True,-1.0,True
+Sidney Crosby,CAN,Ice Hockey,07/08/1987,3.0,1.0,,0.0,False
+Mikaela Shiffrin,USA,Alpine skiing,13/03/1995,4.0,1.0,True,1.0,True
+Madison Chock,USA,Figure skating,02/07/1992,4.0,2.0,True,1.0,True
+Jutta Leerdam,NED,Speed skating,30/12/1998,2.0,2.0,True,1.0,True
+Chloe Kim,USA,Snowboard,23/04/2000,3.0,1.0,True,0.0,
+Connor Hellebuyck,USA,Ice Hockey,19/05/1993,1.0,1.0,True,,True
+Connor McDavid,CAN,Ice Hockey,13/01/1997,1.0,1.0,True,,
+Johannes Høsflot Klæbo,NOR,Cross-country skiing,22/10/1996,3.0,6.0,True,2.0,True
+Laurence Fournier Beaudry,FRA,Figure Skating,18/07/1992,2.0,1.0,False,1.0,
+Evan Bates,USA,Figure skating,23/02/1989,5.0,2.0,True,1.0,
+Lucas Pinheiro Braathen,BRA,Alpine skiing,19/04/2000,2.0,1.0,False,1.0,False
+Auston Matthews,USA,Ice Hockey,17/09/1997,1.0,1.0,True,,True
+Jordan Stolz,USA,Speed Skating,21/05/2004,2.0,3.0,True,3.0,True
+Riku Miura,JPN,Figure skating,17/12/2001,2.0,2.0,True,1.0,False
+Ryuichi Kihara,JPN,Figure Skating,22/08/1992,4.0,2.0,True,1.0,False
+Adeliia Petrosian,AIN,Figure skating,05/06/2007,1.0,0.0,False,,
+Matt Weston (skeleton racer),GBR,Skeleton,02/03/1997,2.0,2.0,True,2.0,
+Marie-Philip Poulin,CAN,Ice Hockey,28/03/1991,5.0,1.0,True,0.0,
+Francesca Lollobrigida,ITA,Speed skating,07/02/1991,4.0,2.0,True,0.0,False
+Laila Edwards,USA,Ice Hockey,25/01/2004,1.0,1.0,True,,True
+Vadym Kolesnik,USA,Figure skating,27/10/2001,1.0,0.0,False,,True
+Federica Brignone,,Alpine Skiing,14/07/1990,5.0,2.0,True,0.0,False
+Franjo von Allmen,SUI,Alpine Skiing,24/07/2001,1.0,3.0,True,,False
+Mikaël Kingsbury,CAN,Freestyle Skiing,24/07/1992,4.0,2.0,True,1.0,
+Marco Odermatt,SUI,Alpine skiing,08/10/1997,2.0,3.0,True,2.0,False
+Petr Gumennik,AIN,Figure Skating,11/04/2002,1.0,0.0,False,,
+Marc Kennedy,CAN,Curling,05/02/1982,4.0,1.0,True,0.0,
+Domen Prevc,SLO,Ski Jumping,04/06/1999,1.0,2.0,True,,
+Su Yiming,CHN,Snowboarding,18/02/2004,2.0,2.0,True,0.0,False
+Nikita Filippov (ski mountaineer),AIN,Ski mountaineering,22/11/2002,1.0,1.0,False,1.0,
+Sturla Holm Lægreid,NOR,Biathlon,20/02/1997,2.0,5.0,True,4.0,True
+Julia Simon (biathlete),FRA,Biathlon,09/10/1996,2.0,4.0,True,3.0,
+Ebba Andersson (cross-country skier),SWE,Cross-country skiing,10/07/1997,3.0,4.0,True,3.0,
+Quentin Fillon Maillet,FRA,Biathlon,16/08/1992,3.0,4.0,True,-1.0,False
+Choi Min-jeong,KOR,Short track speed skating,09/09/1998,3.0,2.0,True,-1.0,
+Max Langenhan,GER,Luge,21/02/1999,2.0,2.0,True,2.0,False
+Francesco Friedrich,GER,Bobsleigh,02/05/1990,4.0,2.0,True,0.0,
+Campbell Wright,USA,Biathlon,25/05/2002,2.0,0.0,False,0.0,
+Axel Brown,TTO,Bobsleigh,02/04/1992,2.0,0.0,False,0.0,False
+Txema Mazet-Brown,GBR,Snowboarding,14/03/2006,1.0,0.0,False,,True
+Maryna Zuyeva,AIN,Speed skating,20/03/1992,3.0,0.0,True,0.0,False
+Georg Fleischhauer,GER,Bobsleigh,21/10/1988,1.0,2.0,False,,
+Hanna Huskova,BLR,Freestyle skiing,28/08/1992,4.0,0.0,False,-1.0,False
+Julia Pleshkova,AIN,Alpine Skiing,17/05/1997,2.0,0.0,True,0.0,False
+Benjamin Lynch,IRL,Freestyle Skiing,08/09/2002,1.0,0.0,True,,False
+Julian Schmid (skier),GER,Nordic combined,01/09/1999,2.0,0.0,True,-1.0,False
