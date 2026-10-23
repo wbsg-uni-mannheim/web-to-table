@@ -3,22 +3,41 @@ scripts/run_evaluation.py
 
 Orchestrates src/evaluation over a folder of runs. Discovers every dataset
 (a schema.json + ground_truth.json pair) and every run trace under
---data-root, and writes one CSV per metric/table described in sections
-6.2-6.4 of the doc. Plotting/visualization is NOT done here -- see
-notebooks/evaluation_report.ipynb, which reads these CSVs. This script
-only shapes and writes data, so it stays a clean, deterministic step you
-can rerun any time without touching plot code.
+--data-root, and writes ONE Excel workbook (no CSVs) with one sheet per
+metric/table described in sections 6.2-6.4 of the doc. Plotting is NOT done
+here -- see notebooks/evaluation_report.ipynb. This script only shapes and
+writes data, so it stays a clean, deterministic step you can rerun any time.
+
+Output: <out-dir>/evaluation_results<suffix>.xlsx
+
+Run selection (all matching is case-insensitive substring matching on the
+run's path RELATIVE to --data-root, written with "/" and a leading "/", so
+use "/run1/" rather than "run1" to avoid also matching "run10"):
+  --include-runs A B   keep a run only if its path contains ALL of A, B
+  --exclude-runs A B   drop a run if its path contains ANY of A, B
+  --model M            keep only runs whose run_info.llm_model contains M
+  --dataset / --pipeline   exact match on run_info.dataset / pipeline
+Use one (model, run folder) group per invocation: the 6.3.3 case flags and
+the 6.3.2 review order compare rows across everything that is loaded.
 
 Usage:
+# only run2, all datasets
 python scripts/run_evaluation.py `
-  --data-root data/ --out-dir results/ `
-  --stratified --cell-comparison --query-samples `
-  -v
+  --data-root data/ --out-dir results/ --suffix _run2 `
+  --include-runs /run2/ `
+  --stratified --cell-comparison --query-samples -v
 
+# only run1, all datasets, without gpt55
 python scripts/run_evaluation.py `
-  --data-root data/ --out-dir results/ `
-  --stratified --cell-comparison --query-samples `
-  --dataset city -v
+  --data-root data/ --out-dir results/ --suffix _run1_gpt61 `
+  --include-runs /run1/ --exclude-runs gpt55 `
+  --stratified --cell-comparison --query-samples -v
+
+# only run1, gpt55, Type I only  (typei is a substring of typeii, so exclude typeii)
+python scripts/run_evaluation.py `
+  --data-root data/ --out-dir results/ --suffix _run1_gpt55_typei `
+  --include-runs /run1/ gpt55 --exclude-runs typeii `
+  --stratified --cell-comparison --query-samples -v
 
 Numerical time-sensitivity is auto-detected from schema.json's
 fusion_resolver=="most_recent" (no manual attr list needed).
@@ -31,28 +50,27 @@ match_config.json (optional) shape:
     }
 Datasets not mentioned fall back to MatchConfig() defaults.
 
-Output files, by section:
-  6.2  6.2_metrics.csv, 6.2_null_breakdown.csv
-       (--stratified) 6.2_stratified_metrics.csv, 6.2_attribute_metrics.csv,
-                       6.2_stratified_null_breakdown.csv, 6.2_input_type_comparison.csv
-  6.3.1 6.3.1_stage_attribution.csv
-       (--stratified) 6.3.1_stratified_stage_attribution.csv
-  6.3.2/6.3.3 (--cell-comparison) 6.3.2_cell_comparisons.csv, 6.3.2_candidates.csv
-       -- 6.3.3 cases live as extra columns (case_disagreement/case_all_wrong/
-       case_sample_6_3_3) on 6.3.2_cell_comparisons.csv, not a separate file.
+Sheets, by section (names are abbreviated to Excel's 31-character limit):
+  6.2  6.2_metrics, 6.2_null_breakdown
+       (--stratified) 6.2_stratified_metrics, 6.2_attribute_metrics,
+                       6.2_stratified_null_breakdown, 6.2_input_type_comparison
+  6.3.1 6.3.1_stage_attribution, 6.3.1_entity_matching
+       (--stratified) 6.3.1_stratified_stage_attribution
+  6.3.2/6.3.3 (--cell-comparison) 6.3.2_cell_comparisons, 6.3.2_candidates
+       -- 6.3.3 cases live as extra columns (case_disagreement/case_all_wrong/review_pool/review_order)
+       on 6.3.2_cell_comparisons, not a separate sheet.
   6.4  (P3 runs only, written whenever any are found)
-       6.4.1_search_trace.csv, 6.4.1_stop_reason_distribution.csv,
-       6.4.1_exhaustion_breakdown.csv, 6.4.1_exhaustion_breakdown_by_difficulty.csv,
-       6.4.1_exhaustion_vs_correctness.csv, 6.4.1_reformulation_distribution.csv,
-       6.4.2_trajectories.csv, 6.4.2_trajectory_flow.csv,
-       (--query-samples) 6.4.3_query_samples.csv,
-       6.4.4_attribute_level_discussion.csv
+       6.4.1_search_trace, 6.4.1_stop_reason_distribution,
+       6.4.1_exhaustion_breakdown, 6.4.1_exhaustion_breakdown_by_difficulty,
+       6.4.1_exhaustion_vs_correctness, 6.4.1_reformulation_distribution,
+       6.4.2_trajectories, 6.4.2_trajectory_flow,
+       (--query-samples) 6.4.3_query_samples,
+       6.4.4_attribute_level_discussion
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import logging
 import sys
@@ -75,9 +93,10 @@ from evaluation import (  # noqa: E402
     stratified_metrics,
     stratified_null_breakdown,
 )
-from evaluation.metrics import is_type2
+from evaluation.metrics import attr_type_for, is_type2
 from evaluation.stage_attribution import stratified_stage_attribution, entity_matching_stats  # noqa: E402
 from evaluation.case_analysis import (  # noqa: E402
+    assign_review_order,
     export_candidates,
     export_cell_comparisons,
     mark_case_flags,
@@ -98,10 +117,10 @@ from evaluation.agent_analysis import (  # noqa: E402
 )
 
 logger = logging.getLogger("run_evaluation")
-WRITTEN_CSVS: List[Path] = []
+WRITTEN_TABLES: List[tuple] = []  # (sheet stem, rows, fieldnames) -> xlsx only, no CSVs
 
 # --------------------------------------------------------------------------- #
-# Fixed column orders (kept explicit so CSVs are stable/reviewable even when
+# Fixed column orders (kept explicit so sheets are stable/reviewable even when
 # a run is missing an optional field)
 # --------------------------------------------------------------------------- #
 
@@ -129,6 +148,13 @@ STRATIFIED_NULL_COLUMNS = [
     "null_precision", "null_recall", "run_stem",
 ]
 
+INPUT_TYPE_COMPARISON_COLUMNS = [
+    "dataset", "pipeline", "dimension", "value", "n_cells",
+    "type1_cell_accuracy", "type1_fusion_ratio", "type1_output_density",
+    "type2_cell_accuracy", "type2_fusion_ratio", "type2_output_density",
+    "type1_run_stem", "type2_run_stem",
+]
+
 STAGE_ATTRIBUTION_COLUMNS = [
     "pipeline", "dataset", "total_failures", "retrieval_failure", "retrieval_failure_pct",
     "matching_failure", "matching_failure_pct", "extraction_failure", "extraction_failure_pct",
@@ -140,7 +166,8 @@ CELL_COMPARISONS_COLUMNS = [
     "source_quality", "gt_value", "pred_value", "candidate_values", "n_candidates",
     "is_correct", "failure_kind", "stage", "any_candidate_matches_gt", "is_null", "null_reason",
     "resolver", "fusion_reason", "winning_source_url",
-    "case_disagreement", "case_all_wrong", "case_sample_6_3_3", "run_stem",
+    "case_disagreement", "case_all_wrong", "review_pool", "review_order",
+    "pattern", "representative", "run_stem",
 ]
 
 CANDIDATES_COLUMNS = [
@@ -155,6 +182,51 @@ ENTITY_MATCHING_COLUMNS = [
     "n_calls_any_dropped", "n_calls_all_dropped", "source_drop_rate", "calls_any_dropped_rate",
     "run_stem",
 ]
+
+STRATIFIED_STAGE_ATTRIBUTION_COLUMNS = [
+    "dataset", "pipeline", "dimension", "value", "n_cells", "n_failures", "failure_rate", "retrieval_failure", "retrieval_failure_pct", "matching_failure", "matching_failure_pct", "extraction_failure", "extraction_failure_pct", "fusion_failure", "fusion_failure_pct", "unattributed", "unattributed_pct", "run_stem"
+]
+
+SEARCH_TRACE_COLUMNS = [
+    "dataset", "pipeline", "entity_name", "budget_exhausted", "stop_reason", "n_turns", "n_entity_level_turns", "n_cell_level_turns", "n_distinct_sources", "n_unclassified_turns", "run_stem"
+]
+
+STOP_REASON_COLUMNS = [
+    "dataset", "pipeline", "difficulty", "tag", "count", "run_stem"
+]
+
+EXHAUSTION_COLUMNS = [
+    "dataset", "pipeline", "sufficient", "cut_short_by_budget", "exhausted", "exhausted_rate", "exhausted_rate_total", "run_stem"
+]
+
+EXHAUSTION_BY_DIFFICULTY_COLUMNS = [
+    "dataset", "pipeline", "difficulty", "sufficient", "cut_short_by_budget", "exhausted", "exhausted_rate", "exhausted_rate_total", "run_stem"
+]
+
+EXHAUSTION_VS_CORRECTNESS_COLUMNS = [
+    "dataset", "pipeline", "is_correct", "final_tag", "count", "run_stem"
+]
+
+REFORMULATION_COLUMNS = [
+    "dataset", "pipeline", "difficulty", "n_reformulations", "count", "run_stem"
+]
+
+TRAJECTORY_COLUMNS = [
+    "dataset", "pipeline", "entity_name", "trajectory", "run_stem"
+]
+
+TRAJECTORY_FLOW_COLUMNS = [
+    "dataset", "pipeline", "source", "target", "count", "run_stem"
+]
+
+QUERY_SAMPLES_COLUMNS = [
+    "dataset", "pipeline", "input_mode", "entity_name", "attr_key", "attr_type", "difficulty", "insufficiency_reason", "query", "reasoning", "turn_index", "is_sample", "score", "notes", "run_stem"
+]
+
+AGENT_COLUMNS = [
+    "dataset", "pipeline", "input_mode", "entity_name", "attr_key", "attr_type", "difficulty", "is_correct", "attr_exhausted", "final_tag", "n_reformulations", "run_stem"
+]
+
 
 def discover_datasets(data_root: Path) -> Dict[str, tuple]:
     """Finds every (schema.json, ground_truth.json) pair under data_root and
@@ -186,22 +258,58 @@ def load_match_configs(path: Optional[Path]) -> Dict[str, MatchConfig]:
     return configs
 
 
+# --------------------------------------------------------------------------- #
+# Run selection
+# --------------------------------------------------------------------------- #
+
+def _rel_posix(run, root: Path) -> str:
+    """Lower-cased path of the run's trace relative to --data-root, with "/"
+    separators and a leading "/", so "/run1/" matches a folder named run1
+    but not run10, and folders above data/ can never cause a false match."""
+    p = run.stem_path
+    try:
+        p = p.resolve().relative_to(root.resolve())
+    except ValueError:
+        pass
+    return "/" + p.as_posix().lower()
+
+
+def select_runs(runs, root: Path, include, exclude, model: Optional[str]):
+    inc = [t.lower() for t in include]
+    exc = [t.lower() for t in exclude]
+    out = []
+    for r in runs:
+        path = _rel_posix(r, root)
+        if any(t not in path for t in inc):      # include: ALL must match
+            continue
+        if any(t in path for t in exc):          # exclude: ANY drops the run
+            continue
+        if model and model.lower() not in (r.trace.run_info.llm_model or "").lower():
+            continue
+        out.append(r)
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# Output (xlsx only)
+# --------------------------------------------------------------------------- #
+
 def write_csv(rows: List[dict], path: Path, *, fieldnames: Optional[List[str]] = None) -> None:
+    """Collects a table for the xlsx export. No CSV is written; only path.stem is
+    used (as the sheet name). Name kept so the call sites in main() stay unchanged."""
     if not rows:
-        logger.info("No rows to write for %s, skipping.", path)
+        logger.info("No rows for %s, skipping.", path.stem)
         return
     if fieldnames is None:
         fieldnames = sorted({k for row in rows for k in row.keys()})
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
-    logger.info("Wrote %d rows -> %s", len(rows), path)
-    WRITTEN_CSVS.append(path)
+    extra = {k for row in rows for k in row.keys()} - set(fieldnames)
+    if extra:  # same strictness as the old csv.DictWriter
+        raise ValueError(f"{path.stem}: row keys not in column list: {sorted(extra)}")
+    WRITTEN_TABLES.append((path.stem, rows, fieldnames))
+    logger.info("Collected %d rows for sheet %s", len(rows), path.stem)
 
 
-# Excel sheet names are capped at 31 characters, so long file names are abbreviated.
+# Excel sheet names are capped at 31 characters, so long names are abbreviated.
 _SHEET_ABBREV = [("stratified", "strat"), ("distribution", "dist"), ("breakdown", "bkdn"),
                  ("attribution", "attr"), ("discussion", "disc"), ("comparison", "comp"),
                  ("difficulty", "diff")]
@@ -221,55 +329,66 @@ def _sheet_name(stem: str, used: set) -> str:
     return name
 
 
-def write_excel(csv_paths: List[Path], path: Path) -> None:
-    """One sheet per CSV, in the order the CSVs were written."""
-    if not csv_paths:
+def write_excel(tables: List[tuple], path: Path) -> None:
+    """One sheet per collected table, in the order the tables were added."""
+    if not tables:
+        logger.warning("No tables collected, nothing written.")
         return
     import pandas as pd
+    path.parent.mkdir(parents=True, exist_ok=True)
     used: set = set()
     with pd.ExcelWriter(path, engine="openpyxl") as xw:
-        for csv_path in csv_paths:
-            # Only empty cells become NaN, so values like "NA" or "None" stay as text.
-            df = pd.read_csv(csv_path, keep_default_na=False, na_values=[""])
-            sheet = _sheet_name(csv_path.stem, used)
+        for stem, rows, fieldnames in tables:
+            df = pd.DataFrame(rows, columns=fieldnames)
+            sheet = _sheet_name(stem, used)
             df.to_excel(xw, sheet_name=sheet, index=False)
             ws = xw.sheets[sheet]
             ws.freeze_panes = "A2"
             ws.auto_filter.ref = ws.dimensions
-    logger.info("Wrote %d sheets -> %s", len(csv_paths), path)
+    logger.info("Wrote %d sheets -> %s", len(tables), path)
 
 
 def write_input_type_comparison(runs, datasets, match_configs, out_dir: Path) -> None:
-    """Pairs each (dataset, pipeline)'s Type I and Type II runs and writes
-    the like-for-like comparison on their shared non-prefilled cells."""
+    """Pairs each (dataset, pipeline, model, run folder)'s Type I and Type II
+    runs and writes the like-for-like comparison on their shared non-prefilled
+    cells. Grouping by model and run folder stops runs from different
+    run1/run2/run3 folders being paired with each other."""
     by_key: Dict[tuple, Dict[str, object]] = defaultdict(dict)
     for run in runs:
         mode = "type2" if is_type2(run) else "type1"
-        by_key[(run.dataset, run.pipeline)].setdefault(mode, run)
+        key = (run.dataset, run.pipeline, run.trace.run_info.llm_model, run.stem_path.parent.parent)
+        by_key[key].setdefault(mode, run)
 
     rows: List[dict] = []
-    for (dataset, _pipeline), pair in by_key.items():
+    for (dataset, *_), pair in by_key.items():
         if len(pair) < 2 or dataset not in datasets:
             continue
         schema, gt = datasets[dataset]
-        rows.extend(input_type_comparison(
+        for r in input_type_comparison(
             pair["type1"], pair["type2"], schema, gt,
             match_config=match_configs.get(dataset, MatchConfig()),
-        ))
-    write_csv(rows, out_dir / "6.2_input_type_comparison.csv")
+        ):
+            r["type1_run_stem"] = str(pair["type1"].stem_path)
+            r["type2_run_stem"] = str(pair["type2"].stem_path)
+            rows.append(r)
+    write_csv(rows, out_dir / "6.2_input_type_comparison.csv", fieldnames=INPUT_TYPE_COMPARISON_COLUMNS)
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data-root", type=Path, required=True, help="Folder to search for schema.json/ground_truth.json and run traces (e.g. data/)")
-    parser.add_argument("--out-dir", type=Path, required=True, help="Where to write output CSVs")
+    parser.add_argument("--out-dir", type=Path, required=True, help="Folder for the xlsx (e.g. results/)")
+    parser.add_argument("--suffix", default="", help="Appended to the xlsx name, e.g. _gpt55_r1 -> evaluation_results_gpt55_r1.xlsx")
     parser.add_argument("--match-config", type=Path, default=None, help="Optional JSON file of per-dataset MatchConfig overrides")
     parser.add_argument("--dataset", default=None, help="Only evaluate runs for this dataset")
     parser.add_argument("--pipeline", default=None, help="Only evaluate runs for this pipeline")
-    parser.add_argument("--stratified", action="store_true", help="Also write 6.2 stratified/attribute/input-type tables and 6.3.1_stratified_stage_attribution.csv")
-    parser.add_argument("--cell-comparison", action="store_true", help="Also write 6.3.2_cell_comparisons.csv (incl. 6.3.3 case flags) and 6.3.2_candidates.csv")
-    parser.add_argument("--query-samples", action="store_true", help="Also write 6.4.3_query_samples.csv (P3 free-form queries, all difficulties, with a manual-scoring sample marked)")
-    parser.add_argument("--n-query-samples", type=int, default=None, help="Sample size for 6.4.3_query_samples.csv manual-scoring subset (default: mark all rows)")
+    parser.add_argument("--include-runs", nargs="*", default=[], help="Keep only runs whose path (relative to --data-root) contains ALL of these strings, e.g. /run1/ gpt55")
+    parser.add_argument("--exclude-runs", nargs="*", default=[], help="Drop runs whose path (relative to --data-root) contains ANY of these strings, e.g. gpt55 typeii")
+    parser.add_argument("--model", default=None, help="Keep only runs whose run_info.llm_model contains this string (e.g. gpt-5.5)")
+    parser.add_argument("--stratified", action="store_true", help="Also add the 6.2 stratified/attribute/input-type sheets and 6.3.1_stratified_stage_attribution")
+    parser.add_argument("--cell-comparison", action="store_true", help="Also add 6.3.2_cell_comparisons (incl. 6.3.3 case flags) and 6.3.2_candidates")
+    parser.add_argument("--query-samples", action="store_true", help="Also add 6.4.3_query_samples (P3 free-form queries, all difficulties, with a manual-scoring sample marked)")
+    parser.add_argument("--n-query-samples", type=int, default=None, help="Sample size for the 6.4.3_query_samples manual-scoring subset (default: mark all rows)")
     parser.add_argument("-v", "--verbose", action="store_true")
     return parser.parse_args()
 
@@ -287,9 +406,16 @@ def main() -> None:
     match_configs = load_match_configs(args.match_config)
 
     runs = load_runs(args.data_root, dataset=args.dataset, pipeline=args.pipeline)
+    runs = select_runs(runs, args.data_root, args.include_runs, args.exclude_runs, args.model)
     if not runs:
-        logger.error("No run traces found under %s (filters: dataset=%s, pipeline=%s)", args.data_root, args.dataset, args.pipeline)
+        logger.error("No run traces left under %s (dataset=%s, pipeline=%s, include=%s, exclude=%s, model=%s)",
+                     args.data_root, args.dataset, args.pipeline, args.include_runs, args.exclude_runs, args.model)
         sys.exit(1)
+    groups = {(r.trace.run_info.llm_model, r.stem_path.parent.parent.name) for r in runs}
+    if len(groups) > 1:
+        logger.warning("Runs from several (model, run folder) groups are loaded together: %s. "
+                       "The 6.3.3 case flags and 6.3.2 review order will mix them; filter to one group per invocation.",
+                       sorted(groups, key=str))
     logger.info("Runs found: %d", len(runs))
 
     # 6.2
@@ -425,17 +551,19 @@ def main() -> None:
                     exhaustion_vs_correctness_rows.append(r)
 
                 for r in attribute_level_discussion(run, schema, gt, match_config=match_config):
-                    r.update(run_stem=str(run.stem_path), dataset=run.dataset, pipeline=run.pipeline)
+                    r.update(run_stem=str(run.stem_path), dataset=run.dataset, pipeline=run.pipeline,
+                             input_mode=row.get("input_mode"), attr_type=attr_type_for(schema, r["attr_key"]))
                     agent_rows.append(r)
 
             if args.query_samples:
                 all_q = export_free_form_queries(run, schema)
                 sampled = mark_query_sample(all_q, n=args.n_query_samples)
                 for q in sampled:
-                    q.update(dataset=run.dataset, pipeline=run.pipeline)
+                    q.update(dataset=run.dataset, pipeline=run.pipeline, input_mode=row.get("input_mode"))
                     query_rows.append(q)
 
-    # -- write: 6.2 ------------------------------------------------------- #
+    # -- collect: 6.2 ----------------------------------------------------- #
+    # (write_csv only collects a table; the sheet name is the file stem)
     write_csv(metrics_rows, args.out_dir / "6.2_metrics.csv", fieldnames=METRICS_COLUMNS)
     write_csv(null_rows, args.out_dir / "6.2_null_breakdown.csv", fieldnames=NULL_BREAKDOWN_COLUMNS)
     if args.stratified:
@@ -444,33 +572,33 @@ def main() -> None:
         write_csv(stratified_null_rows, args.out_dir / "6.2_stratified_null_breakdown.csv", fieldnames=STRATIFIED_NULL_COLUMNS)
         write_input_type_comparison(runs, datasets, match_configs, args.out_dir)
 
-    # -- write: 6.3.1 ------------------------------------------------------ #
+    # -- collect: 6.3.1 --------------------------------------------------- #
     write_csv(stage_rows, args.out_dir / "6.3.1_stage_attribution.csv", fieldnames=STAGE_ATTRIBUTION_COLUMNS)
     write_csv(matching_rows, args.out_dir / "6.3.1_entity_matching.csv", fieldnames=ENTITY_MATCHING_COLUMNS)
     if args.stratified:
-        write_csv(stratified_stage_rows, args.out_dir / "6.3.1_stratified_stage_attribution.csv")
+        write_csv(stratified_stage_rows, args.out_dir / "6.3.1_stratified_stage_attribution.csv", fieldnames=STRATIFIED_STAGE_ATTRIBUTION_COLUMNS)
 
-    # -- write: 6.3.2 / 6.3.3 ----------------------------------------------- #
+    # -- collect: 6.3.2 / 6.3.3 -------------------------------------------- #
     if args.cell_comparison:
-        cell_rows = mark_case_flags(cell_rows)
+        cell_rows = assign_review_order(mark_case_flags(cell_rows))
         write_csv(cell_rows, args.out_dir / "6.3.2_cell_comparisons.csv", fieldnames=CELL_COMPARISONS_COLUMNS)
         write_csv(candidate_rows, args.out_dir / "6.3.2_candidates.csv", fieldnames=CANDIDATES_COLUMNS)
 
-    # -- write: 6.4 (P3-only, written whenever any P3 runs were found) ----- #
+    # -- collect: 6.4 (P3-only, whenever any P3 runs were found) ----------- #
     if search_trace_rows or exhaustion_rows:
-        write_csv(search_trace_rows, args.out_dir / "6.4.1_search_trace.csv")
-        write_csv(stop_reason_rows, args.out_dir / "6.4.1_stop_reason_distribution.csv")
-        write_csv(exhaustion_rows, args.out_dir / "6.4.1_exhaustion_breakdown.csv")
-        write_csv(exhaustion_by_difficulty_rows, args.out_dir / "6.4.1_exhaustion_breakdown_by_difficulty.csv")
-        write_csv(exhaustion_vs_correctness_rows, args.out_dir / "6.4.1_exhaustion_vs_correctness.csv")
-        write_csv(reformulation_rows, args.out_dir / "6.4.1_reformulation_distribution.csv")
-        write_csv(trajectory_rows, args.out_dir / "6.4.2_trajectories.csv")
-        write_csv(trajectory_flow_rows, args.out_dir / "6.4.2_trajectory_flow.csv")
+        write_csv(search_trace_rows, args.out_dir / "6.4.1_search_trace.csv", fieldnames=SEARCH_TRACE_COLUMNS)
+        write_csv(stop_reason_rows, args.out_dir / "6.4.1_stop_reason_distribution.csv", fieldnames=STOP_REASON_COLUMNS)
+        write_csv(exhaustion_rows, args.out_dir / "6.4.1_exhaustion_breakdown.csv", fieldnames=EXHAUSTION_COLUMNS)
+        write_csv(exhaustion_by_difficulty_rows, args.out_dir / "6.4.1_exhaustion_breakdown_by_difficulty.csv", fieldnames=EXHAUSTION_BY_DIFFICULTY_COLUMNS)
+        write_csv(exhaustion_vs_correctness_rows, args.out_dir / "6.4.1_exhaustion_vs_correctness.csv", fieldnames=EXHAUSTION_VS_CORRECTNESS_COLUMNS)
+        write_csv(reformulation_rows, args.out_dir / "6.4.1_reformulation_distribution.csv", fieldnames=REFORMULATION_COLUMNS)
+        write_csv(trajectory_rows, args.out_dir / "6.4.2_trajectories.csv", fieldnames=TRAJECTORY_COLUMNS)
+        write_csv(trajectory_flow_rows, args.out_dir / "6.4.2_trajectory_flow.csv", fieldnames=TRAJECTORY_FLOW_COLUMNS)
         if args.query_samples:
-            write_csv(query_rows, args.out_dir / "6.4.3_query_samples.csv")
-        write_csv(agent_rows, args.out_dir / "6.4.4_attribute_level_discussion.csv")
-        
-    write_excel(WRITTEN_CSVS, args.out_dir / "evaluation_results.xlsx")
+            write_csv(query_rows, args.out_dir / "6.4.3_query_samples.csv", fieldnames=QUERY_SAMPLES_COLUMNS)
+        write_csv(agent_rows, args.out_dir / "6.4.4_attribute_level_discussion.csv", fieldnames=AGENT_COLUMNS)
+
+    write_excel(WRITTEN_TABLES, args.out_dir / f"evaluation_results{args.suffix}.xlsx")
 
 
 if __name__ == "__main__":

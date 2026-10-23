@@ -1,0 +1,51 @@
+entity,launch os,battery capacity,screen size,chipset,gpu,gpu designer,larger screen than predecessor,battery capacity difference from predecessor
+Apple iPhone 11,iOS 13,,6.1,Apple A13 Bionic,Apple GPU (4-core),,,
+Apple iPhone 11 Pro,iOS 13,3190.0,5.8,Apple A13 Bionic,,,,532.0
+Apple iPhone 11 Pro Max,iOS 13,3500.0,6.5,Apple A13 Bionic,Apple GPU (4-core),Apple,False,
+Samsung Galaxy S22 5G SM-S9010,Android 12,3700.0,6.1,Samsung Exynos 2200,Xclipse 920,,,
+Samsung Galaxy S22 5G SM-S901B,Android 12,3700.0,6.1,Samsung Exynos 2200,Xclipse 920,,,
+Samsung Galaxy S22 Ultra 5G SM-S908N,Android 12,5000.0,6.8,Qualcomm Snapdragon 8 Gen 1,Xclipse 920,,,
+Samsung Galaxy S22+ 5G SM-S906B,Android 12,4500.0,6.6,Qualcomm Snapdragon 8 Gen 1,Xclipse 920,,,
+Apple iPhone 13,iOS 15,3240.0,6.1,Apple A15 Bionic,Apple GPU (4-core),Apple,False,
+Apple iPhone 13 Pro Max,iOS 15,4352.0,6.7,Apple A15 Bionic,Apple GPU (5-core),,False,665.0
+Apple iPhone 13 mini,iOS 15,,5.4,Apple A15 Bionic,Apple GPU (4-core),,,
+Apple iPhone 12,iOS 14,2815.0,6.1,Apple A14 Bionic,Apple GPU,Apple,False,
+Apple iPhone 12 Pro Max,iOS 14,3687.0,6.7,Apple A14 Bionic,4-core GPU,,True,
+Apple iPhone 12 Pro,,2815.0,6.1,Apple A14 Bionic,Apple GPU,Apple,,-231.0
+Apple iPhone 12 mini,iOS 14,,5.4,Apple A14 Bionic,Apple GPU,Apple,,
+Xiaomi Redmi Note 10 Pro (Global),Android 11,5020.0,6.67,Qualcomm Snapdragon 732G,Qualcomm Adreno 618,Qualcomm,,
+Xiaomi Redmi Note 10 Pro (India),Android 11,5020.0,6.67,Qualcomm Snapdragon 732G,Qualcomm Adreno 618,,,
+Xiaomi Redmi Note 10 Pro (China),Android 11,5000.0,6.6,MediaTek Dimensity 1100,Arm Mali-G77 MC9,Arm,,
+Samsung Galaxy S21 Ultra 5G SM-G998B/DS,Android 11,5000.0,6.8,Samsung Exynos 2100,Arm Mali-G78 MP14,Arm,,
+Samsung Galaxy S21 Ultra 5G SM-G998U,Android 11,5000.0,6.8,Qualcomm Snapdragon 888,Qualcomm Adreno 660,,,
+Samsung Galaxy S21+ 5G SM-G996B/DS,Android 11,4800.0,6.7,Samsung Exynos 2100,Mali-G78 MP14,,,
+Google Pixel 10,,4970.0,6.3,Google Tensor G5,,,,270.0
+Google Pixel 10 Pro,Android 16,4870.0,6.3,Google Tensor G5,,,,170.0
+Google Pixel 10 Pro XL,,5200.0,6.8,Google Tensor G5,,,,
+Sony Xperia 10 VII,Android 15,5000.0,6.1,Qualcomm Snapdragon 6 Gen 3,Qualcomm Adreno 710,Qualcomm,True,
+Sony Xperia 1 VII,Android 15,5000.0,6.5,Qualcomm Snapdragon 8 Elite,Qualcomm Adreno 830,Qualcomm,False,0.0
+Oppo A6 Pro (China),Android 15,7000.0,6.57,MediaTek Dimensity 7300,Mali-G615 MC2,,,
+Oppo A6s Pro 5G (China),Android 16,7000.0,6.57,MediaTek Dimensity 6360 Max,Arm Mali-G57 MC2,Arm,,
+Oppo A6s 5G (Global),Android 15,7000.0,6.75,MediaTek Dimensity 6300,Arm Mali-G57 MC2,Arm,,
+Oppo A6s 5G (India),Android 15,6500.0,6.75,MediaTek Dimensity 6300,Arm Mali-G57 MC2,Arm,,
+Oppo A6s 4G,Android 15,7000.0,6.75,Qualcomm Snapdragon 685,Adreno 610,Qualcomm,,
+HTC Wildfire E5 Plus,Android 14,5000.0,6.75,Unisoc T606,Mali-G57 MP1,Arm,,
+HTC Wildfire E5,Android 14,5000.0,6.75,Unisoc SC9863A,IMG8322,,,
+HTC Wildfire E5 Life,Android 14,3000.0,5.5,Unisoc SC9832E,Mali-T820 MP1,Arm,,
+Tecno Camon 40,Android 15,5200.0,6.78,MediaTek Helio G100 Ultimate,Mali-G57 MC2,Arm,False,200.0
+Tecno Pova 8 5G,Android 16,8000.0,6.76,MediaTek Dimensity 7100,Mali-G610,Arm,False,2000.0
+Tecno Pova 7 5G,Android 15,6000.0,6.78,MediaTek Dimensity 7300 Ultimate,Mali-G615 MC2,,,
+Asus ROG Phone 9,Android 15,5800.0,6.78,Qualcomm Snapdragon 8 Elite,Qualcomm Adreno 830,Qualcomm,,300.0
+Asus ROG Phone 8,Android 14,5500.0,6.78,Qualcomm Snapdragon 8 Gen 3,Qualcomm Adreno 750,Qualcomm,True,-500.0
+Huawei nova 16,HarmonyOS 6,7000.0,6.68,Huawei Kirin 9010S,Maleoon 920,,True,1000.0
+Xiaomi 18 Pro Max,Android 17,8500.0,6.9,Qualcomm Snapdragon 8 Elite Extreme Gen 6,Qualcomm Adreno 850,Qualcomm,,
+Micromax Vdeo 5,Android 6,3000.0,5.5,Spreadtrum SC9832,Arm Mali-400 MP2,Arm,False,-1000.0
+Meizu Mblu 22,Android 15,5000.0,6.79,UNISOC SC9863A,IMG8322,,,
+Ulefone Armor 34,Android 15,25500.0,6.95,MediaTek Dimensity 7300,Arm Mali-G615 MC2,Arm,,
+RugOne Xever 8,Android 16,4800.0,6.5,MediaTek Helio G200,Mali-G57 MC2,Arm,,
+Oukitel G5,Android 14,6300.0,6.0,Unisoc T310,Imagination PowerVR GE8300,Imagination,,
+Umidigi G9 5G,Android 14,5000.0,6.75,Unisoc T765,Arm Mali-G57 MC2,Arm,,
+Oscal Tiger 12,Android 13,5000.0,6.78,MediaTek Helio G99,Arm Mali-G57,Arm,,
+Oscal Tiger 10,Android 13,5180.0,6.56,Unisoc T606,Arm Mali-G57 MP1,Arm,,
+Tecno Spark 50 4G,Android 16,7000.0,6.78,MediaTek Helio G81,Mali-G57 MC2,,,
+Coolpad C16,Android 14,5000.0,6.75,Unisoc T606,Mali-G57 MP1,Arm,,

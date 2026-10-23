@@ -23,13 +23,13 @@
   },
   "Apple iPhone 13": {
     "launch_os": "iOS 15",
-    "battery_capacity": 3227,
+    "battery_capacity": "3227|3240",
     "screen_size": 6.1,
     "chipset": "Apple A15 Bionic",
     "gpu": "Apple GPU (4-core)|Apple A15 Bionic GPU (4-core)",
     "gpu_designer": "Apple",
     "larger_screen_than_predecessor": false,
-    "battery_capacity_difference_from_predecessor": 412,
+    "battery_capacity_difference_from_predecessor": "412|425",
     "coverage": "head"
   },
   "Apple iPhone 12 Pro Max": {
@@ -407,7 +407,7 @@
     "coverage": "middle"
   },
   "Micromax Vdeo 5": {
-    "launch_os": "Android 6",
+    "launch_os": "Android 6|Android 6.0 Marshmallow",
     "battery_capacity": 3000,
     "screen_size": 5.5,
     "chipset": "Spreadtrum SC9832A",
@@ -418,7 +418,7 @@
     "coverage": "middle"
   },
   "HTC Wildfire E5 Life": {
-    "launch_os": "Android 14",
+    "launch_os": "Android 14|Android 14 Go Edition",
     "battery_capacity": 3000,
     "screen_size": 5.5,
     "chipset": "Unisoc SC9832E",
@@ -451,7 +451,7 @@
     "coverage": "tail"
   },
   "Meizu Mblu 22": {
-    "launch_os": "Android 15",
+    "launch_os": "Android 15|Android 15 Go Edition",
     "battery_capacity": 5000,
     "screen_size": 6.79,
     "chipset": "Unisoc SC9863A",

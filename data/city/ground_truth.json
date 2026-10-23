@@ -71,7 +71,7 @@
     "continent": "Europe",
     "population": 0.038857,
     "population_density": 18645,
-    "mayor": "Prince Albert II|Christophe Mirmand|Georges Marsan",
+    "mayor": "Georges Marsan|Christophe Mirmand",
     "population_exceeds_national_capital": false,
     "country_gdp_per_capita_trend_2025_2026": null,
     "coverage": "head"
@@ -137,7 +137,7 @@
     "continent": "Asia",
     "population": 12.6,
     "population_density": 20896,
-    "mayor": "Ritu Rajesh Tawde|Ritu Rajesh Tawade|Ritu Tawde",
+    "mayor": "Ritu Tawde|Ritu Rajesh Tawde|Ritu Rajesh Tawade|Ashwini Bhide",
     "population_exceeds_national_capital": true,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "head"
@@ -269,7 +269,7 @@
     "continent": "Europe",
     "population": 13.399945,
     "population_density": 5230,
-    "mayor": "Sergey Sobyanin|Sergei Sobyanin|Sergei Semyonovich Sobyanin",
+    "mayor": "Sergey Sobyanin|Sergei Sobyanin|Sergei Semyonovich Sobyanin|Sergey Semyonovich Sobyanin",
     "population_exceeds_national_capital": false,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "middle"
@@ -313,7 +313,7 @@
     "continent": "Europe",
     "population": 0.592713,
     "population_density": 5032,
-    "mayor": "Daryl Barron",
+    "mayor": "Daryl Barron|Richard Shakespeare",
     "population_exceeds_national_capital": false,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "middle"
@@ -335,7 +335,7 @@
     "continent": "Europe",
     "population": 0.605521,
     "population_density": 5238,
-    "mayor": "Bev Craig",
+    "mayor": "Garry Bridges|Shaukat Ali",
     "population_exceeds_national_capital": false,
     "country_gdp_per_capita_trend_2025_2026": "Increasing",
     "coverage": "middle"
@@ -463,7 +463,7 @@
   },
   "Durban": {
     "country": "South Africa",
-    "founding_year": "1835",
+    "founding_year": "1824|1835",
     "continent": "Africa",
     "population": 0.595061,
     "population_density": 2634,

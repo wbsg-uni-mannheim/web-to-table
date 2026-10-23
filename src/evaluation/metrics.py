@@ -549,15 +549,17 @@ def input_type_comparison(
     schema: DatasetSchema,
     gt: DatasetGroundTruth,
     *,
+    dimensions: Sequence[str] = ("overall", "difficulty", "attr_type", "coverage"),
     match_config: Optional[MatchConfig] = None,
 ) -> List[dict]:
     """Pairs a Type I run and a Type II run of the same (dataset, pipeline)
-    and compares filled/correct rates per attr_type, for the cells that are
-    non-prefilled and GT-covered in *both* runs -- isolating the sibling-
-    context (disambiguation) effect from any density-gain/fusion confound.
-    fusion_ratio is included as a sanity check: it should be roughly
-    unaffected by input_mode, since prefilled siblings change the query,
-    not the retrieval budget per missing cell.
+    and compares filled/correct rates per (dimension, value) slice, for the
+    cells that are non-prefilled and non-null GT-covered in *both* runs --
+    isolating the sibling-context (disambiguation) effect from any
+    density-gain/fusion confound. "overall" is a single all-cells row.
+    cell_accuracy is a per-cell rate (as in stratified_metrics), not the
+    run-level macro-average. fusion_ratio is a sanity check: it should be
+    roughly unaffected by input_mode.
     """
     match_config = match_config or MatchConfig()
     if run_type1.dataset != run_type2.dataset or run_type1.pipeline != run_type2.pipeline:
@@ -565,36 +567,45 @@ def input_type_comparison(
 
     cells1 = non_prefilled_cells(run_type1)
     cells2 = non_prefilled_cells(run_type2)
-
-    by_attr_type: Dict[str, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    buckets: Dict[tuple, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
 
     for key in set(cells1) & set(cells2):
         c1, c2 = cells1[key], cells2[key]
         gt_value, has_gt = gt_value_for(gt, c1.entity_name, c1.attr_key)
         if not has_gt or gt_value is None:
             continue
+        attr = schema.attr_key_map.get(c1.attr_key)
+        entity = gt.entities.get(c1.entity_name)
         attr_type = attr_type_for(schema, c1.attr_key)
         fusion_resolver = fusion_resolver_for(schema, c1.attr_key)
-        bucket = by_attr_type[attr_type]
-        bucket["n_cells"] += 1
+        ctx = {
+            "overall": "all",
+            "difficulty": attr.difficulty if attr else None,
+            "attr_type": attr_type,
+            "coverage": entity.meta.get("coverage") if entity else None,
+            "attr_key": c1.attr_key,
+        }
+        counts = {"n_cells": 1}
         for label, cell in (("type1", c1), ("type2", c2)):
-            filled = not cell.is_null
-            if filled:
-                bucket[f"{label}_filled"] += 1
-                if values_match(
-                    cell.value, gt_value, attr_type=attr_type, attr_key=cell.attr_key,
-                    fusion_resolver=fusion_resolver, config=match_config,
-                ):
-                    bucket[f"{label}_correct"] += 1
-                if _distinct_source_count(cell) >= 2:
-                    bucket[f"{label}_fused"] += 1
+            if cell.is_null:
+                continue
+            counts[f"{label}_filled"] = 1
+            counts[f"{label}_correct"] = int(values_match(
+                cell.value, gt_value, attr_type=attr_type, attr_key=cell.attr_key,
+                fusion_resolver=fusion_resolver, config=match_config,
+            ))
+            counts[f"{label}_fused"] = int(_distinct_source_count(cell) >= 2)
+        for dim in dimensions:
+            b = buckets[(dim, ctx[dim])]
+            for k, v in counts.items():
+                b[k] += v
 
     rows = []
-    for attr_type, b in by_attr_type.items():
+    for (dim, value), b in buckets.items():
         n = b["n_cells"]
         rows.append({
             "dataset": run_type1.dataset, "pipeline": run_type1.pipeline,
-            "attr_type": attr_type, "n_cells": n,
+            "dimension": dim, "value": value, "n_cells": n,
             "type1_output_density": b["type1_filled"] / n if n else None,
             "type2_output_density": b["type2_filled"] / n if n else None,
             "type1_cell_accuracy": b["type1_correct"] / n if n else None,

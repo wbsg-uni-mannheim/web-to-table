@@ -6,7 +6,13 @@ archive/
 .env
 .venv
 .retrieval_cache/
+.retrieval_cache_r1/
+.retrieval_cache_r2/
+.retrieval_cache_r3/
 .reputation_cache/
+.reputation_cache_r1/
+.reputation_cache_r2/
+.reputation_cache_r3/
 .pytest_cache/
 __pycache__/
 dist/

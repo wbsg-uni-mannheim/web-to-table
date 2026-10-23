@@ -26,6 +26,7 @@ can never disagree on a cell's correctness.
 
 from __future__ import annotations
 
+import random
 from collections import defaultdict
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -173,7 +174,7 @@ def export_cell_comparisons(
 def mark_case_flags(rows: List[dict]) -> List[dict]:
     groups: Dict[tuple, Dict[str, dict]] = defaultdict(dict)
     for r in rows:
-        r.update(case_all_wrong=False, case_disagreement=False, case_sample_6_3_3=False)
+        r.update(case_all_wrong=False, case_disagreement=False)
         groups[(r["dataset"], r["input_mode"], r["entity_name"], r["attr_key"])].setdefault(r["pipeline"], r)
     for by_pipeline in groups.values():
         if len(by_pipeline) < 2:
@@ -181,6 +182,58 @@ def mark_case_flags(rows: List[dict]) -> List[dict]:
         flags = [r["is_correct"] for r in by_pipeline.values()]
         all_wrong, disagree = not any(flags), len(set(flags)) > 1
         for r in by_pipeline.values():
-            r.update(case_all_wrong=all_wrong, case_disagreement=disagree,
-                     case_sample_6_3_3=all_wrong or disagree)
+            r.update(case_all_wrong=all_wrong, case_disagreement=disagree)
+    return rows
+
+# --------------------------------------------------------------------------- #
+# 6.3.2 / 6.3.3 -- manual failure-pattern review sample
+# --------------------------------------------------------------------------- #
+REVIEW_SEED = 42
+REVIEW_STRATA = ("dataset", "difficulty", "attr_type", "coverage")
+
+
+def _review_pool(r: dict) -> Optional[str]:
+    """Failure pool of a failing row; extraction is split into empty vs
+    wrong-value fills because they need different review."""
+    stage = r.get("stage")
+    if r["is_correct"] or not stage:
+        return None
+    pool = stage.replace("_failure", "")
+    if pool == "extraction":
+        pool = "extraction_empty" if r["is_null"] else "extraction_value"
+    return pool
+
+
+def assign_review_order(rows: List[dict], *, seed: int = REVIEW_SEED) -> List[dict]:
+    """Per pool: dedupe failing rows to unique cells (dataset, entity, attr),
+    stratify by dataset x difficulty x attr_type x coverage, and order cells
+    round-robin -- round 1 takes one random cell per stratum, round 2 a second,
+    ... (larger strata first within a round). One failing run per cell gets
+    review_order, picked so Type I / Type II stay balanced. Review in order,
+    in batches, until a batch adds no new pattern (saturation)."""
+    rng = random.Random(seed)
+    cells: Dict[str, Dict[tuple, List[dict]]] = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        r.update(review_pool=_review_pool(r), review_order=None)
+        if r["review_pool"]:
+            cells[r["review_pool"]][(r["dataset"], r["entity_name"], r["attr_key"])].append(r)
+
+    for pool in sorted(cells):
+        strata: Dict[tuple, List[tuple]] = defaultdict(list)
+        for key, cell_rows in cells[pool].items():
+            strata[tuple(str(cell_rows[0].get(d)) for d in REVIEW_STRATA)].append(key)
+        for s in sorted(strata):  # sorted -> result independent of run load order
+            strata[s].sort()
+            rng.shuffle(strata[s])
+        stratum_order = sorted(strata, key=lambda s: (-len(strata[s]), s))
+        ordered = [strata[s][i] for i in range(max(map(len, strata.values())))
+                   for s in stratum_order if i < len(strata[s])]
+
+        mode_count: Dict[str, int] = defaultdict(int)
+        for n, key in enumerate(ordered, start=1):
+            options = sorted(cells[pool][key], key=lambda r: (r["input_mode"], r["pipeline"], r["run_stem"]))
+            least = min(mode_count[r["input_mode"]] for r in options)
+            pick = rng.choice([r for r in options if mode_count[r["input_mode"]] == least])
+            pick["review_order"] = n
+            mode_count[pick["input_mode"]] += 1
     return rows
