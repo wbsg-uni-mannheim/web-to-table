@@ -81,92 +81,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 4,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Alysa Liu",
-      "action_kind": "cell_level",
-      "turn_index": 2,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 3,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Alysa Liu",
-      "action_kind": "cell_level",
-      "turn_index": 3,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -202,7 +116,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 2,
+      "budget_remaining": 4,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -686,16 +600,16 @@
           "insufficiency_reason": ""
         },
         "medals_won": {
-          "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "represent_birth_country": {
           "tag": "sufficient",
           "insufficiency_reason": ""
         },
         "medal_change_since_previous_olympics": {
-          "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "country_ranked_above_host_country": {
           "tag": "entity_level",
@@ -818,8 +732,8 @@
           "insufficiency_reason": ""
         },
         "country_ranked_above_host_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
+          "tag": "exhausted",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
         }
       },
       "queries_issued": 1,
@@ -909,49 +823,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 4,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Sidney Crosby",
-      "action_kind": "cell_level",
-      "turn_index": 2,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -987,7 +858,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 3,
+      "budget_remaining": 4,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -2108,49 +1979,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 1,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Connor McDavid",
-      "action_kind": "cell_level",
-      "turn_index": 5,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -2186,7 +2014,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 0,
+      "budget_remaining": 1,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -2229,92 +2057,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 5,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Johannes Høsflot Klæbo",
-      "action_kind": "entity_level",
-      "turn_index": 1,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 4,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Johannes Høsflot Klæbo",
-      "action_kind": "cell_level",
-      "turn_index": 2,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -2350,7 +2092,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 3,
+      "budget_remaining": 5,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -2764,49 +2506,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 4,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Lucas Pinheiro Braathen",
-      "action_kind": "cell_level",
-      "turn_index": 2,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -2842,7 +2541,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 3,
+      "budget_remaining": 4,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -2967,8 +2666,8 @@
           "insufficiency_reason": "no candidates found yet"
         },
         "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         }
       },
       "final_tags": {},
@@ -3010,51 +2709,8 @@
           "insufficiency_reason": "no candidates found yet"
         },
         "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 2,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Auston Matthews",
-      "action_kind": "cell_level",
-      "turn_index": 4,
-      "tagged": {
-        "represented_country": {
           "tag": "sufficient",
           "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
         }
       },
       "final_tags": {
@@ -3092,7 +2748,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 1,
+      "budget_remaining": 2,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -3385,6 +3041,49 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Riku Miura",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "represented_country": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "sport": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "birth_date": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "olympic_appearances": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "medals_won": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "represent_birth_country": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "medal_change_since_previous_olympics": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "country_ranked_above_host_country": {
+          "tag": "cell_level",
+          "insufficiency_reason": "not enough candidates; none from a reputable source"
+        }
+      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -3420,7 +3119,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 3,
+      "budget_remaining": 2,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -3799,49 +3498,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 1,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Adeliia Petrosian",
-      "action_kind": "cell_level",
-      "turn_index": 5,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -3877,7 +3533,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 0,
+      "budget_remaining": 1,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -3943,20 +3599,20 @@
           "insufficiency_reason": ""
         },
         "olympic_appearances": {
-          "tag": "entity_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "medals_won": {
           "tag": "sufficient",
           "insufficiency_reason": ""
         },
         "represent_birth_country": {
-          "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "medal_change_since_previous_olympics": {
-          "tag": "entity_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         },
         "country_ranked_above_host_country": {
           "tag": "entity_level",
@@ -4170,49 +3826,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 3,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Marie-Philip Poulin",
-      "action_kind": "cell_level",
-      "turn_index": 3,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -4243,12 +3856,12 @@
           "insufficiency_reason": ""
         },
         "country_ranked_above_host_country": {
-          "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 2,
+      "budget_remaining": 3,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -5404,49 +5017,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 3,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Marco Odermatt",
-      "action_kind": "cell_level",
-      "turn_index": 3,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -5482,7 +5052,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 2,
+      "budget_remaining": 3,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -6560,6 +6130,49 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 4,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Sturla Holm Lægreid",
+      "action_kind": "cell_level",
+      "turn_index": 2,
+      "tagged": {
+        "represented_country": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "sport": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "birth_date": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "olympic_appearances": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "medals_won": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "represent_birth_country": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "medal_change_since_previous_olympics": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "country_ranked_above_host_country": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -6595,7 +6208,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 4,
+      "budget_remaining": 3,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -6724,49 +6337,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 3,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Julia Simon (biathlete)",
-      "action_kind": "cell_level",
-      "turn_index": 3,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "not enough candidates; none from a reputable source"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -6802,7 +6372,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 2,
+      "budget_remaining": 3,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -6845,92 +6415,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 5,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Ebba Andersson (cross-country skier)",
-      "action_kind": "entity_level",
-      "turn_index": 1,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 4,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Ebba Andersson (cross-country skier)",
-      "action_kind": "cell_level",
-      "turn_index": 2,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -6966,7 +6450,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 3,
+      "budget_remaining": 5,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -7751,49 +7235,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 3,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Campbell Wright",
-      "action_kind": "cell_level",
-      "turn_index": 3,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -7829,7 +7270,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 2,
+      "budget_remaining": 3,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -8329,49 +7770,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 4,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Maryna Zuyeva",
-      "action_kind": "cell_level",
-      "turn_index": 2,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -8407,7 +7805,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 3,
+      "budget_remaining": 4,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -8700,135 +8098,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 5,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Hanna Huskova",
-      "action_kind": "entity_level",
-      "turn_index": 1,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "entity_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 4,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Hanna Huskova",
-      "action_kind": "cell_level",
-      "turn_index": 2,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 3,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Hanna Huskova",
-      "action_kind": "cell_level",
-      "turn_index": 3,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -8864,7 +8133,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 2,
+      "budget_remaining": 5,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -8993,6 +8262,49 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
+      "final_tags": {},
+      "queries_issued": 1,
+      "budget_remaining": 3,
+      "stop_reason": null
+    },
+    {
+      "entity_name": "Julia Pleshkova",
+      "action_kind": "cell_level",
+      "turn_index": 3,
+      "tagged": {
+        "represented_country": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "sport": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "birth_date": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "olympic_appearances": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "medals_won": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "represent_birth_country": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "medal_change_since_previous_olympics": {
+          "tag": "sufficient",
+          "insufficiency_reason": ""
+        },
+        "country_ranked_above_host_country": {
+          "tag": "cell_level",
+          "insufficiency_reason": "no candidates found yet"
+        }
+      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -9028,7 +8340,7 @@
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 3,
+      "budget_remaining": 2,
       "stop_reason": "sufficient_evidence"
     }
   ],
@@ -9243,49 +8555,6 @@
           "insufficiency_reason": "no candidates found yet"
         }
       },
-      "final_tags": {},
-      "queries_issued": 1,
-      "budget_remaining": 1,
-      "stop_reason": null
-    },
-    {
-      "entity_name": "Benjamin Lynch",
-      "action_kind": "cell_level",
-      "turn_index": 5,
-      "tagged": {
-        "represented_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "sport": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "birth_date": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "olympic_appearances": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medals_won": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "represent_birth_country": {
-          "tag": "sufficient",
-          "insufficiency_reason": ""
-        },
-        "medal_change_since_previous_olympics": {
-          "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
-        },
-        "country_ranked_above_host_country": {
-          "tag": "cell_level",
-          "insufficiency_reason": "no candidates found yet"
-        }
-      },
       "final_tags": {
         "represented_country": {
           "tag": "sufficient",
@@ -9316,12 +8585,12 @@
           "insufficiency_reason": "no candidates found yet"
         },
         "country_ranked_above_host_country": {
-          "tag": "exhausted",
-          "insufficiency_reason": "no candidates found yet"
+          "tag": "sufficient",
+          "insufficiency_reason": ""
         }
       },
       "queries_issued": 1,
-      "budget_remaining": 0,
+      "budget_remaining": 1,
       "stop_reason": "sufficient_evidence"
     }
   ],

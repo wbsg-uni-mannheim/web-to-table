@@ -1,0 +1,51 @@
+entity,country,founding year,continent,population,population density,mayor,population exceeds national capital,country gdp per capita trend 2025-2026
+New York,United States,1624,North America,8.80419,11030.55,Zohran Mamdani,True,
+Singapore,Singapore,1819,Asia,6.080545,8595.5,Chee Hong Tat,False,Increasing
+Hong Kong,China,1841,Asia,7.53,6870.0,John Lee Ka-chiu,False,Increasing
+London,United Kingdom,43,Europe,9.1,5782.0,Sadiq Khan,False,Increasing
+Los Angeles,United States,1781,North America,3.86868,2997.0,Karen Bass,True,Increasing
+Monaco,Monaco,1215,Europe,0.038341,25732.2,Georges Marsan,False,Decreasing
+Dubai,United Arab Emirates,1833,Asia,4.6,1118.13,Mohammed bin Rashid Al Maktoum,,Increasing
+Chicago,United States,1837,North America,2.731585,4656.33,Brandon Johnson,,
+Tokyo,Japan,1889,Asia,14.273,6488.0,Yuriko Koike,False,Decreasing
+Paris,France,250 BCE,Europe,2.103778,19968.0,Emmanuel Grégoire,False,Increasing
+Berlin,Germany,1200,Europe,3.78,4242.42,Kai Wegner,False,
+Toronto,Canada,1750,North America,3.27183,5184.0,Olivia Chow,,
+Mumbai,India,1507,Asia,12.691836,21047.82,Ritu Rajesh Tawade,True,Increasing
+San Francisco,United States,1776,North America,0.809,7194.88,Daniel Lurie,,Increasing
+Vatican City,Vatican City,1929,Europe,0.000882,1800.0,Raffaella Petrini,False,Stable
+Rome,Italy,753 BCE,Europe,2.745062,2130.94,Roberto Gualtieri,False,Increasing
+Seattle,United States,1851,North America,0.784777,3735.54,Katie Wilson,,
+Istanbul,Turkey,657 BCE,Europe,15.701602,1403.887689,Nuri Aslan,True,Increasing
+Shanghai,China,1292,Asia,24.8541,3911.77,Zhu Zhongming,True,Increasing
+"Washington, D.C.",United States,1802,North America,0.689545,4355.5,Muriel Bowser,False,Increasing
+Philadelphia,United States,1682,North America,1.574281,4608.86,Cherelle Parker,,Increasing
+Vancouver,Canada,1886,North America,0.662248,5809.19,Ken Sim,False,
+Milan,Italy,600 BCE,Europe,1.362863,7494.0,Giuseppe Sala,False,Increasing
+Las Vegas,United States,1905,North America,0.679817,1824.0,Shelley Berkley,False,Increasing
+Moscow,Russia,1147,Europe,13.3,5105.5,Sergey Sobyanin,False,Decreasing
+Sydney,Australia,1788,Oceania,5.557233,457.59,Clover Moore,True,Increasing
+Beijing,China,1045 BCE,Asia,21.8,1328.38,Yin Yong,False,Stable
+Budapest,Hungary,1873,Europe,1.685209,3310.0,Gergely Karácsony,False,Increasing
+Dublin,Ireland,841,Europe,0.592713,5084.0,Daryl Barron,False,Increasing
+Bangkok,Thailand,1782,Asia,18.338825,3477.3,Chadchart Sittipunt,False,Increasing
+Manchester,United Kingdom,1301,Europe,0.588256,5087.0,Shaukat Ali,False,Increasing
+Madrid,Spain,865,Europe,3.527924,5836.102564102564,José Luis Martínez-Almeida Navasqüés,False,
+Seoul,South Korea,18 BCE,Asia,10.349312,17099.24,Oh Se-hoon,False,Increasing
+Rio de Janeiro,Brazil,1565,South America,6.731133,5174.6,Eduardo da Costa Paes,True,Increasing
+Kuala Lumpur,Malaysia,1857,Asia,1.453975,3838.0,Fadlun bin Mak Ujud,False,Increasing
+Buenos Aires,Argentina,1580,South America,3.2,15533.9806,Jorge Macri,False,Increasing
+Cape Town,South Africa,1652,Africa,4.772846,1763.0,Geordin Hill-Lewis,False,Increasing
+Osaka,Japan,1889,Asia,2.811565,12476.99,Hideyuki Yokoyama,False,Decreasing
+Adelaide,Australia,1836,Oceania,0.030173,404.205,Jane Lomax-Smith,,Increasing
+Kyoto,Japan,794,Asia,1.431419,1729.12,Kōji Matsui,False,
+Ulaanbaatar,Mongolia,1639,Asia,1.796045,381.8,Byaruuzanyn Pürevdagva,False,Increasing
+Lima,Peru,1535,South America,10.48189,3922.0,Renzo Reggiardo,False,Increasing
+Durban,South Africa,1824,Africa,3.338026,14775.91,Cyril Xaba,True,Increasing
+Antananarivo,Madagascar,1625,Africa,3.2104,14490.99,Fenoherintsoa Ralambomanana,False,
+Dundee,United Kingdom,1191,Europe,0.14988,2498.0,Mark Flynn,,
+Sendai,Japan,1600,Asia,1.096704,1394.68,Kazuko Kohri,,
+Paris (Texas),United States,1844,North America,0.025205,268.53,"Mihir ""Mark"" Pankaj",,Increasing
+Toowoomba,Australia,1849,Oceania,0.130826,230.0,Geoff McDonald,False,Increasing
+Berlin (New Hampshire),United States,1771,North America,0.009367,58.14,Robert Cone,,
+Milan (Tennessee),United States,1866,North America,0.008367,361.31,B. W. Beasley,,
