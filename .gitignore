@@ -3,6 +3,7 @@ scratch/
 report/
 ground_truth_building/
 archive/
+notebooks/
 .env
 .venv
 .retrieval_cache/

@@ -23,13 +23,13 @@ the 6.3.2 review order compare rows across everything that is loaded.
 Usage:
 # only run2, all datasets
 python scripts/run_evaluation.py `
-  --data-root data/ --out-dir results/ --suffix _run2 `
+  --data-root data/ --out-dir results/ --suffix _run2_gpt61sol `
   --include-runs /run2/ `
   --stratified --cell-comparison --query-samples -v
 
 # only run1, all datasets, without gpt55
 python scripts/run_evaluation.py `
-  --data-root data/ --out-dir results/ --suffix _run1_gpt61 `
+  --data-root data/ --out-dir results/ --suffix _run1_gpt61sol `
   --include-runs /run1/ --exclude-runs gpt55 `
   --stratified --cell-comparison --query-samples -v
 
