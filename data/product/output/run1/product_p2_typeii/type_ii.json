@@ -7,7 +7,7 @@
     "llm_provider": "openai",
     "llm_model": "gpt-6.1-sol",
     "prompt_version": null,
-    "config_hash": "4a362b75b6a0e49365904e0ae539d56c8e7ed63b",
+    "config_hash": "4a362b75b6a0e49365904e0ae539d56c8e7ed63b+output_layer@7f85dcac9b2a193295e941de150d6f72a529303f",
     "started_at": "2026-10-09T07:10:01.998985+00:00",
     "finished_at": "2026-10-09T07:23:53.226801+00:00",
     "input_file": "D:\\web_to_table\\data\\product\\input\\type_ii.json",

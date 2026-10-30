@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import logging
 from typing import Any, Optional
+import numpy as np
 
 from input_layer.models import AttributeType
 
@@ -135,6 +136,8 @@ def cast_value(
         otherwise. On failure, cast_value equals the original raw value
         -- callers must not treat a cast_error as data loss.
     """
+    if isinstance(value, np.generic):   # np.bool_, np.float64, np.int64, ...
+        value = value.item()
     caster = _CASTERS.get(attr_type)
     if caster is None:
         if value is not None:
