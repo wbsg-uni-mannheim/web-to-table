@@ -46,6 +46,7 @@ from .dataset import DatasetGroundTruth, DatasetSchema
 from .matching import MatchConfig, values_match, format_valid
 from .reader import RunArtifact, non_prefilled_cells
 
+EXA_PRICE_PER_CALL_USD = 0.007  # Exa list price per call (runs used the free tier, so not in the trace)
 
 def is_type2(run: RunArtifact) -> bool:
     return "partial_table" in str(run.trace.run_info.input_mode).lower()
@@ -144,11 +145,11 @@ def schema_validity(run: RunArtifact, schema: DatasetSchema) -> float:
 
 @dataclass
 class EfficiencyMetrics:
-    cost_usd: Optional[float]
+    cost_usd: Optional[float]                 # LLM only, from run_summary
     total_tokens: Optional[int]
     n_retrieval_calls: Optional[int]
     runtime_s: Optional[float]
-    cost_per_filled_cell: Optional[float]
+    cost_per_filled_cell: Optional[float]     # LLM only
     runtime_per_filled_cell: Optional[float]
     input_tokens: Optional[int] = None
     cached_input_tokens: Optional[int] = None
@@ -156,20 +157,29 @@ class EfficiencyMetrics:
     output_tokens: Optional[int] = None
     cache_hit_rate: Optional[float] = None
     cache_reuse_ratio: Optional[float] = None
+    n_filled_cells: int = 0
+    exa_cost_usd: Optional[float] = None      # n_retrieval_calls * list price
+    total_cost_usd: Optional[float] = None    # LLM + Exa
+    total_cost_per_filled_cell: Optional[float] = None
 
 
-def efficiency_metrics(run: RunArtifact) -> EfficiencyMetrics:
+def efficiency_metrics(run: RunArtifact, *, exa_price_per_call: float = EXA_PRICE_PER_CALL_USD) -> EfficiencyMetrics:
     s = run.trace.run_summary
     cost = s.get("total_cost_usd")
     inp, out = s.get("total_input_tokens"), s.get("total_output_tokens")
     cached, write = s.get("total_cached_input_tokens"), s.get("total_cache_write_tokens")
     tokens = (inp + out) if inp is not None and out is not None else None
     runtime = s.get("duration_s")
+    n_calls = s.get("n_retrieval_calls")
     filled = sum(1 for c in non_prefilled_cells(run).values() if not c.is_null)
+
+    exa_cost = n_calls * exa_price_per_call if n_calls is not None else None
+    total_cost = (cost or 0.0) + (exa_cost or 0.0) if (cost is not None or exa_cost is not None) else None
+
     return EfficiencyMetrics(
         cost_usd=cost,
         total_tokens=tokens,
-        n_retrieval_calls=s.get("n_retrieval_calls"),
+        n_retrieval_calls=n_calls,
         runtime_s=runtime,
         cost_per_filled_cell=(cost / filled) if cost is not None and filled else None,
         runtime_per_filled_cell=(runtime / filled) if runtime is not None and filled else None,
@@ -179,6 +189,10 @@ def efficiency_metrics(run: RunArtifact) -> EfficiencyMetrics:
         output_tokens=out,
         cache_hit_rate=(cached / inp) if cached is not None and inp else None,
         cache_reuse_ratio=(cached / write) if cached is not None and write else None,
+        n_filled_cells=filled,
+        exa_cost_usd=exa_cost,
+        total_cost_usd=total_cost,
+        total_cost_per_filled_cell=(total_cost / filled) if total_cost is not None and filled else None,
     )
 
 
@@ -370,6 +384,10 @@ class RunMetrics:
             "total_tokens": self.efficiency.total_tokens,
             "n_retrieval_calls": self.efficiency.n_retrieval_calls,
             "runtime_s": self.efficiency.runtime_s,
+            "exa_cost_usd": self.efficiency.exa_cost_usd,
+            "total_cost_usd": self.efficiency.total_cost_usd,
+            "n_filled_cells": self.efficiency.n_filled_cells,
+            "total_cost_per_filled_cell": self.efficiency.total_cost_per_filled_cell,
             "cost_per_filled_cell": self.efficiency.cost_per_filled_cell,
             "runtime_per_filled_cell": self.efficiency.runtime_per_filled_cell,
             "input_tokens": self.efficiency.input_tokens,
@@ -393,6 +411,7 @@ def compute_metrics(
     schema: Optional[DatasetSchema] = None,
     ground_truth: Optional[DatasetGroundTruth] = None,
     match_config: Optional[MatchConfig] = None,
+    exa_price_per_call: float = EXA_PRICE_PER_CALL_USD,
 ) -> RunMetrics:
     """RF metrics (Coverage/Consistency/Efficiency) are always computed.
     Correctness fields stay None unless both schema and ground_truth are given."""
@@ -406,7 +425,7 @@ def compute_metrics(
         density_gain=density_gain(run),
         fusion_ratio=fusion_ratio(run),
         schema_validity=schema_validity(run, schema) if schema is not None else float("nan"),
-        efficiency=efficiency_metrics(run),
+        efficiency=efficiency_metrics(run, exa_price_per_call=exa_price_per_call),
     )
     if schema is not None and ground_truth is not None:
         metrics.cell_accuracy = cell_accuracy(run, schema, ground_truth, match_config=match_config)

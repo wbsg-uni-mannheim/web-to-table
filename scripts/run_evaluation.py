@@ -10,9 +10,17 @@ writes data, so it stays a clean, deterministic step you can rerun any time.
 
 Output: <out-dir>/evaluation_results<suffix>.xlsx
 
+Expected layout:
+  data/<dataset>/schema.json, ground_truth.json
+  data/<dataset>/output/round<N>/...   (run traces; any depth below roundN)
+
+The "run folder" (round1, round2, ...) is the first path component matching
+round<N> or run<N>, wherever it sits; it is used to group runs (input-type
+pairing, the multi-group warning).
+
 Run selection (all matching is case-insensitive substring matching on the
 run's path RELATIVE to --data-root, written with "/" and a leading "/", so
-use "/run1/" rather than "run1" to avoid also matching "run10"):
+use "/round1/" rather than "round1" to avoid also matching "round10"):
   --include-runs A B   keep a run only if its path contains ALL of A, B
   --exclude-runs A B   drop a run if its path contains ANY of A, B
   --model M            keep only runs whose run_info.llm_model contains M
@@ -20,23 +28,33 @@ use "/run1/" rather than "run1" to avoid also matching "run10"):
 Use one (model, run folder) group per invocation: the 6.3.3 case flags and
 the 6.3.2 review order compare rows across everything that is loaded.
 
+Costs: cost_usd is the LLM cost from the trace. exa_cost_usd is
+n_retrieval_calls * --exa-price (default 0.007 USD/call, Exa list price),
+and total_cost_usd / total_cost_per_filled_cell include both.
+
 Usage:
-# only run2, all datasets
+# round1: Type I + Type II, gpt-6.1-sol (also yields 6.2_input_type_comparison)
 python scripts/run_evaluation.py `
-  --data-root data/ --out-dir results/ --suffix _run2_gpt61sol `
-  --include-runs /run2/ `
+  --data-root data/ --out-dir results/ --suffix _round1_gpt61sol `
+  --include-runs /round1/ `
   --stratified --cell-comparison --query-samples -v
 
-# only run1, all datasets, without gpt55
+# round2 / round3: Type I, gpt-6.1-sol (one invocation per round)
 python scripts/run_evaluation.py `
-  --data-root data/ --out-dir results/ --suffix _run1_gpt61sol `
-  --include-runs /run1/ --exclude-runs gpt55 `
+  --data-root data/ --out-dir results/ --suffix _round2_gpt61sol `
+  --include-runs /round2/ `
   --stratified --cell-comparison --query-samples -v
 
-# only run1, gpt55, Type I only  (typei is a substring of typeii, so exclude typeii)
+# round4: Type I, gpt-5.5
 python scripts/run_evaluation.py `
-  --data-root data/ --out-dir results/ --suffix _run1_gpt55_typei `
-  --include-runs /run1/ gpt55 --exclude-runs typeii `
+  --data-root data/ --out-dir results/ --suffix _round4_gpt55 `
+  --include-runs /round4/ `
+  --stratified --cell-comparison --query-samples -v
+
+# round1, Type I only  (typei is a substring of typeii, so exclude typeii)
+python scripts/run_evaluation.py `
+  --data-root data/ --out-dir results/ --suffix _round1_gpt61sol_typei `
+  --include-runs /round1/ --exclude-runs typeii `
   --stratified --cell-comparison --query-samples -v
 
 Numerical time-sensitivity is auto-detected from schema.json's
@@ -73,6 +91,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -93,7 +112,7 @@ from evaluation import (  # noqa: E402
     stratified_metrics,
     stratified_null_breakdown,
 )
-from evaluation.metrics import attr_type_for, is_type2
+from evaluation.metrics import EXA_PRICE_PER_CALL_USD, attr_type_for, is_type2
 from evaluation.stage_attribution import stratified_stage_attribution, entity_matching_stats  # noqa: E402
 from evaluation.case_analysis import (  # noqa: E402
     assign_review_order,
@@ -125,11 +144,13 @@ WRITTEN_TABLES: List[tuple] = []  # (sheet stem, rows, fieldnames) -> xlsx only,
 # --------------------------------------------------------------------------- #
 
 METRICS_COLUMNS = [
-    "run_stem", "pipeline", "table_title", "dataset", "input_mode",
+    "run_stem", "run_folder", "pipeline", "table_title", "dataset", "input_mode",
     "output_density", "density_gain", "fusion_ratio", "schema_validity",
     "cell_accuracy", "fully_correct_rate", "null_precision", "null_recall",
-    "cost_usd", "total_tokens", "n_retrieval_calls", "runtime_s",
-    "cost_per_filled_cell", "runtime_per_filled_cell", "input_tokens", "cached_input_tokens", "cache_write_tokens", "output_tokens", "cache_hit_rate", "cache_reuse_ratio",
+    "cost_usd", "exa_cost_usd", "total_cost_usd",
+    "total_tokens", "n_retrieval_calls", "runtime_s",
+    "n_filled_cells", "cost_per_filled_cell", "total_cost_per_filled_cell", "runtime_per_filled_cell",
+    "input_tokens", "cached_input_tokens", "cache_write_tokens", "output_tokens", "cache_hit_rate", "cache_reuse_ratio",
 ]
 
 NULL_BREAKDOWN_COLUMNS = [
@@ -259,13 +280,26 @@ def load_match_configs(path: Optional[Path]) -> Dict[str, MatchConfig]:
 
 
 # --------------------------------------------------------------------------- #
-# Run selection
+# Run folder + selection
 # --------------------------------------------------------------------------- #
+
+_RUN_FOLDER_RE = re.compile(r"^(round|run)\d+$", re.IGNORECASE)
+
+
+def run_folder(run) -> str:
+    """Name of the round<N>/run<N> folder the trace lives under, at any depth
+    (e.g. data/athlete/output/round1/.../trace.json -> "round1").
+    Falls back to the grandparent folder if no such component exists."""
+    for part in reversed(run.stem_path.parts):
+        if _RUN_FOLDER_RE.match(part):
+            return part.lower()
+    return run.stem_path.parent.parent.name
+
 
 def _rel_posix(run, root: Path) -> str:
     """Lower-cased path of the run's trace relative to --data-root, with "/"
-    separators and a leading "/", so "/run1/" matches a folder named run1
-    but not run10, and folders above data/ can never cause a false match."""
+    separators and a leading "/", so "/round1/" matches a folder named round1
+    but not round10, and folders above data/ can never cause a false match."""
     p = run.stem_path
     try:
         p = p.resolve().relative_to(root.resolve())
@@ -352,11 +386,11 @@ def write_input_type_comparison(runs, datasets, match_configs, out_dir: Path) ->
     """Pairs each (dataset, pipeline, model, run folder)'s Type I and Type II
     runs and writes the like-for-like comparison on their shared non-prefilled
     cells. Grouping by model and run folder stops runs from different
-    run1/run2/run3 folders being paired with each other."""
+    round1/round2/... folders being paired with each other."""
     by_key: Dict[tuple, Dict[str, object]] = defaultdict(dict)
     for run in runs:
         mode = "type2" if is_type2(run) else "type1"
-        key = (run.dataset, run.pipeline, run.trace.run_info.llm_model, run.stem_path.parent.parent)
+        key = (run.dataset, run.pipeline, run.trace.run_info.llm_model, run_folder(run))
         by_key[key].setdefault(mode, run)
 
     rows: List[dict] = []
@@ -378,13 +412,14 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data-root", type=Path, required=True, help="Folder to search for schema.json/ground_truth.json and run traces (e.g. data/)")
     parser.add_argument("--out-dir", type=Path, required=True, help="Folder for the xlsx (e.g. results/)")
-    parser.add_argument("--suffix", default="", help="Appended to the xlsx name, e.g. _gpt55_r1 -> evaluation_results_gpt55_r1.xlsx")
+    parser.add_argument("--suffix", default="", help="Appended to the xlsx name, e.g. _round1_gpt61sol -> evaluation_results_round1_gpt61sol.xlsx")
     parser.add_argument("--match-config", type=Path, default=None, help="Optional JSON file of per-dataset MatchConfig overrides")
     parser.add_argument("--dataset", default=None, help="Only evaluate runs for this dataset")
     parser.add_argument("--pipeline", default=None, help="Only evaluate runs for this pipeline")
-    parser.add_argument("--include-runs", nargs="*", default=[], help="Keep only runs whose path (relative to --data-root) contains ALL of these strings, e.g. /run1/ gpt55")
-    parser.add_argument("--exclude-runs", nargs="*", default=[], help="Drop runs whose path (relative to --data-root) contains ANY of these strings, e.g. gpt55 typeii")
+    parser.add_argument("--include-runs", nargs="*", default=[], help="Keep only runs whose path (relative to --data-root) contains ALL of these strings, e.g. /round1/")
+    parser.add_argument("--exclude-runs", nargs="*", default=[], help="Drop runs whose path (relative to --data-root) contains ANY of these strings, e.g. typeii")
     parser.add_argument("--model", default=None, help="Keep only runs whose run_info.llm_model contains this string (e.g. gpt-5.5)")
+    parser.add_argument("--exa-price", type=float, default=EXA_PRICE_PER_CALL_USD, help="USD per Exa call for exa_cost_usd (default: %(default)s)")
     parser.add_argument("--stratified", action="store_true", help="Also add the 6.2 stratified/attribute/input-type sheets and 6.3.1_stratified_stage_attribution")
     parser.add_argument("--cell-comparison", action="store_true", help="Also add 6.3.2_cell_comparisons (incl. 6.3.3 case flags) and 6.3.2_candidates")
     parser.add_argument("--query-samples", action="store_true", help="Also add 6.4.3_query_samples (P3 free-form queries, all difficulties, with a manual-scoring sample marked)")
@@ -411,12 +446,12 @@ def main() -> None:
         logger.error("No run traces left under %s (dataset=%s, pipeline=%s, include=%s, exclude=%s, model=%s)",
                      args.data_root, args.dataset, args.pipeline, args.include_runs, args.exclude_runs, args.model)
         sys.exit(1)
-    groups = {(r.trace.run_info.llm_model, r.stem_path.parent.parent.name) for r in runs}
+    groups = {(r.trace.run_info.llm_model, run_folder(r)) for r in runs}
     if len(groups) > 1:
         logger.warning("Runs from several (model, run folder) groups are loaded together: %s. "
                        "The 6.3.3 case flags and 6.3.2 review order will mix them; filter to one group per invocation.",
                        sorted(groups, key=str))
-    logger.info("Runs found: %d", len(runs))
+    logger.info("Runs found: %d (groups: %s)", len(runs), sorted(groups, key=str))
 
     # 6.2
     metrics_rows: List[dict] = []
@@ -456,9 +491,11 @@ def main() -> None:
         match_config = match_configs.get(run.dataset, MatchConfig())
 
         # -- 6.2 metrics ------------------------------------------------- #
-        m = compute_metrics(run, schema=schema, ground_truth=gt, match_config=match_config)
+        m = compute_metrics(run, schema=schema, ground_truth=gt, match_config=match_config,
+                            exa_price_per_call=args.exa_price)
         row = m.to_row()
         row["run_stem"] = str(run.stem_path)
+        row["run_folder"] = run_folder(run)
         metrics_rows.append(row)
 
         if m.null_breakdown is not None:
