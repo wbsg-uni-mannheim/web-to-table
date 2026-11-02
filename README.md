@@ -82,7 +82,6 @@ API keys (read from `.env` or the environment):
 | `OPENAI_API_KEY` | `--provider openai` |
 | `OPENROUTER_API_KEY` | `--provider openrouter` |
 | `OPR_API_KEY` | OpenPageRank reputation scores (optional; without it, scores stay empty) |
-| `LANGCHAIN_API_KEY` | LangSmith tracing for P3 with `--langsmith` (optional) |
 
 ## Running a pipeline
 
