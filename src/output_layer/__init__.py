@@ -1,32 +1,25 @@
 """
-output_layer — shared assembly + fusion stage, consumed by P1, P2, and P3.
+Output Layer: fuses the candidates of each cell, casts and assembles the
+values, and builds and writes the run trace.
 
-Each pipeline runs its own retrieval/extraction stages and hands off a
-plain Dict[entity_name, Dict[attr_key, List[CandidateValue]]] (see each
-pipeline's `candidates_by_entity()` adapter) to assemble(), which runs
-fusion internally and produces one AssembledTable ready for a run trace.
+Every pipeline hands over {entity_name: {attr_key: [CandidateValue]}} via
+its candidates_by_entity() adapter, so every attribute is resolved by the
+same policy regardless of the pipeline. No module here imports pipeline
+code.
 
-    from output_layer import assemble
-    from pipelines.p2_record_oriented import run_pipeline2_record_oriented, candidates_by_entity
-
-    records = run_pipeline2_record_oriented(spec, retriever)
     table = assemble(spec, candidates_by_entity(records), pipeline="p2_record_oriented")
-
-    # Quick values-only view (no LLM call provenance required):
-    from output_layer import to_dataframe
-    to_dataframe(table, use_display_names=True)
-
-    # Full run artifact -- split across output files: `<stem>.json` (lean
-    # trace), `<stem>.calls.json` (llm_calls w/ prompts), `<stem>.retrieval.json`
-    # (full retrieval, source content kept), `<stem>.turns.json` (P3 only),
-    # and `<stem>.csv` (values only). See output_layer/io.py for the split.
-    # `calls` comes from the pipeline's own build_stage_calls() adapter (e.g.
-    # pipelines.p2_record_oriented.build_stage_calls(records)), built on
-    # the shared core.models.StageCall type:
-    from output_layer import build_run_trace, write_run_trace
     trace = build_run_trace(run_info=..., spec=spec, assembled_table=table,
-                             calls=my_stage_calls, retrieval=my_retrieval_dump)
-    write_run_trace(trace, table, output_dir="output/", stem="cities_p2_run1")
+                            calls=build_stage_calls(records),
+                            retrieval=build_retrieval_meta(records),
+                            candidates_by_entity=candidates_by_entity(records))
+    write_run_trace(trace, table, output_dir=..., stem=...)
+
+Modules:
+    fusion.py     resolvers, tiebreak and the PyDI fusion engine
+    caster.py     structural type casting
+    assembler.py  prefilled values + fused values -> AssembledTable
+    trace.py      RunTrace and per-cell CellReports (no disk access)
+    io.py         writes the trace files and the CSV
 """
 
 from .assembler import assemble, to_value_table, CandidatesByEntity
@@ -54,9 +47,8 @@ from .trace import (
 )
 from .io import write_run_trace, to_dataframe
 
-# KNOWN_RESOLVERS lives in core.models (single source of truth, shared
-# with input_layer.validators.validate_schema) -- re-exported here for
-# convenience so `from output_layer import KNOWN_RESOLVERS` still works.
+# Defined in core.models (also used by the Input Layer validators),
+# re-exported for convenience.
 from core.models import KNOWN_RESOLVERS
 
 

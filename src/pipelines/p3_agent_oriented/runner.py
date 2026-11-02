@@ -1,11 +1,10 @@
 """
-pipelines/p3/runner.py
+Runner of P3 Agent-Oriented, plus the adapters that hand its results to
+the Output Layer.
 
-Public entry point for the Agent-Oriented pipeline. Owns chain
-construction and per-entity dispatch; the loop itself lives in
-pipelines.p3.graph (LangGraph). Never imports another pipeline's package
-or output_layer -- produces raw candidates only, same contract as P1/P2.
-scripts/run_p3.py is the only place this wires into output_layer.
+The runner builds the four chains and the graph once per run, then runs
+the graph for each entity. Retrieval happens inside the loop, so the run
+script only constructs the ExaRetriever.
 """
 
 from __future__ import annotations
@@ -37,6 +36,23 @@ def run_pipeline3_agent_oriented(
     query_config: Optional[QueryConfig] = None,
     prompt_cache_key: Optional[str] = None,
 ) -> Dict[str, EntityAgentResult]:
+    """Run P3 over every entity of the TableSpec.
+
+    Args:
+        spec: The TableSpec from the Input Layer.
+        retriever: The shared ExaRetriever.
+        llm_provider: "openai" or "openrouter".
+        model: Model name (falls back to the provider default).
+        match_threshold: Confidence below which a conflict is kept.
+        top_k_context: Results per search and sources shown to the model.
+        query_config: Settings for the template entity queries.
+        prompt_cache_key: OpenAI prompt-cache routing key.
+
+    Returns:
+        {entity_name: EntityAgentResult} for every entity. The table-level
+        entity_type is shown in the prompts and selects the few-shot
+        example.
+    """
     query_config = query_config or QueryConfig()
     attr_key_map: Dict[str, AttributeSchema] = {a.key: a for a in spec.attributes}
 
@@ -56,8 +72,8 @@ def run_pipeline3_agent_oriented(
         provider=llm_provider, model=model, prompt_cache_key=prompt_cache_key
     )
 
-    # Built once, reused for every entity -- chains and retriever are the
-    # graph's shared dependencies, closed over by its node functions.
+    # Built once and reused for every entity. The nodes close over the
+    # chains and the retriever.
     graph = build_p3_graph(
         retriever=retriever,
         match_chain=entity_match_chain,
@@ -76,16 +92,19 @@ def run_pipeline3_agent_oriented(
     }
 
 
-# --- Adapters for output_layer / trace building (scripts/run_p3.py only) ---
+# --- Adapters for the Output Layer and the run trace ---
 
 
 def candidates_by_entity(
     results: Dict[str, EntityAgentResult]
 ) -> Dict[str, Dict[str, List[CandidateValue]]]:
+    """Reshape P3 results into {entity_name: {attr_key: candidates}} for
+    output_layer.assembler.assemble()."""
     return {name: r.candidates for name, r in results.items()}
 
 
 def build_stage_calls(results: Dict[str, EntityAgentResult]) -> List[StageCall]:
+    """Concatenate the StageCalls of all entities for the run trace."""
     calls: List[StageCall] = []
     for r in results.values():
         calls.extend(r.stage_calls)
@@ -95,8 +114,10 @@ def build_stage_calls(results: Dict[str, EntityAgentResult]) -> List[StageCall]:
 def build_retrieval_meta(
     results: Dict[str, EntityAgentResult]
 ) -> Dict[str, List[RetrievalCallMeta]]:
+    """Return {entity_name: retrieval records}, one per turn."""
     return {name: r.retrieval_calls for name, r in results.items()}
 
 
 def build_agent_turns(results: Dict[str, EntityAgentResult]) -> Dict[str, List[AgentTurn]]:
+    """Return {entity_name: turns} for the run trace (.turns.json)."""
     return {name: r.turns for name, r in results.items()}

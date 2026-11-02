@@ -1,8 +1,11 @@
 """
-runner.py
+Runner of P2 Record-Oriented, plus the adapters that hand its results to
+the Output Layer.
 
-Pipeline 2 (Record-Oriented) orchestrator. Ends at extracted candidates —
-fusion is handled by the Output Layer, shared across P1/P2/P3.
+For every entity with open cells: one entity query, one entity-matching
+call (without query) and one extraction call with
+RECORD_ORIENTED_TEMPLATE covering all open attributes. P1 runs the same
+three steps once per cell.
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 def _error_record(entity: Entity, retrieval_result: RetrievalResult, error_msg: str) -> EntityRecord:
+    """Record for an entity whose retrieval failed: metadata and error only."""
     return EntityRecord(
         entity_name=entity.name,
         retrieval_query=retrieval_result.query,
@@ -53,7 +57,19 @@ def _process_entity(
     extraction_chain: ExtractionChain,
     top_k_context: int,
 ) -> EntityRecord:
-    """Run both stages for a single entity."""
+    """Run entity matching and extraction for one entity.
+
+    In order:
+    - retrieval error: error record, no model call,
+    - no open attribute: empty record,
+    - no sources: empty extraction, no model call,
+    - entity matching without a query. If it fails, extraction gets the
+      full context,
+    - every source dropped: empty extraction, no model call,
+    - extraction of all open attributes, with the few-shot example for the
+      entity type. The cached prefix is read only if matching kept every
+      source.
+    """
 
     record = EntityRecord(
         entity_name=entity.name,
@@ -69,11 +85,8 @@ def _process_entity(
         return _error_record(entity, retrieval_result, f"Retrieval error: {retrieval_result.error}")
 
     full_context = format_context_for_prompt(retrieval_result, top_k=top_k_context)
-    # Canonical per-source metadata (url, published_date, reputation_score,
-    # detected_language), read directly off RetrievalResult rather than
-    # regex-parsed back out of formatted text. top_k must match what was
-    # passed to format_context_for_prompt() above, or index entries can
-    # outnumber the [Source N] blocks actually in the prompt text.
+    # Per-source metadata for stamping. top_k must match the one passed to
+    # format_context_for_prompt() above.
     source_index = build_source_index(retrieval_result, top_k=top_k_context)
 
     target_attrs = [a for a in attributes if not entity.is_prefilled(a.key)]
@@ -123,6 +136,9 @@ def _process_entity(
         source_matches  = entity_match.source_matches
 
     if not matched_context.strip():
+        # Every source was a conflict. An empty ExtractionResult (rather
+        # than None) lets fusion report the cells as not found in the
+        # sources instead of as missing.
         logger.warning("Stage 1 %r | all sources dropped.", entity.name)
         record.extraction = ExtractionResult(attributes={a.key: [] for a in target_attrs})
         record.error = "Entity matching dropped all retrieved sources."
@@ -164,12 +180,9 @@ def _process_entity(
 # ---------------------------------------------------------------------------
 
 def candidates_by_entity(records: Dict[str, EntityRecord]) -> Dict[str, Dict[str, List[CandidateValue]]]:
-    """
-    Shapes P2 results into the plain Dict[entity_name, Dict[attr_key,
-    List[CandidateValue]]] that output_layer.assembler.assemble() expects.
-    Output Layer never imports from this module directly — this adapter
-    is the one-way handoff.
-    """
+    """Reshape P2 records into {entity_name: {attr_key: candidates}} for
+    output_layer.assembler.assemble(). An entity without an extraction
+    gets an empty dict."""
     return {
         name: (r.extraction.attributes if r.extraction else {})
         for name, r in records.items()
@@ -177,18 +190,14 @@ def candidates_by_entity(records: Dict[str, EntityRecord]) -> Dict[str, Dict[str
 
 
 def build_stage_calls(records: Dict[str, EntityRecord]) -> List[StageCall]:
-    """
-    Flatten P2's Dict[entity_name, EntityRecord] into the pipeline-agnostic
-    List[StageCall] that output_layer.trace.build_run_trace() expects.
+    """Turn P2 records into the StageCalls of the run trace.
 
-    P2 makes at most two calls per entity -- one entity_match call and one
-    extraction call, both at turn_index=0 (no agent loop) and
-    query_mode=None (P2 is always entity-level; the field only matters
-    for P3, which mixes entity-level and cell-level queries per turn).
-
-    A record with neither entity_match nor extraction set (retrieval
-    failed before any LLM call) contributes no StageCall -- that failure
-    is visible via this entity's retrieval metadata instead.
+    Per entity, at most one entity_match and one extraction call, both
+    with turn_index=0, query_mode=None and the entity's open attributes as
+    attr_keys. call_id is "<entity>::t0::<stage>". Only real model calls
+    are emitted: an extraction is emitted only after an entity-matching
+    call and only if it has a prompt or error. An entity whose retrieval
+    failed has no StageCall, and the failure shows in its retrieval record.
     """
     calls: List[StageCall] = []
 
@@ -215,7 +224,7 @@ def build_stage_calls(records: Dict[str, EntityRecord]) -> List[StageCall]:
             ))
 
             ex = record.extraction
-            # Skip synthetic results (no LLM call made: all sources dropped / empty context)
+            # Skip synthetic results (no model call: all sources dropped)
             if ex is not None and (ex.prompt is not None or ex.error is not None):
                 calls.append(StageCall(
                     call_id=f"{entity_name}::t0::extraction",
@@ -238,11 +247,9 @@ def build_stage_calls(records: Dict[str, EntityRecord]) -> List[StageCall]:
 
 
 def build_retrieval_meta(records: Dict[str, EntityRecord]) -> Dict[str, List[RetrievalCallMeta]]:
-    """
-    P2-specific adapter producing the uniform RetrievalCallMeta shape
-    consumed by build_run_trace(). One call per entity (P2's single
-    initial retrieval; no re-search).
-    """
+    """Turn P2 records into the retrieval records of the run trace: one
+    RetrievalCallMeta per entity, with attr_key=None, turn_index=0 and
+    query_mode="entity_level"."""
     retrieval: Dict[str, List[RetrievalCallMeta]] = {}
     for entity_name, record in records.items():
         retrieval[entity_name] = [RetrievalCallMeta(
@@ -275,10 +282,26 @@ def run_pipeline2_record_oriented(
     query_config: Optional[QueryConfig] = None,
     prompt_cache_key: Optional[str] = None,
 ) -> Dict[str, EntityRecord]:
-    """Run Pipeline 2 (Record-Oriented) over all entities in the TableSpec.
-    Returns per-entity records ending at extracted candidates; fusion runs
-    separately in the Output Layer (see candidates_by_entity() for the
-    handoff shape)."""
+    """Run P2 over every entity of the TableSpec.
+
+    Args:
+        spec: The TableSpec from the Input Layer.
+        retriever: The shared ExaRetriever.
+        retrieval_results: Results of retrieve_for_entities(). If None,
+            the runner retrieves them itself with query_config.
+        llm_provider: "openai" or "openrouter".
+        model: Model name (falls back to the provider default).
+        match_threshold: Confidence below which a conflict is kept.
+        top_k_context: Number of sources shown to the model.
+        query_config: Query settings, used only when retrieving here.
+        prompt_cache_key: OpenAI prompt-cache routing key.
+
+    Returns:
+        {entity_name: EntityRecord} for every entity. An entity without a
+        retrieval result (e.g. fully prefilled) gets an empty record. The
+        table-level entity_type is shown in the prompts and selects the
+        few-shot example.
+    """
     chain_kwargs = dict(provider=llm_provider, model=model, prompt_cache_key=prompt_cache_key)
     entity_match_chain = EntityMatchChain(**chain_kwargs, match_threshold=match_threshold)
     extraction_chain   = ExtractionChain(**chain_kwargs)

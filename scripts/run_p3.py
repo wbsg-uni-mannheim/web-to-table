@@ -1,32 +1,36 @@
 """
-run_p3.py
+Run P3 Agent-Oriented on one input file and write the run files.
 
-End-to-end Pipeline 3 (Agent-Oriented) runner: reads a JSON input file,
-runs the agentic loop (Perception -> Evaluation -> Execute -> Memory,
-per entity) via pipelines.p3.runner, hands the extracted candidates to
-the Output Layer for fusion + assembly, and writes the single canonical
-run trace (JSON + CSV) for evaluation.
+Steps:
+1. Load the TableSpec from data/<dataset>/input/<input>, merged with
+   data/<dataset>/schema.json.
+2. Construct the retriever. There is no upfront retrieval: P3 searches
+   inside its loop, since each turn depends on the previous ones.
+3. Run P3: the agent loop per entity.
+4. Fuse, cast and assemble the table (Output Layer).
+5. Build the run trace, including the agent turns, and write it to
+   data/<dataset>/output/<dataset>_p3_<typei|typeii>/<output>.* (an
+   existing stem is overwritten).
+6. Log a summary, with the stop reasons across entities.
 
-Structurally identical to run_p2.py except for ONE deliberate difference:
-there is no upfront "Step 2: Web retrieval" pass. P2 can pre-fetch once
-because its query is fixed before any results come back; P3's queries are
-adaptive -- each turn's query depends on what the previous turn's
-retrieval found -- so retrieval has to happen inside the agent loop
-(pipelines.p3.runner), not before it. This script only constructs the
-ExaRetriever and hands it to run_pipeline3_agent_oriented(), which drives
-retrieval itself, turn by turn.
+The budgets (6 searches per entity, 2 entity-level and 2 cell-level
+queries per attribute) are constants in pipelines.p3_agent_oriented.memory,
+not CLI flags. --langsmith enables LangSmith tracing (needs
+LANGCHAIN_API_KEY), with --task-name as the project name. The run duration
+starts right before the pipeline call and includes retrieval.
 
-Per-entity query/turn budgets (5 total / 2 entity-level per attribute / 1
-free-form per attribute) are currently fixed constants in
-pipelines.p3.memory, not CLI flags -- add flags here if/when they need to
-vary per run rather than per code change.
+run_info.config_hash records the current git commit, so commit before an
+official run. With --provider openai, --prompt-cache-key defaults to
+"<dataset>_p3_agent_oriented". --model must have a price entry in core.llm, or the
+run stops at startup. --notes is accepted but not stored.
 
-python scripts/run_p3.py `
-    --dataset city `
-    --input berlin_type_i.json `
-    --output berlin_results `
-    --provider openrouter `
-    --model nvidia/nemotron-3-ultra-550b-a55b:free
+Example (benchmark settings):
+    python scripts/run_p3.py `
+        --dataset city `
+        --input type_i.json `
+        --output <stem> `
+        --provider openai `
+        --model gpt-6.1-sol
 """
 
 from __future__ import annotations
@@ -176,14 +180,8 @@ def main() -> None:
         logger.warning("Overwriting existing run: %s", output_dir / f"{stem}.json")
 
     # ------------------------------------------------------------------ #
-    # 2. Construct the retriever only — no upfront retrieval pass.
-    #
-    # Unlike P2, P3's queries aren't known until the agent loop runs: each
-    # turn's query depends on what the previous turn's retrieval and
-    # Evaluation found (see pipelines.p3.evaluation / pipelines.p3.memory).
-    # retrieve_single_query() is called internally, turn by turn, inside
-    # run_pipeline3_agent_oriented() below — this step just builds the
-    # client it uses.
+    # 2. Construct the retriever only. P3 searches inside its loop, since
+    #    each turn depends on the previous ones.
     # ------------------------------------------------------------------ #
     logger.info("=== Step 2: Constructing retriever ===")
     from web_retrieval.retriever import ExaRetriever
@@ -196,7 +194,7 @@ def main() -> None:
     )
 
     # ------------------------------------------------------------------ #
-    # 3. Run Pipeline 3 (Agent-Oriented) — ends at extracted candidates
+    # 3. Run P3: the agent loop per entity, ending at candidates
     # ------------------------------------------------------------------ #
     logger.info("=== Step 3: Running Pipeline 3 (Agent-Oriented) ===")
     logger.info(
@@ -244,11 +242,8 @@ def main() -> None:
     logger.info("  Stop reasons across entities: %s", stop_reason_counts)
 
     # ------------------------------------------------------------------ #
-    # 4. Output Layer — fusion + assembly.
-    #
-    # Fusion happens exactly once, here — never inside the pipeline. This
-    # is the only place candidates get resolved into final values, shared
-    # across P1/P2/P3.
+    # 4. Output Layer: fusion, casting and assembly (the only place where
+    #    candidates become final values)
     # ------------------------------------------------------------------ #
     logger.info("=== Step 4: Output Layer (fusion + assembly) ===")
     from output_layer import assemble, to_dataframe
@@ -263,14 +258,8 @@ def main() -> None:
     logger.info("\n=== Filled Table ===\n%s", df.to_string())
 
     # ------------------------------------------------------------------ #
-    # 5. Build + write the run trace (single canonical JSON + CSV).
-    #
-    # build_stage_calls()/build_retrieval_meta()/build_agent_turns() are
-    # P3's own adapters (pipelines.p3.runner), flattening
-    # Dict[str, EntityAgentResult] into the pipeline-agnostic
-    # List[StageCall] / Dict[str, List[RetrievalCallMeta]] /
-    # Dict[str, List[AgentTurn]] the trace needs — everything past that
-    # point is pipeline-agnostic, identical to P1/P2's step 5.
+    # 5. Build and write the run trace, using P3's adapters (including the
+    #    agent turns)
     # ------------------------------------------------------------------ #
     logger.info("=== Step 5: Writing run trace ===")
     from core.models import RunInfo
@@ -309,8 +298,7 @@ def main() -> None:
     paths = write_run_trace(trace, assembled_table, output_dir=output_dir, stem=stem)
 
     # ------------------------------------------------------------------ #
-    # 6. Terminal summary — read straight off trace.run_summary, no
-    # recomputation here (identical shape to P1/P2's summary).
+    # 6. Summary, read from trace.run_summary
     # ------------------------------------------------------------------ #
     s = trace.run_summary
     logger.info(

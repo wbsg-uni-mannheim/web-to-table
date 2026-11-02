@@ -1,5 +1,11 @@
 """
-Core normalisation entry points for the Input Layer.
+Normalisation of the input into a TableSpec.
+
+normalize() takes the parsed input dict, from_schema_and_entities() takes
+the schema and entity lists separately. Both validate the input first, so
+the coercion helpers can assume well-formed input. Nothing rewrites values:
+formatting conventions live in the attribute descriptions and are applied
+at extraction.
 """
 
 from __future__ import annotations
@@ -24,6 +30,9 @@ logger = logging.getLogger(__name__)
 # Attribute type parsing
 # ---------------------------------------------------------------------------
 
+# Type names and aliases -> AttributeType. 'attr_type' must be an exact type
+# name to pass validate_schema(), so the aliases are only reachable through
+# the alternative 'type' key.
 _TYPE_MAP: Dict[str, AttributeType] = {
     "numerical":   AttributeType.NUMERICAL,   "numeric":  AttributeType.NUMERICAL,
     "number":      AttributeType.NUMERICAL,   "int":      AttributeType.NUMERICAL,
@@ -37,6 +46,7 @@ _TYPE_MAP: Dict[str, AttributeType] = {
 
 
 def _parse_attribute_type(raw: str) -> AttributeType:
+    """Map a type name or alias to an AttributeType (UNKNOWN if not recognised)."""
     return _TYPE_MAP.get(raw.strip().lower(), AttributeType.UNKNOWN)
 
 
@@ -45,10 +55,14 @@ def _parse_attribute_type(raw: str) -> AttributeType:
 # ---------------------------------------------------------------------------
 
 def _coerce_attribute(raw: str | dict) -> AttributeSchema:
-    """
-    Convert a raw string or dict into an AttributeSchema.
-    key is intentionally omitted — AttributeSchema derives it from name
-    automatically via model_post_init.
+    """Convert an attribute dict (or a bare name) into an AttributeSchema.
+
+    name, description (fallback key 'desc') and unit are stripped. The type
+    is read from 'attr_type' (fallback 'type') and mapped through _TYPE_MAP.
+    fusion_resolver and difficulty are stripped and lowercased. key is left
+    to AttributeSchema, which derives it from name. A bare name only occurs
+    when the schema has not been validated, since validate_schema() rejects
+    it.
     """
     if isinstance(raw, str):
         return AttributeSchema(name=raw.strip())
@@ -73,29 +87,25 @@ def _coerce_attribute(raw: str | dict) -> AttributeSchema:
 
 
 def _coerce_prefilled_values(raw_values: Dict[str, Any]) -> Dict[str, CellValue]:
-    """
-    Convert an entity's raw 'values' dict into normalized-key CellValues.
+    """Convert an entity's 'values' dict into CellValues keyed by normalised
+    attribute key.
 
-    No filtering happens here: validate_entity_list() has already
-    rejected placeholder strings ("", "N/A", "unknown", "-") before this
-    runs, so every entry reaching this function is either a real value
-    or JSON null (confirmed "no value"), both stored as-is.
+    Values are stored as given, None included (confirmed absence).
+    Placeholder strings never reach this point, since validate_entity_list()
+    rejects them.
     """
     return {
-        normalize_key(raw_key): CellValue(value=value, source="input") #, confidence=None
+        normalize_key(raw_key): CellValue(value=value, source="input")
         for raw_key, value in raw_values.items()
     }
 
 
 def _coerce_entity(raw: str | dict, default_entity_type: str = "") -> Entity:
-    """
-    Convert a raw string or dict into an Entity.
+    """Convert a bare name or an entity dict into an Entity.
 
-    If the entity doesn't specify its own entity_type/type, it inherits
-    default_entity_type (normally the table-level entity_type). If the
-    dict carries a 'values' key, it is coerced into prefilled_values via
-    _coerce_prefilled_values(); entities without 'values' simply get an
-    empty prefilled_values dict, identical to Type I input.
+    The entity inherits default_entity_type (the table-level entity_type)
+    unless it sets 'entity_type' or 'type'. Its 'values', if any, become
+    prefilled_values.
     """
     if isinstance(raw, str):
         return Entity(name=raw.strip(), entity_type=default_entity_type)
@@ -109,9 +119,9 @@ def _coerce_entity(raw: str | dict, default_entity_type: str = "") -> Entity:
 
 
 # ---------------------------------------------------------------------------
-# Primary entry point
+# Entry points
 # ---------------------------------------------------------------------------
- 
+
 def from_schema_and_entities(
     schema: List[str | Dict[str, Any]],
     entities: List[str | Dict[str, Any]],
@@ -120,28 +130,38 @@ def from_schema_and_entities(
     entity_type: str = "",
     input_mode: Optional[InputMode] = None,
 ) -> TableSpec:
-    """
-    Build a TableSpec from a schema list and a flat entity list.
- 
-    Each entity may optionally carry a 'values' dict of already-known
-    cell values — entities with none are left fully unfilled. input_mode
-    is inferred from the resulting data (PARTIAL_TABLE if any entity ends
-    up with at least one prefilled cell, SCHEMA_ENTITY_LIST otherwise),
-    unless explicitly overridden.
+    """Validate a schema and an entity list and build a TableSpec.
+
+    Args:
+        schema: Attribute dicts, as in the schema file.
+        entities: Bare names, or dicts with 'name' and optional 'values'.
+        table_title: Title of the table.
+        entity_type: Table-level entity type, inherited by entities that do
+            not set their own.
+        input_mode: Overrides the inferred input mode. Not used by the
+            loaders, which always infer it.
+
+    Returns:
+        The TableSpec. Unless overridden, input_mode is PARTIAL_TABLE
+        (Type II) if any entity has at least one prefilled cell, and
+        SCHEMA_ENTITY_LIST (Type I) otherwise.
+
+    Raises:
+        InputValidationError: If the schema or the entity list is invalid.
     """
     validate_schema(schema)
     attr_keys = attribute_keys_from_schema(schema)
     validate_entity_list(entities, attr_keys=attr_keys)
- 
+
     attr_objects   = [_coerce_attribute(a) for a in schema]
     entity_objects = [_coerce_entity(e, entity_type) for e in entities]
- 
+
     resolved_mode = input_mode or (
         InputMode.PARTIAL_TABLE
         if any(e.prefilled_values for e in entity_objects)
         else InputMode.SCHEMA_ENTITY_LIST
     )
- 
+
     spec = TableSpec(
         entities=entity_objects, attributes=attr_objects,
         input_mode=resolved_mode,
@@ -152,20 +172,18 @@ def from_schema_and_entities(
         resolved_mode.value, spec.shape, spec.get_prefilled_density(),
     )
     return spec
- 
- 
-# ---------------------------------------------------------------------------
-# Dict entry point
-# ---------------------------------------------------------------------------
- 
+
+
 def normalize(raw_input: Dict[str, Any]) -> TableSpec:
-    """
-    Build a TableSpec from a raw dict of the form
-    {'table_title': ..., 'entity_type': ..., 'schema': [...], 'entities': [...]}.
- 
-    Thin unwrap around from_schema_and_entities() for callers
-    holding a single parsed dict (e.g. json_loader) rather than separate
-    schema/entities arguments.
+    """Build a TableSpec from a parsed input dict.
+
+    The dict has the flat shape
+    {'table_title', 'entity_type', 'schema', 'entities'}, as produced by
+    the JSON loader.
+
+    Raises:
+        InputValidationError: If raw_input is not a dict, lacks 'schema' or
+            'entities', or fails validation.
     """
     if not isinstance(raw_input, dict):
         raise InputValidationError(
@@ -178,7 +196,7 @@ def normalize(raw_input: Dict[str, Any]) -> TableSpec:
             f"Received keys: {received}",
             field="raw_input", value=received,
         )
- 
+
     return from_schema_and_entities(
         raw_input["schema"], raw_input["entities"],
         table_title=str(raw_input.get("table_title", "")).strip(),

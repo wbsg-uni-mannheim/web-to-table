@@ -1,19 +1,25 @@
 """
-pipelines/p3/graph.py
-
-LangGraph implementation of P3's per-entity agent loop, with an
-explicit state graph: node = one turn type, conditional edge = the
-Evaluation-driven routing decision.
-
-Graph shape:
+P3's per-entity loop as a LangGraph state graph.
 
     START -> evaluate --(entity_level)--> entity_turn --> evaluate
-                       --(cell_level)--> cell_turn --> evaluate
-                       --(stop)--> END
+                      --(cell_level)----> cell_turn   --> evaluate
+                      --(stop)----------> END
 
-One graph is built once per run_pipeline3_agent_oriented() call (chains
-are shared across entities, same as before); one *invocation* of that
-graph runs a single entity to completion.
+The graph is built once per run. One invocation runs one entity to the end.
+
+- entity_turn: template entity query for the batched attributes,
+  retrieval excluding the domains that already supplied them, entity
+  matching without query, record-oriented extraction with P2's few-shot.
+- cell_turn: free-form query from QueryGenerationChain (fallback
+  "<entity> <attribute>" if empty), retrieval excluding the domains that
+  already supplied the attribute, query-aware entity matching,
+  cell-oriented extraction with P1's few-shot.
+
+Every turn costs one search from the entity budget, whether or not
+retrieval succeeds. If retrieval fails or returns nothing, matching and
+extraction are skipped. As in P1 and P2, the cached prefix is read only if
+matching kept every source, and only real model calls become StageCalls.
+call_id is "<entity>::t<turn>::<stage>".
 """
 
 from __future__ import annotations
@@ -48,9 +54,8 @@ from .models import EntityAgentResult
 
 
 def _format_excluded_domains(entity_type: str, attr_seen_urls: Set[str]) -> str:
-    """Two-line block for the query-gen prompt: static dataset-wide
-    exclusions (always active) vs. dynamic per-attribute exclusions
-    (sources already consumed for this specific attribute)."""
+    """Format permanent and per-attribute excluded domains as two lines.
+    Not used: the query-generation prompt receives no exclusion block."""
     permanent = build_exclusion_list(entity_type)
     dynamic = sorted({url_to_exclude_entry(u) for u in attr_seen_urls})
     lines = [f"Permanently excluded: {', '.join(permanent) or '(none)'}"]
@@ -58,21 +63,19 @@ def _format_excluded_domains(entity_type: str, attr_seen_urls: Set[str]) -> str:
     return "\n".join(lines)
 
 class P3State(TypedDict):
+    """State of one entity's loop."""
     entity: Entity
     entity_type: str
     attr_key_map: Dict[str, AttributeSchema]
-    memory: EntityMemory  # mutated in place by turn nodes -- deliberately
-                           # NOT a reducer field; see turn nodes below.
+    # Mutated in place by the turn nodes, so it needs no reducer.
+    memory: EntityMemory
     turn_index: int
     next_action: Optional[NextAction]
-    # Set once, on the terminating evaluate_node call, then read back in
-    # run_entity_via_graph. NOT stamped onto turns[-1] in place inside
-    # the node -- see evaluate_node's docstring for why.
+    # Set by evaluate_node when the loop ends, and applied to the last turn
+    # in run_entity_via_graph.
     final_stop_reason: Optional[str]
-    # Annotated + operator.add: each node returns only the NEW items for
-    # this turn, and LangGraph concatenates them onto the running list.
-    # This is the graph-native replacement for the plain loop's
-    # `stage_calls.append(...)` / `turns.append(...)` calls.
+    # Each node returns only the new items of its turn, and LangGraph
+    # appends them (operator.add).
     stage_calls: Annotated[List[StageCall], operator.add]
     retrieval_calls: Annotated[List[RetrievalCallMeta], operator.add]
     turns: Annotated[List[AgentTurn], operator.add]
@@ -80,9 +83,8 @@ class P3State(TypedDict):
 
 
 def _null_match_and_extraction(attr_keys: List[str], error: str):
-    """A failed retrieval means there's nothing to match or extract from --
-    skip both LLM calls entirely rather than running EntityMatchChain
-    against a blank context."""
+    """Synthetic matching and extraction results for a turn whose retrieval
+    failed or was empty, so that no model call is made."""
     match = EntityMatchResult(error=error)
     extraction = ExtractionResult(attributes={k: [] for k in attr_keys}, error=error)
     return match, extraction
@@ -98,26 +100,21 @@ def build_p3_graph(
     top_k_context: int,
     query_config: QueryConfig,
 ):
-    """Builds the graph once per run_pipeline3_agent_oriented() call.
+    """Build and compile the graph.
 
-    Node functions close over the chains/retriever/config passed here
-    rather than carrying them in P3State: they're shared, constant-for-
-    the-run dependencies, not per-turn data -- putting them in state
-    would mean re-threading the same objects through every node's return
-    value for no benefit, and would make them look like something the
-    graph's checkpointer should persist, which they shouldn't (they're
-    not serializable and not run-specific).
+    The nodes close over the chains, retriever and settings passed here,
+    since they are constant for the run and not per-turn state. The graph
+    has no checkpointer.
     """
 
     def evaluate_node(state: P3State) -> dict:
-        """Deliberately does NOT mutate state["turns"][-1] in place to stamp
-        the stop reason (an earlier version of this file did, copying the
-        pre-LangGraph loop's convention). That mutation is invisible to
-        LangGraph's state machinery -- it isn't threaded through a
-        reducer, so it doesn't survive being re-read/re-emitted on the
-        next step. The stop reason is instead returned as its own
-        top-level field and applied to the last turn once, in plain
-        Python, after graph execution finishes (see run_entity_via_graph).
+        """Tag the attributes and choose the next action.
+
+        Returns the action, the current tags (with insufficiency reasons)
+        and, when the loop ends, the stop reason ("budget_exhausted" if the
+        action is stop without one). The stop reason is not written onto
+        the last turn here, since an in-place change to state is not
+        carried through LangGraph. run_entity_via_graph applies it.
         """
         memory = state["memory"]
         tags = evaluate(memory)                      # Dict[attr_key, Tag]
@@ -131,6 +128,7 @@ def build_p3_graph(
         return {"next_action": action, "final_stop_reason": final_reason, "current_tags": attr_tags}
 
     def route_after_evaluate(state: P3State) -> str:
+        """Map the next action to a node, or END."""
         kind = state["next_action"].kind
         if kind == "entity_level":
             return "entity_turn"
@@ -139,6 +137,7 @@ def build_p3_graph(
         return END
 
     def entity_turn_node(state: P3State) -> dict:
+        """One entity turn for all attributes tagged entity_level."""
         entity, entity_type = state["entity"], state["entity_type"]
         attr_key_map, memory = state["attr_key_map"], state["memory"]
         turn_index = state["turn_index"]
@@ -149,7 +148,7 @@ def build_p3_graph(
         query = build_entity_query(entity, attrs_batch, attr_key_map, config=query_config)
 
         retrieval = retrieve_single_query(
-            query, retriever, seen_urls=memory.excluded_urls_for(attr_keys), top_k=top_k_context  # CHANGED
+            query, retriever, seen_urls=memory.excluded_urls_for(attr_keys), top_k=top_k_context
         )
         urls = [r.url for r in retrieval.results if r.url]
 
@@ -166,11 +165,6 @@ def build_p3_graph(
                 all_attrs=all_attrs,
                 source_index=source_index,
             )
-            # matched_context = (
-            #     filter_context(context, match_result.matching_indices)
-            #     if not match_result.error and match_result.matching_indices
-            #     else context
-            # )
             n_total_sources = len(match_result.source_matches)
             n_matched = len(match_result.matching_indices)
             if match_result.error or n_matched == n_total_sources:
@@ -186,16 +180,12 @@ def build_p3_graph(
                 source_matches=match_result.source_matches,
                 source_index=source_index,
                 few_shot=get_few_shot_entity(entity_type),
-                call_id=f"{entity.name}::t{turn_index}::extraction",   # <-- add
+                call_id=f"{entity.name}::t{turn_index}::extraction",
                 reuse_cached_prefix=(not match_result.error and matched_context is context),
             )
 
-        # Mutating `memory` here (not returning it) is deliberate: it's
-        # the same EntityMemory instance already in state, so the
-        # mutation is visible to evaluate_node on the next step without
-        # needing a reducer -- only the append-only trace lists below
-        # need one, since those must be threaded explicitly through
-        # each node's return value.
+        # memory is the same instance as in state, so this change is seen
+        # by evaluate_node without a reducer.
         memory.record_entity_turn(attr_keys, extraction.attributes, urls)
 
         stage_calls = [
@@ -262,6 +252,7 @@ def build_p3_graph(
         }
 
     def cell_turn_node(state: P3State) -> dict:
+        """One cell turn for the attribute in next_action."""
         entity, entity_type = state["entity"], state["entity_type"]
         attr_key_map, memory = state["attr_key_map"], state["memory"]
         turn_index = state["turn_index"]
@@ -270,18 +261,14 @@ def build_p3_graph(
         all_attrs = list(attr_key_map.values())
         attr_mem = memory.attrs[attr_key]
 
-        # NEW: attribute-scoped exclusion, not memory.seen_urls (entity-wide)
+        # Exclude only the domains that already supplied this attribute.
         excluded_urls = memory.excluded_urls_for([attr_key])
-        # excluded_domains_block = _format_excluded_domains(entity_type, excluded_urls)  # NEW
 
         qgen = query_gen_chain.run(
             entity=entity,
             entity_type=entity_type,
             attr=attr,
             query_tried=attr_mem.queries_tried_block(),
-            # search_status_block=attr_mem.search_status_block(),
-            # memory_snippet=attr_mem.snippet(),
-            # excluded_domains_block=excluded_domains_block,
         )
         query = qgen.query or f"{entity.display_name} {attr.name}"  # last-resort fallback
 
@@ -304,7 +291,7 @@ def build_p3_graph(
         )
 
         retrieval = retrieve_single_query(
-            query, retriever, seen_urls=excluded_urls, top_k=top_k_context  # CHANGED
+            query, retriever, seen_urls=excluded_urls, top_k=top_k_context
         )
         urls = [r.url for r in retrieval.results if r.url]
 
@@ -320,13 +307,8 @@ def build_p3_graph(
                 context=context,
                 all_attrs=all_attrs,
                 source_index=source_index,
-                query=query,   # NEW
+                query=query,
             )
-            # matched_context = (
-            #     filter_context(context, match_result.matching_indices)
-            #     if not match_result.error and match_result.matching_indices
-            #     else context
-            # )
             n_total_sources = len(match_result.source_matches)
             n_matched = len(match_result.matching_indices)
             if match_result.error or n_matched == n_total_sources:
@@ -342,7 +324,7 @@ def build_p3_graph(
                 source_matches=match_result.source_matches,
                 source_index=source_index,
                 few_shot=get_few_shot_cell(attr.attr_type),
-                call_id=f"{entity.name}::t{turn_index}::extraction",   # <-- add
+                call_id=f"{entity.name}::t{turn_index}::extraction",
                 reuse_cached_prefix=(not match_result.error and matched_context is context),
             )
 
@@ -425,15 +407,9 @@ def build_p3_graph(
     graph.add_edge("entity_turn", "evaluate")
     graph.add_edge("cell_turn", "evaluate")
 
-    # No checkpointer: an earlier version used one (MemorySaver) purely
-    # to recover partial state if a node raised mid-entity, but
-    # checkpointing round-trips state through msgpack serialization,
-    # which (a) doesn't support EntityMemory/Entity/AttributeSchema
-    # without registration and (b) LangGraph warns will be enforced,
-    # not just warned about, in a future version. graph.stream() below
-    # gets the same partial-recovery benefit for free, with no
-    # serialization involved at all -- just keep the last state yielded
-    # before an exception propagates.
+    # No checkpointer: it would serialise the state, which EntityMemory,
+    # Entity and AttributeSchema do not support. run_entity_via_graph keeps
+    # the last streamed state instead, to recover partial results.
     return graph.compile()
 
 
@@ -444,16 +420,21 @@ def run_entity_via_graph(
     entity_type: str,
     attr_key_map: Dict[str, AttributeSchema],
 ) -> EntityAgentResult:
-    """Runs one entity to completion, streaming state rather than using a
-    single invoke() call: keeping the last state yielded gives the same
-    partial-recovery-on-exception behavior a checkpointer would, with no
-    serialization involved (see build_p3_graph's docstring)."""
+    """Run the loop for one entity.
+
+    A fully prefilled entity returns at once with stop_reason
+    "all_prefilled" and no turns. Otherwise the graph is streamed (recursion
+    limit 50), and the last state is kept. The stop reason (default
+    "sufficient_evidence") and the final tags are set on the last turn. If
+    the loop raises, the results up to the failure are returned with error
+    set, so that one entity cannot abort the run.
+    """
     target_keys = [k for k in attr_key_map if not entity.is_prefilled(k)]
     if not target_keys:
         return EntityAgentResult(entity_name=entity.name, stop_reason="all_prefilled")
 
-    target_attrs = [attr_key_map[k] for k in target_keys]      # <-- new
-    memory = EntityMemory.for_attrs(entity.name, target_attrs) # <-- changed arg
+    target_attrs = [attr_key_map[k] for k in target_keys]
+    memory = EntityMemory.for_attrs(entity.name, target_attrs)
     initial_state: P3State = {
         "entity": entity,
         "entity_type": entity_type,

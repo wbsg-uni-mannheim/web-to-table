@@ -1,14 +1,20 @@
-"""pipelines/p3/evaluation.py
+"""
+Deterministic evaluation step of P3: tags each attribute and chooses the
+next action.
 
-Deterministic Evaluation step: decides, per attribute, whether evidence is
-already sufficient, whether it still needs an entity-level query, or
-whether it has earned a cell-level free-form query. Also decides the
-single next action for a turn.
+Before every turn, each open attribute is tagged:
 
-Kept fully deterministic and separate from the agent loop (runner.py) so
-"what counts as enough evidence" and "what to search next" are two
-independently testable, independently tunable concerns -- the agent
-controls *what* to search, this module controls *when to stop*.
+- sufficient: the sufficiency check of AttributeMemory.is_sufficient()
+  holds,
+- entity_level: otherwise, if it has entity-level queries left,
+- cell_level: otherwise, if it has cell-level queries left,
+- exhausted: otherwise.
+
+The next action follows a fixed priority: stop if the entity's search
+budget is spent, otherwise one entity turn for all entity_level
+attributes, otherwise one cell turn for one cell_level attribute,
+otherwise stop. The model controls what to search in cell turns, and this
+module controls when to stop.
 """
 
 from __future__ import annotations
@@ -20,11 +26,13 @@ from .memory import EntityMemory
 
 Tag = Literal["entity_level", "cell_level", "sufficient", "exhausted"]
 
+# Order in which cell turns serve attributes of equal standing. Unknown
+# difficulty counts as medium.
 _DIFFICULTY_ORDER = {"easy": 0, "medium": 1, "hard": 2}
 
 
 def evaluate(memory: EntityMemory) -> Dict[str, Tag]:
-    """Tag every attribute in memory. Called fresh after every single turn."""
+    """Tag every attribute in memory."""
     tags: Dict[str, Tag] = {}
     for key, attr_mem in memory.attrs.items():
         if attr_mem.is_sufficient():
@@ -39,8 +47,8 @@ def evaluate(memory: EntityMemory) -> Dict[str, Tag]:
 
 
 class NextAction:
-    """One of: run an entity-level turn covering `attr_keys`, run a
-    cell-level turn for `attr_keys[0]`, or stop."""
+    """The next action: an entity turn covering attr_keys, a cell turn for
+    attr_keys[0], or stop (attr_keys empty)."""
 
     def __init__(self, kind: Literal["entity_level", "cell_level", "stop"], attr_keys):
         self.kind = kind
@@ -50,6 +58,15 @@ class NextAction:
 def decide_next_action(
     memory: EntityMemory, tags: Dict[str, Tag], attr_key_map: Dict[str, AttributeSchema]
 ) -> NextAction:
+    """Choose the next action by fixed priority.
+
+    1. Stop if the entity's search budget is spent.
+    2. Otherwise, one entity turn for all attributes tagged entity_level.
+    3. Otherwise, one cell turn for one attribute tagged cell_level:
+       attributes without candidates first, then easy before medium
+       before hard.
+    4. Otherwise, stop.
+    """
     if memory.budget_remaining() <= 0:
         return NextAction("stop", [])
 
@@ -71,6 +88,9 @@ def decide_next_action(
 
 
 def stop_reason(memory: EntityMemory, tags: Dict[str, Tag]) -> Optional[str]:
+    """Return "sufficient_evidence" if every tag is sufficient or exhausted
+    (checked first), "budget_exhausted" if the search budget is spent, and
+    None otherwise."""
     if all(t in ("sufficient", "exhausted") for t in tags.values()):
         return "sufficient_evidence"
     if memory.budget_remaining() <= 0:

@@ -1,12 +1,10 @@
 """
-models.py
+Data models of the Output Layer.
 
-Output Layer data models.
-
-FusedCell       — one fused (entity, attribute) cell, output of fusion.py.
-AssembledCell   — one final cell in the assembled table, with optional provenance.
-AssembledRow    — one entity row: dict of attr_key -> AssembledCell.
-AssembledTable  — the complete output table, ready for serialization.
+FusedCell       fusion result for one (entity, attribute) cell.
+AssembledCell   one cell of the final table, with provenance.
+AssembledRow    the cells of one entity.
+AssembledTable  the final table.
 """
 
 from __future__ import annotations
@@ -27,8 +25,8 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 class FusedCell(BaseModel):
-    """Final fused value for one (entity, attribute) cell.
-    """
+    """Fusion result for one cell: the value (None if empty), the resolver
+    used, the reason, the winning URL and the candidates considered."""
     attr_key:            str
     value:               Any
     resolver:            str
@@ -38,10 +36,12 @@ class FusedCell(BaseModel):
 
     @property
     def is_null(self) -> bool:
+        """True if the cell has no value."""
         return self.value is None
 
     @classmethod
     def null(cls, *, attr_key: str, resolver: str, fusion_reason: str) -> "FusedCell":
+        """Build an empty cell with the given reason."""
         return cls(attr_key=attr_key, value=None, resolver=resolver, fusion_reason=fusion_reason)
 
 
@@ -50,18 +50,19 @@ class FusedCell(BaseModel):
 # ---------------------------------------------------------------------------
 
 class AssembledCell(BaseModel):
-    """
-    One final cell value with full provenance.
+    """One cell of the final table, with provenance.
 
-    value          — the cast, normalized cell value (None if null).
-    raw_value      — the value as returned by the pipeline before casting.
-    source         — "input" for prefilled cells, pipeline label for LLM-filled.
-    fusion_method  — resolver name (voting / median / most_recent /
-                     *+reputation_fallback / ...); None for prefilled.
-    rationale      — one-sentence fusion rationale; None for prefilled.
-    winning_url    — winning source URL from the pipeline; None for prefilled/null.
-    null_reason    — set when value is None.
-    cast_error     — set if type casting failed; raw_value is used instead.
+    value          the cast value (None if empty).
+    raw_value      the value before casting.
+    source         "input" for prefilled cells, the pipeline label for
+                   fused cells, "missing" for a missing fusion result.
+    fusion_method  resolver used, e.g. "voting" or
+                   "voting+reputation_fallback". None for prefilled cells.
+    rationale      fusion reason. None for prefilled cells.
+    winning_url    URL of the winning source. None if prefilled, empty or
+                   computed (median, average).
+    null_reason    why a fused cell is empty, e.g. "not_in_sources".
+    cast_error     set if casting failed. value then holds the raw value.
     """
     value: Any
     raw_value: Any               = None
@@ -74,6 +75,7 @@ class AssembledCell(BaseModel):
 
     @property
     def is_null(self) -> bool:
+        """True if the cell has no value."""
         return self.value is None
 
 
@@ -87,7 +89,7 @@ class AssembledRow(BaseModel):
     cells: Dict[str, AssembledCell] = Field(default_factory=dict)
 
     def to_value_dict(self) -> Dict[str, Any]:
-        """Flat {attr_key: value} dict for serialization / evaluation."""
+        """Return {attr_key: value}."""
         return {k: c.value for k, c in self.cells.items()}
 
 
@@ -96,15 +98,14 @@ class AssembledRow(BaseModel):
 # ---------------------------------------------------------------------------
 
 class AssembledTable(BaseModel):
-    """
-    The complete output table.
+    """The final table.
 
-    rows            — ordered list of AssembledRows (entity order preserved).
-    attribute_keys  — ordered list of attribute keys (column order preserved).
-    attribute_names — display names matching attribute_keys.
-    pipeline        — "p1_value_oriented" / "p2_record_oriented" / "p3_agent_oriented".
-    entity_type     — from TableSpec (city, product, athlete…).
-    table_title     — from TableSpec.
+    rows            one row per entity, in input order.
+    attribute_keys  attribute keys, in schema order.
+    attribute_names {key: display name}.
+    pipeline        e.g. "p1_value_oriented".
+    entity_type     from the TableSpec.
+    table_title     from the TableSpec.
     """
     rows: List[AssembledRow]
     attribute_keys: List[str]
@@ -126,12 +127,15 @@ class AssembledTable(BaseModel):
         return len(self.attribute_keys)
 
     def get_row(self, entity_name: str) -> Optional[AssembledRow]:
+        """Return the row of an entity, or None."""
         for row in self.rows:
             if row.entity_name == entity_name:
                 return row
         return None
 
     def fill_rate(self) -> float:
+        """Share of non-empty cells in the whole table, prefilled cells
+        included. 0.0 for an empty table."""
         total = self.n_rows * self.n_cols
         if total == 0:
             return 0.0

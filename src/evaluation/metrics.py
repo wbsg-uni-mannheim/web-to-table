@@ -1,37 +1,23 @@
 """
-Evaluation Metrics (Web-to-Table, section 6.1 & 6.2), computed per run.
+Run-level metrics, stratified tables and the Type I vs Type II comparison.
 
-Coverage / Consistency / Efficiency are reference-free (RF): computable
-from the run's own trace alone. Correctness needs ground truth (GT) plus
-the dataset schema (for attr_type, to pick the right comparison rule).
+- Coverage: Output Density, Density Gain (Type II), Fusion Ratio.
+- Consistency: Schema Validity.
+- Correctness: Cell Accuracy, Fully Correct Rate, null breakdown.
+- Efficiency: tokens, cost (model and Exa) and runtime.
 
-`is_prefilled` / `non_prefilled_cells` live in reader.py, not here: they
-only need a CellReport/RunArtifact (no GT/schema), so section 6.1's
-iter_cells() and section 6.2's metrics here share one definition of
-"prefilled" instead of drifting into two.
+Coverage, consistency and efficiency need no reference. Correctness needs
+the ground truth and the schema (for type and resolver).
 
-Scope note: "non-prefilled cells" means CellReport.cell_source != "input"
--- cells the pipeline was actually asked to fill. Coverage, Correctness
-and Schema Validity are all scoped to these.
+Scope: all cell-based metrics except Density Gain use the non-prefilled
+cells (cell_source != "input"), so that Type II runs are not credited for
+values they were given. Schema Validity counts filled cells that have no
+cast error and pass format_valid(), since the caster can only flag
+numerical and boolean values.
 
-Two distinct "density" scopes, same word -- don't conflate them:
-- output_density(): non-prefilled cells only (of what needed filling,
-  how much got filled).
-- density_gain(): whole-table density before vs. after (both numerator
-  and denominator include prefilled cells), because run_summary's
-  fill_rate and _initial_input_density() are both computed over the full
-  table -- matching denominators is what makes the subtraction valid.
-
-schema_validity() is scoped to non-prefilled cells only -- prefilled
-values pass through casting untouched, so including them would measure
-the input's cleanliness, not the pipeline's, and would bias Type II runs
-vs. Type I on a dimension the pipeline had no hand in. It's also narrower
-than the doc's literal "data type, string pattern, or format" definition:
-output_layer.caster only ever raises a cast_error for NUMERICAL
-(unparseable string) and BOOLEAN (unrecognized token). CATEGORICAL
-(str+strip) and TEMPORAL (passthrough, no parsing) can never produce a
-cast_error by design, so format_valid() carries the rest of the check
-(e.g. catching a year-only value where DD/MM/YYYY was required).
+Two density scopes: Output Density covers the non-prefilled cells only.
+Density Gain compares whole-table densities (run_summary["fill_rate"]
+against the input), so that the subtraction is valid.
 """
 
 from __future__ import annotations
@@ -49,6 +35,7 @@ from .reader import RunArtifact, non_prefilled_cells
 EXA_PRICE_PER_CALL_USD = 0.007  # Exa list price per call (runs used the free tier, so not in the trace)
 
 def is_type2(run: RunArtifact) -> bool:
+    """True for a Type II (partial table) run."""
     return "partial_table" in str(run.trace.run_info.input_mode).lower()
 
 # --------------------------------------------------------------------------- #
@@ -56,7 +43,8 @@ def is_type2(run: RunArtifact) -> bool:
 # --------------------------------------------------------------------------- #
 
 def output_density(run: RunArtifact) -> float:
-    """Fraction of non-null cells over non-prefilled cells."""
+    """Output Density: share of non-prefilled cells that are filled. NaN if
+    there are none."""
     cells = non_prefilled_cells(run)
     if not cells:
         return float("nan")
@@ -65,11 +53,8 @@ def output_density(run: RunArtifact) -> float:
 
 
 def _initial_input_density(input_layer: dict) -> Optional[float]:
-    """Fraction of (entity, attribute) cells that arrived pre-filled with a
-    non-null value, read from input_layer (TableSpec.model_dump()). Returns
-    None if the expected shape isn't present -- input_layer is read as a
-    plain dict here (evaluation doesn't import input_layer.models), so this
-    degrades gracefully rather than raising on an unexpected shape."""
+    """Share of all cells prefilled with a non-null value, read from the
+    stored TableSpec (input_layer). None if its shape is unexpected."""
     entities = input_layer.get("entities")
     attributes = input_layer.get("attributes")
     if not entities or not attributes:
@@ -86,10 +71,9 @@ def _initial_input_density(input_layer: dict) -> Optional[float]:
 
 
 def density_gain(run: RunArtifact) -> Optional[float]:
-    """final_density - initial_density, where final_density is read from
-    run_summary["fill_rate"] (already computed over the whole table by
-    build_run_trace). None for Type I input (no baseline to gain over) or
-    if either density can't be determined."""
+    """Density Gain (Type II only): run_summary["fill_rate"] minus the
+    input's non-null density, both over the whole table. None for Type I or
+    if either is missing."""
     if not is_type2(run): 
         return None
     initial = _initial_input_density(run.trace.input_layer)
@@ -100,13 +84,14 @@ def density_gain(run: RunArtifact) -> Optional[float]:
 
 
 def _distinct_source_count(cell: CellReport) -> int:
+    """Number of distinct sources among a cell's candidates: by URL, else
+    by "<source_call_id>#<source_index>"."""
     return len({c.source_url or f"{c.source_call_id}#{c.source_index}" for c in cell.candidates})
 
 
 def fusion_ratio(run: RunArtifact) -> float:
-    """Share of pipeline-filled cells (non-prefilled, non-null) assembled
-    from >=2 distinct source candidates. Denominator is filled cells only --
-    fusion is undefined for a cell that never got a value."""
+    """Fusion Ratio: share of filled non-prefilled cells with candidates
+    from at least two distinct sources. NaN if none is filled."""
     filled = [c for c in non_prefilled_cells(run).values() if not c.is_null]
     if not filled:
         return float("nan")
@@ -119,12 +104,8 @@ def fusion_ratio(run: RunArtifact) -> float:
 # --------------------------------------------------------------------------- #
 
 def schema_validity(run: RunArtifact, schema: DatasetSchema) -> float:
-    """Fraction of non-prefilled filled cells that are cast-clean and
-    format_valid. Scoped to non-prefilled cells so the metric reflects the
-    pipeline's own extraction+casting quality, not the input's -- mixing in
-    prefilled values would bias Type II runs vs. Type I on a dimension the
-    pipeline had no hand in.
-    """
+    """Schema Validity: share of filled non-prefilled cells without a cast
+    error that pass format_valid(). NaN if none is filled."""
     filled = [c for c in non_prefilled_cells(run).values() if not c.is_null]
     if not filled:
         return float("nan")
@@ -145,6 +126,8 @@ def schema_validity(run: RunArtifact, schema: DatasetSchema) -> float:
 
 @dataclass
 class EfficiencyMetrics:
+    """Cost, tokens and runtime of a run, read from run_summary. Exa cost
+    is estimated from the number of searches at list price."""
     cost_usd: Optional[float]                 # LLM only, from run_summary
     total_tokens: Optional[int]
     n_retrieval_calls: Optional[int]
@@ -164,6 +147,9 @@ class EfficiencyMetrics:
 
 
 def efficiency_metrics(run: RunArtifact, *, exa_price_per_call: float = EXA_PRICE_PER_CALL_USD) -> EfficiencyMetrics:
+    """Compute the efficiency metrics. Per-filled-cell values divide by the
+    filled non-prefilled cells. cache_hit_rate = cached / input tokens,
+    cache_reuse_ratio = cached / cache-write tokens."""
     s = run.trace.run_summary
     cost = s.get("total_cost_usd")
     inp, out = s.get("total_input_tokens"), s.get("total_output_tokens")
@@ -201,9 +187,10 @@ def efficiency_metrics(run: RunArtifact, *, exa_price_per_call: float = EXA_PRIC
 # --------------------------------------------------------------------------- #
 
 def gt_value_for(gt: DatasetGroundTruth, entity_name: str, attr_key: str):
-    """Returns (value, has_entry). has_entry=False means this cell has no
-    ground-truth coverage at all (distinct from an explicit null GT value)
-    and is excluded from correctness metrics rather than guessed at."""
+    """Return (reference value, has_entry). has_entry is False if the cell
+    has no reference at all, which excludes it from correctness metrics.
+    This differs from a gold-null reference (value None, has_entry
+    True)."""
     entity = gt.entities.get(entity_name)
     if entity is None or attr_key not in entity.values:
         return None, False
@@ -211,18 +198,21 @@ def gt_value_for(gt: DatasetGroundTruth, entity_name: str, attr_key: str):
 
 
 def attr_type_for(schema: DatasetSchema, attr_key: str) -> str:
+    """Attribute type as a string, "unknown" for an unknown key."""
     attr = schema.attr_key_map.get(attr_key)
     return attr.attr_type.value if attr is not None else "unknown"
 
 
 def fusion_resolver_for(schema: DatasetSchema, attr_key: str) -> Optional[str]:
+    """Resolver of an attribute, None for an unknown key."""
     attr = schema.attr_key_map.get(attr_key)
     return attr.fusion_resolver if attr is not None else None
 
 
 @dataclass
 class NullBreakdown:
-    """The 5-row breakdown the doc asks for, plus derived precision/recall."""
+    """Five-way split of the GT-covered non-prefilled cells. Each cell falls
+    in exactly one bucket."""
 
     correct_fill: int = 0       # non-null ground truth
     incorrect_fill: int = 0     # non-null ground truth
@@ -242,13 +232,15 @@ class NullBreakdown:
 
     @property
     def null_precision(self) -> Optional[float]:
-        """Of cells the pipeline left null, how many were truly unanswerable."""
+        """correct_null / (correct_null + incorrect_null): of the cells left
+        empty, the share that are gold-null. None if the denominator is 0."""
         denom = self.correct_null + self.incorrect_null
         return self.correct_null / denom if denom else None
 
     @property
     def null_recall(self) -> Optional[float]:
-        """Of gold-null cells, how many were correctly left null."""
+        """correct_null / (correct_null + hallucination): of the gold-null
+        cells, the share left empty. None if the denominator is 0."""
         denom = self.correct_null + self.hallucination
         return self.correct_null / denom if denom else None
 
@@ -260,6 +252,8 @@ def null_breakdown(
     *,
     match_config: Optional[MatchConfig] = None,
 ) -> NullBreakdown:
+    """Count the GT-covered non-prefilled cells of a run into the five
+    buckets of NullBreakdown."""
     match_config = match_config or MatchConfig()
     bd = NullBreakdown()
     for cell in non_prefilled_cells(run).values():
@@ -291,10 +285,10 @@ def cell_accuracy(
     *,
     match_config: Optional[MatchConfig] = None,
 ) -> Optional[float]:
-    """Unweighted mean of per-attribute accuracy (average the per-attribute
-    rates, not the per-cell rate -- so a high-cardinality attribute doesn't
-    dominate). Scoped to non-prefilled cells with a non-null ground truth
-    value; gold-null cells are null_breakdown's concern, not accuracy's."""
+    """Cell Accuracy: the mean of the per-attribute accuracies (macro
+    average). Counts non-prefilled cells with a non-null reference. An
+    empty cell counts as wrong. Gold-null cells are left to
+    null_breakdown(). None if no cell qualifies."""
     match_config = match_config or MatchConfig()
     correct: Dict[str, int] = {}
     total: Dict[str, int] = {}
@@ -324,9 +318,9 @@ def fully_correct_rate(
     *,
     match_config: Optional[MatchConfig] = None,
 ) -> Optional[float]:
-    """Fraction of entities correct on every non-prefilled, GT-covered
-    attribute -- where "correct" includes a correctly-left-null cell, not
-    just a matched value. The strictest measure."""
+    """Fully Correct Rate: share of entities whose every GT-covered
+    non-prefilled cell is correct. A correctly empty gold-null cell counts
+    as correct. None if no cell qualifies."""
     match_config = match_config or MatchConfig()
     per_entity: Dict[str, List[bool]] = {}
     for cell in non_prefilled_cells(run).values():
@@ -355,6 +349,7 @@ def fully_correct_rate(
 
 @dataclass
 class RunMetrics:
+    """All run-level metrics of one run."""
     dataset: str
     pipeline: str
     table_title: str
@@ -369,8 +364,8 @@ class RunMetrics:
     null_breakdown: Optional[NullBreakdown] = None
 
     def to_row(self) -> dict:
-        """Flat dict for building the master results table --
-        this is a plain reshape, not a new computation."""
+        """Flat row for the results table. Of the null breakdown, only
+        null precision and recall are included."""
         row = {
             "dataset": self.dataset,
             "pipeline": self.pipeline,
@@ -413,8 +408,12 @@ def compute_metrics(
     match_config: Optional[MatchConfig] = None,
     exa_price_per_call: float = EXA_PRICE_PER_CALL_USD,
 ) -> RunMetrics:
-    """RF metrics (Coverage/Consistency/Efficiency) are always computed.
-    Correctness fields stay None unless both schema and ground_truth are given."""
+    """Compute the run-level metrics.
+
+    Reference-free metrics (coverage, efficiency) are always computed.
+    Schema Validity needs the schema (NaN without). Correctness needs both
+    schema and ground_truth (None without).
+    """
     info = run.trace.run_info
     metrics = RunMetrics(
         dataset=info.dataset,
@@ -435,9 +434,9 @@ def compute_metrics(
 
 
 def _iter_slice_cells(run, schema, gt, dimensions):
-    """Yields (cell, gt_value, ctx) for every non-prefilled, GT-covered
-    cell, ctx mapping each dimension to that cell's slice value. Single
-    source of slicing logic shared by every stratified_* table."""
+    """Yield (cell, reference value, slice context) for every GT-covered
+    non-prefilled cell. The context gives difficulty, attr_type, coverage
+    and attr_key. The dimensions argument is not used."""
     for cell in non_prefilled_cells(run).values():
         gt_value, has_gt = gt_value_for(gt, cell.entity_name, cell.attr_key)
         if not has_gt:
@@ -461,9 +460,14 @@ def stratified_metrics(
     dimensions: Sequence[str] = ("difficulty", "attr_type", "coverage"),
     match_config: Optional[MatchConfig] = None,
 ) -> List[dict]:
-    """cell_accuracy here is a per-cell rate within each slice (correct / GT-covered
-    non-null cells), not the macro-average-over-attributes used by cell_accuracy()
-    at run level. The two coincide for dimension="attr_key" only."""
+    """Output density, fusion ratio and cell accuracy per (dimension, value)
+    slice.
+
+    n_cells and output_density count every GT-covered non-prefilled cell,
+    gold-null cells included. cell_accuracy here is per cell (correct /
+    cells with a non-null reference), not the run-level macro average. The
+    two coincide only for dimension "attr_key".
+    """
     match_config = match_config or MatchConfig()
     n_total = {d: defaultdict(int) for d in dimensions}
     n_gt_covered = {d: defaultdict(int) for d in dimensions}
@@ -514,10 +518,8 @@ def stratified_null_breakdown(
     dimensions: Sequence[str] = ("difficulty", "attr_type", "coverage"),
     match_config: Optional[MatchConfig] = None,
 ) -> List[dict]:
-    """Stratified counterpart to null_breakdown_table: the same 5-way
-    confusion matrix, per (dimension, value) -- directly answers 6.2.1's
-    head-vs-tail hallucination/retrieval-failure question without
-    collapsing it into a single rate."""
+    """The five-way null breakdown, with null precision and recall, per
+    (dimension, value) slice (e.g. hallucinations by coverage tier)."""
     match_config = match_config or MatchConfig()
     breakdowns = {d: defaultdict(NullBreakdown) for d in dimensions}
 
@@ -571,14 +573,17 @@ def input_type_comparison(
     dimensions: Sequence[str] = ("overall", "difficulty", "attr_type", "coverage"),
     match_config: Optional[MatchConfig] = None,
 ) -> List[dict]:
-    """Pairs a Type I run and a Type II run of the same (dataset, pipeline)
-    and compares filled/correct rates per (dimension, value) slice, for the
-    cells that are non-prefilled and non-null GT-covered in *both* runs --
-    isolating the sibling-context (disambiguation) effect from any
-    density-gain/fusion confound. "overall" is a single all-cells row.
-    cell_accuracy is a per-cell rate (as in stratified_metrics), not the
-    run-level macro-average. fusion_ratio is a sanity check: it should be
-    roughly unaffected by input_mode.
+    """Compare a Type I and a Type II run of the same dataset and pipeline
+    on paired cells.
+
+    Paired cells are open in both runs and have a non-null reference, so
+    the comparison isolates the effect of the known values. One row per
+    (dimension, value) slice ("overall" has the single value "all"), with
+    output density, cell accuracy (per cell) and fusion ratio for each
+    input type. Fusion ratio serves as a control and should change little.
+
+    Raises:
+        ValueError: If the runs differ in dataset or pipeline.
     """
     match_config = match_config or MatchConfig()
     if run_type1.dataset != run_type2.dataset or run_type1.pipeline != run_type2.pipeline:

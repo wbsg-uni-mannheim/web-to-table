@@ -1,89 +1,80 @@
 """
-scripts/run_evaluation.py
-
-Orchestrates src/evaluation over a folder of runs. Discovers every dataset
-(a schema.json + ground_truth.json pair) and every run trace under
---data-root, and writes ONE Excel workbook (no CSVs) with one sheet per
-metric/table described in sections 6.2-6.4 of the doc. Plotting is NOT done
-here -- see notebooks/evaluation_report.ipynb. This script only shapes and
-writes data, so it stays a clean, deterministic step you can rerun any time.
-
-Output: <out-dir>/evaluation_results<suffix>.xlsx
+Run the evaluation framework over a folder of runs and write one Excel
+workbook, <out-dir>/evaluation_results<suffix>.xlsx, with one sheet per
+table. No CSV files are written, and no plots are made (see
+notebooks/evaluation_report.ipynb), so the script can be rerun at any time.
 
 Expected layout:
-  data/<dataset>/schema.json, ground_truth.json
-  data/<dataset>/output/round<N>/...   (run traces; any depth below roundN)
+    data/<dataset>/schema.json, ground_truth.json
+    data/<dataset>/output/round<N>/...   (run traces, at any depth)
 
-The "run folder" (round1, round2, ...) is the first path component matching
-round<N> or run<N>, wherever it sits; it is used to group runs (input-type
-pairing, the multi-group warning).
+The run folder is the first path component named round<N> or run<N>. It
+groups runs for the Type I vs Type II pairing and the mixed-group warning.
 
-Run selection (all matching is case-insensitive substring matching on the
-run's path RELATIVE to --data-root, written with "/" and a leading "/", so
-use "/round1/" rather than "round1" to avoid also matching "round10"):
-  --include-runs A B   keep a run only if its path contains ALL of A, B
-  --exclude-runs A B   drop a run if its path contains ANY of A, B
-  --model M            keep only runs whose run_info.llm_model contains M
-  --dataset / --pipeline   exact match on run_info.dataset / pipeline
-Use one (model, run folder) group per invocation: the 6.3.3 case flags and
-the 6.3.2 review order compare rows across everything that is loaded.
+Run selection (case-insensitive substring match on the path relative to
+--data-root, written with "/" and a leading "/", so use "/round1/" to
+avoid matching "round10"):
+    --include-runs A B      keep a run only if its path contains all of A, B
+    --exclude-runs A B      drop a run if its path contains any of A, B
+    --model M               keep runs whose run_info.llm_model contains M
+    --dataset / --pipeline  exact match on run_info.dataset / pipeline
+Evaluate one (model, run folder) group per call: the case flags and the
+review order compare rows across everything that is loaded.
 
-Costs: cost_usd is the LLM cost from the trace. exa_cost_usd is
-n_retrieval_calls * --exa-price (default 0.007 USD/call, Exa list price),
-and total_cost_usd / total_cost_per_filled_cell include both.
+Costs: cost_usd is the model cost from the trace. exa_cost_usd is
+n_retrieval_calls * --exa-price (default 0.007 USD per call, Exa list
+price). total_cost_usd and total_cost_per_filled_cell include both.
 
-Usage:
-# round1: Type I + Type II, gpt-6.1-sol (also yields 6.2_input_type_comparison)
-python scripts/run_evaluation.py `
-  --data-root data/ --out-dir results/ --suffix _round1_gpt61sol `
-  --include-runs /round1/ `
-  --stratified --cell-comparison --query-samples -v
+Numerical time-sensitivity is taken from fusion_resolver == "most_recent"
+in schema.json. Optional --match-config file:
+    {"city": {"time_sensitive_tolerance": 0.05}, "athlete": {}, "product": {}}
+Datasets not listed use the MatchConfig() defaults.
 
-# round2 / round3: Type I, gpt-6.1-sol (one invocation per round)
-python scripts/run_evaluation.py `
-  --data-root data/ --out-dir results/ --suffix _round2_gpt61sol `
-  --include-runs /round2/ `
-  --stratified --cell-comparison --query-samples -v
+Sheets (names keep their earlier section-number prefixes and are
+abbreviated to Excel's 31 characters):
+    metrics:            6.2_metrics, 6.2_null_breakdown
+      --stratified:     6.2_stratified_metrics, 6.2_attribute_metrics,
+                        6.2_stratified_null_breakdown, 6.2_input_type_comparison
+    stage attribution:  6.3.1_stage_attribution, 6.3.1_entity_matching
+      --stratified:     6.3.1_stratified_stage_attribution
+    cases (--cell-comparison):
+                        6.3.2_cell_comparisons (with case_disagreement,
+                        case_all_wrong, review_pool, review_order and empty
+                        pattern/representative columns), 6.3.2_candidates
+    P3 (whenever P3 runs are loaded):
+                        6.4.1_search_trace, 6.4.1_stop_reason_distribution,
+                        6.4.1_exhaustion_breakdown,
+                        6.4.1_exhaustion_breakdown_by_difficulty,
+                        6.4.1_exhaustion_vs_correctness,
+                        6.4.1_reformulation_distribution,
+                        6.4.2_trajectories, 6.4.2_trajectory_flow,
+                        6.4.3_query_samples (--query-samples),
+                        6.4.4_attribute_level_discussion
 
-# round4: Type I, gpt-5.5
-python scripts/run_evaluation.py `
-  --data-root data/ --out-dir results/ --suffix _round4_gpt55 `
-  --include-runs /round4/ `
-  --stratified --cell-comparison --query-samples -v
+Examples (PowerShell):
+    # round 1: Type I and Type II, gpt-6.1-sol (includes the input-type comparison)
+    python scripts/run_evaluation.py `
+      --data-root data/ --out-dir results/ --suffix _round1_gpt61sol `
+      --include-runs /round1/ `
+      --stratified --cell-comparison --query-samples -v
 
-# round1, Type I only  (typei is a substring of typeii, so exclude typeii)
-python scripts/run_evaluation.py `
-  --data-root data/ --out-dir results/ --suffix _round1_gpt61sol_typei `
-  --include-runs /round1/ --exclude-runs typeii `
-  --stratified --cell-comparison --query-samples -v
+    # rounds 2 and 3: Type I, gpt-6.1-sol (one call per round)
+    python scripts/run_evaluation.py `
+      --data-root data/ --out-dir results/ --suffix _round2_gpt61sol `
+      --include-runs /round2/ `
+      --stratified --cell-comparison --query-samples -v
 
-Numerical time-sensitivity is auto-detected from schema.json's
-fusion_resolver=="most_recent" (no manual attr list needed).
+    # round 4: Type I athlete, gpt-5.5
+    python scripts/run_evaluation.py `
+      --data-root data/ --out-dir results/ --suffix _round4_gpt55 `
+      --include-runs /round4/ `
+      --stratified --cell-comparison --query-samples -v
 
-match_config.json (optional) shape:
-    {
-      "city": {"time_sensitive_tolerance": 0.05},
-      "athlete": {},
-      "product": {}
-    }
-Datasets not mentioned fall back to MatchConfig() defaults.
-
-Sheets, by section (names are abbreviated to Excel's 31-character limit):
-  6.2  6.2_metrics, 6.2_null_breakdown
-       (--stratified) 6.2_stratified_metrics, 6.2_attribute_metrics,
-                       6.2_stratified_null_breakdown, 6.2_input_type_comparison
-  6.3.1 6.3.1_stage_attribution, 6.3.1_entity_matching
-       (--stratified) 6.3.1_stratified_stage_attribution
-  6.3.2/6.3.3 (--cell-comparison) 6.3.2_cell_comparisons, 6.3.2_candidates
-       -- 6.3.3 cases live as extra columns (case_disagreement/case_all_wrong/review_pool/review_order)
-       on 6.3.2_cell_comparisons, not a separate sheet.
-  6.4  (P3 runs only, written whenever any are found)
-       6.4.1_search_trace, 6.4.1_stop_reason_distribution,
-       6.4.1_exhaustion_breakdown, 6.4.1_exhaustion_breakdown_by_difficulty,
-       6.4.1_exhaustion_vs_correctness, 6.4.1_reformulation_distribution,
-       6.4.2_trajectories, 6.4.2_trajectory_flow,
-       (--query-samples) 6.4.3_query_samples,
-       6.4.4_attribute_level_discussion
+    # round 1, Type I only ("typei" is part of "typeii", so exclude typeii)
+    python scripts/run_evaluation.py `
+      --data-root data/ --out-dir results/ --suffix _round1_gpt61sol_typei `
+      --include-runs /round1/ --exclude-runs typeii `
+      --stratified --cell-comparison --query-samples -v
 """
 
 from __future__ import annotations
@@ -250,8 +241,9 @@ AGENT_COLUMNS = [
 
 
 def discover_datasets(data_root: Path) -> Dict[str, tuple]:
-    """Finds every (schema.json, ground_truth.json) pair under data_root and
-    loads them, keyed by the dataset's entity_type (must match run_info.dataset)."""
+    """Load every schema.json with a sibling ground_truth.json under
+    data_root, keyed by entity_type (which must equal run_info.dataset),
+    else by folder name."""
     found = {}
     for schema_path in data_root.rglob("schema.json"):
         gt_path = schema_path.with_name("ground_truth.json")
@@ -266,6 +258,7 @@ def discover_datasets(data_root: Path) -> Dict[str, tuple]:
 
 
 def load_match_configs(path: Optional[Path]) -> Dict[str, MatchConfig]:
+    """Load per-dataset MatchConfig overrides from --match-config, or {}."""
     if path is None:
         return {}
     with path.open("r", encoding="utf-8") as f:
@@ -287,9 +280,9 @@ _RUN_FOLDER_RE = re.compile(r"^(round|run)\d+$", re.IGNORECASE)
 
 
 def run_folder(run) -> str:
-    """Name of the round<N>/run<N> folder the trace lives under, at any depth
-    (e.g. data/athlete/output/round1/.../trace.json -> "round1").
-    Falls back to the grandparent folder if no such component exists."""
+    """Return the round<N> or run<N> folder the trace lies under, at any
+    depth (e.g. data/athlete/output/round1/.../<stem>.json -> "round1").
+    Falls back to the grandparent folder."""
     for part in reversed(run.stem_path.parts):
         if _RUN_FOLDER_RE.match(part):
             return part.lower()
@@ -309,6 +302,8 @@ def _rel_posix(run, root: Path) -> str:
 
 
 def select_runs(runs, root: Path, include, exclude, model: Optional[str]):
+    """Keep runs whose relative path contains all include strings and no
+    exclude string, and whose model contains model (case-insensitive)."""
     inc = [t.lower() for t in include]
     exc = [t.lower() for t in exclude]
     out = []
@@ -329,8 +324,9 @@ def select_runs(runs, root: Path, include, exclude, model: Optional[str]):
 # --------------------------------------------------------------------------- #
 
 def write_csv(rows: List[dict], path: Path, *, fieldnames: Optional[List[str]] = None) -> None:
-    """Collects a table for the xlsx export. No CSV is written; only path.stem is
-    used (as the sheet name). Name kept so the call sites in main() stay unchanged."""
+    """Collect a table for the workbook. No CSV is written despite the
+    name: only path.stem is used, as the sheet name. Rows with keys outside
+    fieldnames raise ValueError. Empty tables are skipped."""
     if not rows:
         logger.info("No rows for %s, skipping.", path.stem)
         return
@@ -350,6 +346,7 @@ _SHEET_ABBREV = [("stratified", "strat"), ("distribution", "dist"), ("breakdown"
 
 
 def _sheet_name(stem: str, used: set) -> str:
+    """Abbreviate a stem to a unique sheet name of at most 31 characters."""
     name = stem
     for long, short in _SHEET_ABBREV:
         name = name.replace(long, short)
@@ -383,10 +380,9 @@ def write_excel(tables: List[tuple], path: Path) -> None:
 
 
 def write_input_type_comparison(runs, datasets, match_configs, out_dir: Path) -> None:
-    """Pairs each (dataset, pipeline, model, run folder)'s Type I and Type II
-    runs and writes the like-for-like comparison on their shared non-prefilled
-    cells. Grouping by model and run folder stops runs from different
-    round1/round2/... folders being paired with each other."""
+    """Pair the Type I and Type II run of each (dataset, pipeline, model,
+    run folder) and collect their comparison on paired cells. Grouping by
+    model and run folder keeps runs of different rounds apart."""
     by_key: Dict[tuple, Dict[str, object]] = defaultdict(dict)
     for run in runs:
         mode = "type2" if is_type2(run) else "type1"
@@ -409,6 +405,7 @@ def write_input_type_comparison(runs, datasets, match_configs, out_dir: Path) ->
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse the CLI arguments (see the module docstring)."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data-root", type=Path, required=True, help="Folder to search for schema.json/ground_truth.json and run traces (e.g. data/)")
     parser.add_argument("--out-dir", type=Path, required=True, help="Folder for the xlsx (e.g. results/)")
@@ -429,6 +426,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    """Load datasets and runs, compute every table and write the workbook."""
     args = parse_args()
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s: %(message)s")
 

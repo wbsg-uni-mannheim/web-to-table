@@ -1,5 +1,15 @@
 """
-Input Layer Models.
+Data models of the Input Layer.
+
+A cell is in one of three states:
+
+- known: the key exists and holds a value,
+- confirmed absence: the key exists and holds None (JSON null),
+- unknown: the key is omitted, and the pipeline fills the cell.
+
+Known cells and confirmed absences both count as prefilled and are never
+queried. Every component decides this with one predicate,
+Entity.is_prefilled().
 """
 
 from __future__ import annotations
@@ -15,6 +25,9 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 # ---------------------------------------------------------------------------
 
 class AttributeType(str, Enum):
+    """Attribute type. It determines casting and the comparison rules in
+    evaluation. UNKNOWN is the fallback when no type is given."""
+
     NUMERICAL   = "numerical"
     CATEGORICAL = "categorical"
     TEMPORAL    = "temporal"
@@ -23,6 +36,12 @@ class AttributeType(str, Enum):
 
 
 class InputMode(str, Enum):
+    """Input condition, inferred from the data.
+
+    SCHEMA_ENTITY_LIST is Type I input (entity names only).
+    PARTIAL_TABLE is Type II input (at least one prefilled cell).
+    """
+
     SCHEMA_ENTITY_LIST = "schema_entity_list"
     PARTIAL_TABLE      = "partial_table"
 
@@ -32,10 +51,14 @@ class InputMode(str, Enum):
 # ---------------------------------------------------------------------------
 
 def normalize_key(name: str) -> str:
-    """
-    Lowercase, strip parens and common superscripts, replace spaces with underscores.
-    e.g. 'Population (millions)' -> 'population_millions'
-         'Area km²'              -> 'area_km2'
+    """Derive an attribute key from an attribute name.
+
+    Strips and lowercases the name, drops parentheses and square brackets,
+    maps ² and ³ to 2 and 3, and replaces spaces and hyphens with
+    underscores.
+
+        'Population (millions)' -> 'population_millions'
+        'Area km²'              -> 'area_km2'
     """
     return (
         name.strip().lower()
@@ -52,16 +75,11 @@ def normalize_key(name: str) -> str:
 # ---------------------------------------------------------------------------
 
 class CellValue(BaseModel):
+    """A single cell. value=None marks a confirmed absence. source records
+    where the value came from ("input" for cells from the table file)."""
+
     value: Any
     source: str = "input"
-    # confidence: Optional[float] = None
-
-    # @field_validator("confidence")
-    # @classmethod
-    # def confidence_in_range(cls, v: Optional[float]) -> Optional[float]:
-    #     if v is not None and not (0.0 <= v <= 1.0):
-    #         raise ValueError(f"confidence must be in [0, 1], got {v}.")
-    #     return v
 
 
 # ---------------------------------------------------------------------------
@@ -69,6 +87,15 @@ class CellValue(BaseModel):
 # ---------------------------------------------------------------------------
 
 class AttributeSchema(BaseModel):
+    """One attribute (column), as given in the schema file.
+
+    key defaults to normalize_key(name). attr_type determines casting and
+    evaluation. unit and description state the target form in which
+    extraction writes every value. fusion_resolver selects the fusion
+    policy and is required by validate_schema(). difficulty (easy, medium,
+    hard) is used by the query builder and to stratify the evaluation.
+    """
+
     name: str
     key: Optional[str] = None
     attr_type: AttributeType = AttributeType.UNKNOWN
@@ -79,7 +106,7 @@ class AttributeSchema(BaseModel):
 
     @model_validator(mode="after")
     def set_default_key(self) -> "AttributeSchema":
-        """Auto-derive key from name if not provided."""
+        """Derive key from name when no key is given."""
         if not self.key:
             self.key = normalize_key(self.name)
         return self
@@ -90,6 +117,12 @@ class AttributeSchema(BaseModel):
 # ---------------------------------------------------------------------------
 
 class Entity(BaseModel):
+    """One row of the table.
+
+    prefilled_values maps attribute keys to the cells given in the table
+    file. It is empty under Type I input.
+    """
+
     name: str
     entity_type: str = ""
     prefilled_values: Dict[str, CellValue] = Field(default_factory=dict)
@@ -97,6 +130,7 @@ class Entity(BaseModel):
     @field_validator("name")
     @classmethod
     def name_nonempty(cls, v: str) -> str:
+        """Strip the name and reject an empty one."""
         v = v.strip()
         if not v:
             raise ValueError("Entity.name must be non-empty.")
@@ -104,18 +138,20 @@ class Entity(BaseModel):
 
     @property
     def display_name(self) -> str:
+        """Display name of the entity, currently identical to name."""
         return self.name
 
     def get_cell(self, attribute_key: str) -> Optional[CellValue]:
+        """Return the cell for attribute_key, or None if the key is omitted."""
         return self.prefilled_values.get(attribute_key)
 
     def set_cell(self, attribute_key: str, value: CellValue) -> None:
+        """Set the cell for attribute_key, replacing any existing cell."""
         self.prefilled_values[attribute_key] = value
 
     def is_prefilled(self, attr_key: str) -> bool:
-        """True if the cell exists, whether it holds a real value or a
-        confirmed null (value=None), both count as "provided". Only an
-        absent key (no cell at all) is not prefilled."""
+        """True iff a cell exists for attr_key, a confirmed absence
+        (value=None) included. Only an omitted key is left to fill."""
         return self.get_cell(attr_key) is not None
 
 
@@ -124,18 +160,23 @@ class Entity(BaseModel):
 # ---------------------------------------------------------------------------
 
 class TableSpec(BaseModel):
+    """Validated description of the table that every pipeline receives.
+
+    Entities are looked up by name, case-insensitively, through a private
+    index that is built after construction.
+    """
+
     entities: List[Entity]
     attributes: List[AttributeSchema]
     input_mode: InputMode
     table_title: str = ""
     entity_type: str = ""
 
-    # Private lookup index — excluded from serialization.
+    # Private lookup index (lowercased name -> Entity), not serialised.
     _entity_index: Dict[str, Entity] = {}
 
     def model_post_init(self, __context: Any) -> None:
-        """Build the entity lookup index after construction.
-        The index allows set_cell() to find entities efficiently."""
+        """Build the entity lookup index."""
         object.__setattr__(
             self,
             "_entity_index",
@@ -156,6 +197,7 @@ class TableSpec(BaseModel):
 
     @property
     def shape(self) -> tuple:
+        """(n_entities, n_attributes)."""
         return (self.n_entities, self.n_attributes)
 
     @property
@@ -171,15 +213,14 @@ class TableSpec(BaseModel):
     # ------------------------------------------------------------------
 
     def _is_missing(self, cell: Optional[CellValue]) -> bool:
-        """
-        A cell counts as "to fill" iff it's absent entirely, matches
-        Entity.is_prefilled()'s notion. A confirmed null (value=None) is
-        present and therefore NOT missing.
-        """
+        """True iff the cell is absent (key omitted). A confirmed absence
+        (value=None) is present and therefore not missing. Mirrors
+        Entity.is_prefilled()."""
         return cell is None
 
     def get_prefilled_density(self) -> float:
-        """Return fraction of cells that are prefilled (incl. confirmed nulls)."""
+        """Fraction of all cells that are prefilled, confirmed absences
+        included. Returns 0.0 for an empty table."""
         total = self.n_entities * self.n_attributes
         if total == 0:
             return 0.0
@@ -192,7 +233,8 @@ class TableSpec(BaseModel):
         return filled / total
 
     def cells_to_fill(self) -> List[tuple]:
-        """Return a list of (entity_name, attribute_key) pairs for missing cells."""
+        """Return (entity_name, attr_key) pairs of all cells that are not
+        prefilled, in row order."""
         return [
             (e.name, a.key)
             for e in self.entities
@@ -201,14 +243,23 @@ class TableSpec(BaseModel):
         ]
 
     def set_cell(self, entity_name: str, attr_key: str, value: CellValue) -> None:
-        """Set a cell's value for a given entity and attribute key."""
+        """Set a cell by entity name (case-insensitive) and attribute key.
+
+        Raises:
+            KeyError: If no entity has this name.
+        """
         entity = self._entity_index.get(entity_name.strip().lower())
         if entity is None:
             raise KeyError(f"Entity '{entity_name}' not found in TableSpec.")
         entity.set_cell(attr_key, value)
 
     def add_entity(self, entity: Entity) -> None:
-        """Add a new entity to the TableSpec, checking for duplicates."""
+        """Append an entity and add it to the index.
+
+        Raises:
+            ValueError: If an entity with the same name (case-insensitive)
+                already exists.
+        """
         key = entity.name.strip().lower()
         if key in self._entity_index:
             raise ValueError(f"Duplicate entity '{entity.name}'.")

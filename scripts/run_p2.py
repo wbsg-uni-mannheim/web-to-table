@@ -1,23 +1,31 @@
 """
-run_p2.py
+Run P2 Record-Oriented on one input file and write the run files.
 
-End-to-end Pipeline 2 (Record-Oriented) runner: reads a JSON input file,
-runs the two-stage pipeline (entity_match -> extraction), hands the
-extracted candidates to the Output Layer for fusion + assembly, and
-writes the single canonical run trace (JSON + CSV) for evaluation.
+Steps:
+1. Load the TableSpec from data/<dataset>/input/<input>, merged with
+   data/<dataset>/schema.json.
+2. Retrieve: one entity query per entity with open cells (Exa, cached).
+3. Run P2: entity matching and extraction per entity.
+4. Fuse, cast and assemble the table (Output Layer).
+5. Build the run trace and write it to
+   data/<dataset>/output/<dataset>_p2_<typei|typeii>/<output>.* (an
+   existing stem is overwritten).
+6. Log a summary.
 
-All provenance flattening (candidates, prompts, tokens, cost, fused
-cells) lives in output_layer.trace + pipelines.p2_record_oriented's own
-build_stage_calls()/build_retrieval_meta() adapters -- this script only
-orchestrates the steps and supplies run-level metadata (CLI args, git
-commit, timestamps) via the shared RunInfo model.
+The run duration includes retrieval.
 
-python scripts/run_p2.py `
-    --dataset city `
-    --input berlin_type_i.json `
-    --output berlin_results `
-    --provider openrouter `
-    --model nvidia/nemotron-3-ultra-550b-a55b:free
+run_info.config_hash records the current git commit, so commit before an
+official run. With --provider openai, --prompt-cache-key defaults to
+"<dataset>_p2_record_oriented". --model must have a price entry in core.llm, or the
+run stops at startup. --notes is accepted but not stored.
+
+Example (benchmark settings):
+    python scripts/run_p2.py `
+        --dataset city `
+        --input type_i.json `
+        --output <stem> `
+        --provider openai `
+        --model gpt-6.1-sol
 """
 
 from __future__ import annotations
@@ -154,7 +162,7 @@ def main() -> None:
         logger.warning("Overwriting existing run: %s", output_dir / f"{stem}.json")
 
     # ------------------------------------------------------------------ #
-    # 2. Web retrieval — Exa (matches runner.py's ExaRetriever contract)
+    # 2. Web retrieval: one entity query per entity with open cells
     # ------------------------------------------------------------------ #
     started_at = datetime.now(timezone.utc)
     logger.info("=== Step 2: Web retrieval ===")
@@ -181,7 +189,7 @@ def main() -> None:
             )
 
     # ------------------------------------------------------------------ #
-    # 3. Run Pipeline 2 (Record-Oriented) — ends at extracted candidates
+    # 3. Run P2: entity matching and extraction per entity, ending at candidates
     # ------------------------------------------------------------------ #
     logger.info("=== Step 3: Running Pipeline 2 (Record-Oriented) ===")
     logger.info(
@@ -231,11 +239,8 @@ def main() -> None:
         )
 
     # ------------------------------------------------------------------ #
-    # 4. Output Layer — fusion + assembly.
-    #
-    # Fusion happens exactly once, here — never inside the pipeline. This
-    # is the only place candidates get resolved into final values, shared
-    # across P1/P2/P3.
+    # 4. Output Layer: fusion, casting and assembly (the only place where
+    #    candidates become final values)
     # ------------------------------------------------------------------ #
     logger.info("=== Step 4: Output Layer (fusion + assembly) ===")
     from output_layer import assemble, to_dataframe
@@ -252,18 +257,7 @@ def main() -> None:
     logger.info("\n=== Filled Table ===\n%s", df.to_string())
 
     # ------------------------------------------------------------------ #
-    # 5. Build + write the run trace (single canonical JSON + CSV).
-    #
-    # build_stage_calls()/build_retrieval_meta() are P2's own adapters
-    # (its runner.py), flattening EntityRecord into the pipeline-agnostic
-    # List[StageCall] / Dict[str, List[RetrievalCallMeta]] the trace
-    # needs — everything past that point is pipeline-agnostic.
-    #
-    # RunInfo is the shared identity model every scripts/run_pN.py fills
-    # in identically; anything script-specific that doesn't belong in the
-    # eval framework's shared schema (task_name, notes, cli knobs, git
-    # commit, paths) goes into RunInfo.extra instead of inventing new
-    # top-level fields.
+    # 5. Build and write the run trace, using P2's adapters
     # ------------------------------------------------------------------ #
     logger.info("=== Step 5: Writing run trace ===")
     from core.models import RunInfo
@@ -300,8 +294,7 @@ def main() -> None:
     paths = write_run_trace(trace, assembled_table, output_dir=output_dir, stem=stem)
 
     # ------------------------------------------------------------------ #
-    # 6. Terminal summary — read straight off trace.run_summary, no
-    # recomputation here.
+    # 6. Summary, read from trace.run_summary
     # ------------------------------------------------------------------ #
     s = trace.run_summary
     logger.info(

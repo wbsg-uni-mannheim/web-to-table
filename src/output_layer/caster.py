@@ -1,31 +1,17 @@
 """
-caster.py
+Structural type casting of cell values.
 
-Structural type casting for the Output Layer.
+Units, scales and formats are already normalised at extraction, so this
+module only converts the Python type:
 
-Responsibility: convert raw LLM-returned or prefilled-input values to the
-correct Python type based on AttributeSchema.attr_type. Semantic
-normalization (unit conversion, scale harmonization) is already handled
-inside the pipeline prompts -- this module only does structural casting,
-i.e. turning "1,234" into 1234.0, not turning "1234 mAh" into a
-canonicalized unit.
+    NUMERICAL   -> float
+    CATEGORICAL -> str (trimmed)
+    TEMPORAL    -> str (trimmed, kept as given)
+    BOOLEAN     -> bool
+    UNKNOWN     -> unchanged, with a warning
 
-Rules:
-  NUMERICAL   -> float
-  CATEGORICAL -> str
-  TEMPORAL    -> str  (preserve as-is; temporal parsing is the
-                        evaluation framework's job, not this module's)
-  BOOLEAN     -> bool
-  UNKNOWN     -> returned as-is with a warning
-
-All casts are null-safe: None passes through unchanged, for both prefilled
-input (a confirmed-absent value) and pipeline output (an unresolved cell).
-
-Failed casts never raise. They set cast_error on the returned tuple (and,
-downstream, on the AssembledCell) and fall back to the original raw value
--- a failed cast must never silently drop data, since the raw value is
-still useful for error analysis even if it couldn't be coerced to the
-expected type.
+None passes through. A failed cast never raises: the raw value is kept
+and cast_error is set, which Schema Validity counts in the evaluation.
 """
 
 from __future__ import annotations
@@ -43,9 +29,8 @@ _FALSE_STRINGS = {"false", "no", "n", "0"}
 
 
 def _cast_numerical(value: Any, attr_key: str) -> tuple[Any, Optional[str]]:
-    """Cast to float. Strips thousands-separator commas from strings first
-    (e.g. "1,234" -> 1234.0). Returns the original value with a cast_error
-    string if it isn't numeric at all."""
+    """Cast to float, removing commas from strings first ("1,234" ->
+    1234.0)."""
     if value is None:
         return None, None
     try:
@@ -57,9 +42,8 @@ def _cast_numerical(value: Any, attr_key: str) -> tuple[Any, Optional[str]]:
 
 
 def _cast_categorical(value: Any, attr_key: str) -> tuple[Any, Optional[str]]:
-    """Cast to a trimmed string. Categorical matching/normalization
-    (case, synonyms, hierarchy) is an evaluation-time concern, not this
-    module's -- it only guarantees the value is a plain str."""
+    """Cast to a trimmed string. Matching (case, synonyms) is left to the
+    evaluation."""
     if value is None:
         return None, None
     try:
@@ -69,10 +53,8 @@ def _cast_categorical(value: Any, attr_key: str) -> tuple[Any, Optional[str]]:
 
 
 def _cast_temporal(value: Any, attr_key: str) -> tuple[Any, Optional[str]]:
-    """Cast to a trimmed string, preserving whatever granularity the
-    source gave ("2026", "Q1 2026", "January 2026", full ISO dates)
-    without loss. The evaluation framework, not this module, is
-    responsible for parsing/comparing temporal values."""
+    """Cast to a trimmed string, keeping the given form and granularity.
+    Comparison is left to the evaluation."""
     if value is None:
         return None, None
     try:
@@ -82,9 +64,8 @@ def _cast_temporal(value: Any, attr_key: str) -> tuple[Any, Optional[str]]:
 
 
 def _cast_boolean(value: Any, attr_key: str) -> tuple[Any, Optional[str]]:
-    """Cast to bool. Accepts native bool, numeric 0/1, and common
-    string variants ("true"/"false", "yes"/"no", "y"/"n") case-
-    insensitively. Anything else is a cast_error."""
+    """Cast to bool. Accepts bool, the numbers 0 and 1, and the strings
+    true/false, yes/no, y/n and 1/0 (case-insensitive)."""
     if value is None:
         return None, None
     if isinstance(value, bool):
@@ -100,10 +81,8 @@ def _cast_boolean(value: Any, attr_key: str) -> tuple[Any, Optional[str]]:
     return value, f"Cannot cast {value!r} to bool"
 
 
-# Dispatch table -- one caster per AttributeType, checked against the
-# schema's declared attr_type rather than inferred from the value itself,
-# since inference would silently accept e.g. a numeric-looking string for
-# a categorical attribute.
+# One caster per declared attribute type. The type comes from the schema,
+# not from the value.
 _CASTERS = {
     AttributeType.NUMERICAL:   _cast_numerical,
     AttributeType.CATEGORICAL: _cast_categorical,
@@ -117,24 +96,19 @@ def cast_value(
     attr_type: AttributeType,
     attr_key: str,
 ) -> tuple[Any, Optional[str]]:
-    """
-    Cast a single value to the type its schema declares.
+    """Cast one value to its attribute type.
 
-    Parameters
-    ----------
-    value
-        The raw value to cast (from prefilled input or pipeline output).
-    attr_type
-        The attribute's declared AttributeType, used to select the caster.
-    attr_key
-        The attribute's key, used only for logging/error messages.
+    NumPy scalars are converted to Python values first. An UNKNOWN type
+    passes the value through with a warning.
 
-    Returns
-    -------
-    (cast_value, cast_error)
-        cast_error is None on success, a description of the failure
-        otherwise. On failure, cast_value equals the original raw value
-        -- callers must not treat a cast_error as data loss.
+    Args:
+        value: The raw value (prefilled or fused).
+        attr_type: The attribute's declared type.
+        attr_key: The attribute key, for log messages.
+
+    Returns:
+        (value, cast_error). cast_error is None on success. On failure,
+        the raw value is returned unchanged with the error message.
     """
     if isinstance(value, np.generic):   # np.bool_, np.float64, np.int64, ...
         value = value.item()

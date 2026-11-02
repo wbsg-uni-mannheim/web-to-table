@@ -1,7 +1,5 @@
 """
-models.py
-
-Pydantic models for Pipeline 2 (P2 Record-Oriented)
+Data model of P2 Record-Oriented.
 """
 
 from __future__ import annotations
@@ -18,12 +16,14 @@ from core.models import EntityMatchResult, ExtractionResult, SourceMeta
 # ---------------------------------------------------------------------------
 
 class EntityRecord(BaseModel):
-    """
-    Complete P2 output for one entity: stage provenance only. Fusion happens
-    in the Output Layer, not here — no fused_cells, and no top-level
-    prompt/retrieval_context since those are already stored per-stage
-    (entity_match.prompt, extraction.prompt) and retrieval context is
-    presented elsewhere.
+    """Everything P2 produced for one entity.
+
+    Holds the retrieval metadata, the entity-matching and extraction
+    results, and the token counts and cost summed over both calls.
+    target_attr_keys lists the entity's open attributes. extraction is an
+    empty result, with error set, when no source was retrieved or matching
+    dropped every source, so that no model call is made. It stays None if
+    retrieval failed or no attribute is open.
     """
     entity_name:      str
     target_attr_keys: List[str] = Field(default_factory=list)
@@ -45,8 +45,5 @@ class EntityRecord(BaseModel):
 
     @property
     def total_llm_cost_usd(self) -> float:
-        """Alias for llm_cost_usd, which the runner already accumulates
-        incrementally per stage — kept as a single source of truth rather
-        than re-summing stages here, which could drift from the runner's
-        accumulation if either changes independently."""
+        """Same as llm_cost_usd."""
         return self.llm_cost_usd

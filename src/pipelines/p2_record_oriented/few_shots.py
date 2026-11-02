@@ -1,8 +1,18 @@
 """
-few_shots.py
+Few-shot examples for the record-oriented extraction template, one per
+entity type.
 
-Type-conditional few-shot examples for P2's combined extraction + normalisation prompt.
-...
+P2 extracts all open attributes of an entity at once, so the example is
+chosen by entity type. Each shows three attributes:
+
+- city (Suez): an explicit conflict (Asia vs Africa), conversion to
+  millions, a single-source derivation (Suez vs Cairo population),
+- product (Galaxy A55): Ah to mAh, a value stated by one source only, a
+  single-source comparison with the predecessor,
+- athlete (Kaori Sakamoto): country name to IOC code, a birth-date
+  conflict, a derivation from the medal table.
+
+Also used by P3's entity-level turns.
 """
 
 from __future__ import annotations
@@ -127,6 +137,8 @@ _FALLBACK_ENTITY_TYPE = "athlete"
 
 
 def get_few_shot_entity(entity_type: str) -> str:
+    """Return the example for an entity type (case-insensitive). Any other
+    type gets the athlete example."""
     return _FEW_SHOT_EXAMPLES.get(
         entity_type.strip().lower(),
         _FEW_SHOT_EXAMPLES[_FALLBACK_ENTITY_TYPE],

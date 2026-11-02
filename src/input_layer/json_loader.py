@@ -1,10 +1,11 @@
 """
-Native JSON input format for the Input Layer.
+JSON loader of the Input Layer.
 
-The JSON format is the recommended format for any caller that needs
-full attribute metadata (type, unit, description) in a single
-self-contained file or string.
-
+A table is described by two JSON files: a schema file ({"schema": [...]},
+one per dataset) and a table file that lists the entities, each with a
+'values' dict under Type II input. The loader merges the two into the flat
+dict that normalize() expects. A single file with an inline "schema" is
+accepted as well.
 """
 
 from __future__ import annotations
@@ -20,15 +21,18 @@ from .validators import InputValidationError
 
 logger = logging.getLogger(__name__)
 
-# Explicit alias name avoids shadowing os.PathLike.
+# Path to a JSON file.
 JsonSource = Union[str, Path]
 
 
 def _parse_raw(text: str, label: str) -> Dict[str, Any]:
-    """
-    Parse a JSON string and return the top-level dict.
-    Raises InputValidationError on syntax errors or wrong root type.
-    `label` is used in error messages (e.g. a filename or "<string>").
+    """Parse JSON text and return its top-level object.
+
+    label names the source in error messages (a file name or "<string>").
+
+    Raises:
+        InputValidationError: If the JSON is invalid or its root is not an
+            object.
     """
     try:
         raw = json.loads(text)
@@ -51,7 +55,8 @@ def _apply_overrides(
     table_title: str,
     entity_type: str,
 ) -> None:
-    """Mutate raw in-place: caller-supplied overrides win over file values."""
+    """Overwrite table_title and entity_type in raw (in place) with the
+    arguments that are non-empty."""
     if table_title:
         raw["table_title"] = table_title
     if entity_type:
@@ -64,24 +69,20 @@ def from_json_string(
     table_title: str = "",
     entity_type: str = "",
 ) -> TableSpec:
-    """
-    Load a TableSpec from a JSON string.
+    """Load a TableSpec from a JSON string with an inline "schema".
 
-    Useful when JSON is already in memory — e.g. an API response,
-    a pipeline checkpoint, or a test fixture — without writing to disk.
+    Useful when the JSON is already in memory, e.g. in tests.
 
-    Parameters
-    ----------
-    text:
-        Raw JSON string (Type I or Type II format).
-    table_title:
-        Overrides the JSON's "table_title" field when non-empty.
-    entity_type:
-        Overrides the JSON's "entity_type" field when non-empty.
+    Args:
+        text: JSON text in the flat shape (Type I or Type II).
+        table_title: Overrides the JSON's "table_title" if non-empty.
+        entity_type: Overrides the JSON's "entity_type" if non-empty.
 
-    Returns
-    -------
-    Fully validated TableSpec.
+    Returns:
+        The validated TableSpec.
+
+    Raises:
+        InputValidationError: If the JSON is invalid or fails validation.
     """
     raw = _parse_raw(text, label="<string>")
     _apply_overrides(raw, table_title, entity_type)
@@ -92,14 +93,18 @@ def from_json_string(
     )
     return spec
 
+
 def _merge_schema_and_entities(
     schema_raw: Dict[str, Any],
     entities_raw: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """
-    Merge a standalone schema.json dict into an entities-only dict,
-    producing the flat shape normalize() expects. entities_raw's own
-    table_title/entity_type win if present.
+    """Merge a schema file into a table file.
+
+    The table file's own table_title and entity_type take precedence over
+    the schema file's. The schema always comes from the schema file.
+
+    Raises:
+        InputValidationError: If the schema file has no "schema" field.
     """
     merged = dict(entities_raw)
     merged.setdefault("table_title", schema_raw.get("table_title", ""))
@@ -121,14 +126,22 @@ def from_json_file(
     table_title: str = "",
     entity_type: str = "",
 ) -> TableSpec:
-    """
-    Load a TableSpec from a JSON file.
+    """Load a TableSpec from a table file and, optionally, a schema file.
 
-    If `schema_source` is given, `source` is treated as an entities-only
-    file — flat shape, Type I or Type II alike, the only difference being
-    whether each entity carries a "values" dict — and is merged with the
-    schema file before normalization. If `schema_source` is omitted,
-    `source` must be a self-contained file with an inline "schema".
+    Args:
+        source: The table file (Type I or Type II). Without schema_source,
+            it must contain an inline "schema".
+        schema_source: The dataset's schema file, merged into the table
+            file before normalisation.
+        table_title: Overrides the file's "table_title" if non-empty.
+        entity_type: Overrides the file's "entity_type" if non-empty.
+
+    Returns:
+        The validated TableSpec.
+
+    Raises:
+        InputValidationError: If a file is missing, the JSON is invalid, or
+            the input fails validation.
     """
     path = Path(source)
     if not path.exists():

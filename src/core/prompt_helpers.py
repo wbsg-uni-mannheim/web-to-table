@@ -1,13 +1,10 @@
 """
-core/prompt_helpers.py
+Prompt building blocks shared by the language-model stages.
 
-Shared prompt-building helpers, used by every pipeline (P1/P2, and P3's
-entity-level turns) — not P2-specific. LLM plumbing (build_llm, retry,
-token counting, cost estimation, structured-output fallback) lives in
-core/llm.py, and source-context parsing (split_sources, filter_context,
-build_source_index) lives in core/source_context.py, since all three are
-identical logic needed by every pipeline; kept in a pipeline's own module
-it would either duplicate or force pipeline-to-pipeline imports.
+Entity matching and both extraction templates begin with the same prefix
+(SHARED_PREFIX_TEMPLATE: entity, known values, retrieved sources). Matching
+writes this prefix to the provider's input cache, and extraction reads it
+when its context is unchanged. Query generation does not use the prefix.
 """
 
 from __future__ import annotations
@@ -31,7 +28,9 @@ Type: {entity_type}
 """
 
 def build_cached_messages(prefix: str, suffix: str, *, breakpoint: bool) -> list:
-    """Prefix block gets the cache breakpoint; suffix (task) is never cached."""
+    """Build one user message from the shared prefix and the stage-specific
+    suffix. If breakpoint is True, the prefix part carries an explicit
+    cache breakpoint. The suffix is never cached."""
     prefix_block = {"type": "text", "text": prefix}
     if breakpoint:
         prefix_block["prompt_cache_breakpoint"] = {"mode": "explicit"}
@@ -39,6 +38,8 @@ def build_cached_messages(prefix: str, suffix: str, *, breakpoint: bool) -> list
 
 
 def build_schema_block(attributes: List[AttributeSchema]) -> str:
+    """List attributes as "- <name> (key: ..., type: ...[, unit: ...])",
+    each followed by its indented description."""
     lines: List[str] = []
     for attr in attributes:
         header = f"- {attr.name} (key: {attr.key}, type: {attr.attr_type.value}"
@@ -52,10 +53,12 @@ def build_schema_block(attributes: List[AttributeSchema]) -> str:
 
 
 def build_prefilled_block(entity: Entity, attr_key_map: Dict[str, AttributeSchema]) -> str:
-    """Skip confirmed-null cells (value is None) — nothing to show the LLM.
-    This is distinct from Entity.is_prefilled()/TableSpec._is_missing(),
-    which check cell existence, not whether the cell holds a displayable
-    value."""
+    """List the entity's known values as "  <name>: <value>".
+
+    Confirmed absences (value=None) are skipped, since there is no value to
+    show. A key missing from attr_key_map is labelled with the raw key.
+    Returns "  (none)" if no value is shown.
+    """
     lines: List[str] = []
     for key, cell in entity.prefilled_values.items():
         if cell.value is None:

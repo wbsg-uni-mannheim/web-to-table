@@ -1,10 +1,21 @@
 """
-core/entity_match.py
+Entity matching: removes retrieved sources about a different entity
+before extraction.
 
-Pipeline-agnostic: matching a source against a target entity doesn't
-depend on how many attributes get extracted afterward, so this is shared
-as-is by P1, P2, and P3's entity-level turns — not owned by any one
-pipeline.
+A search engine returns pages that are relevant to a query, not
+necessarily about the intended entity (e.g. Berlin, New Hampshire, for
+Berlin, Germany). Each source is labelled against the target entity:
+
+- "match": refers to the target, also partially or by alias,
+- "conflict": positively identifies a different entity,
+- "no_signal": does not mention the target.
+
+Only a conflict removes a source, since keeping a page that does not
+mention the entity is cheap, while discarding a relevant page is
+expensive. A conflict below the confidence threshold is downgraded to
+no_signal. In query-aware mode (cell searches: P1 and P3 cell turns), a
+source also counts as a match if it is needed to answer the query. Used by
+P1, P2 and both P3 turn types.
 """
 
 from __future__ import annotations
@@ -26,28 +37,21 @@ from core.llm import (
     MAX_TOKENS,
     supports_explicit_cache,
 )
-from core.source_context import filter_context, split_sources  # re-exported for callers
+from core.source_context import filter_context, split_sources  # importable from here as well
 from core.models import EntityMatchResult, SourceMatch, SourceMeta
 from core.prompt_helpers import build_prefilled_block, SHARED_PREFIX_TEMPLATE, build_cached_messages
 
 load_dotenv()
 logger = logging.getLogger(__name__)
 
-DEFAULT_MATCH_THRESHOLD = 0.6   # conservative: uncertain conflicts are dropped
+# A conflict below this confidence is downgraded to no_signal, so the
+# source is kept.
+DEFAULT_MATCH_THRESHOLD = 0.6
 
-# Shared prefix (entity + prefilled values + sources) is placed first,
-# with wording identical to extraction.py's template, so OpenAI's
-# prefix-based prompt caching can hit across the entity_match ->
-# extraction handoff for the same entity — not just within repeated
-# calls to this chain. Role-specific instructions/schema go after the
-# divergence point, since anything after the first differing token gets
-# no cache benefit either way.
-#
-# CAVEAT: this only caches if `context` here is byte-identical to what
-# ExtractionChain.run() receives for the same entity. If your runner
-# filters context (e.g. via filter_context()) before calling extraction
-# but passes the unfiltered context here, the prefixes diverge and the
-# cache never hits.
+# Task suffix. The prompt is SHARED_PREFIX_TEMPLATE (entity, known values,
+# sources) followed by this suffix. Matching writes the prefix to the input
+# cache, and extraction reads it only if it receives the byte-identical
+# context string, i.e. when matching removed no source.
 _PROMPT_TEMPLATE = """\
 
 {query_context_block}
@@ -76,6 +80,8 @@ Return ONLY JSON (no markdown fences, no commentary):
 """
 
 
+# Model output schemas. They carry no docstrings on purpose: a docstring
+# becomes the schema description sent to the model with structured output.
 class _MatchOut(BaseModel):
     source_index:    int
     match_status:    str  # "match" | "conflict" | "no_signal"
@@ -88,17 +94,19 @@ class _EntityMatchOut(BaseModel):
 
 
 class EntityMatchChain:
-    """
-    Scores each retrieved source document against the target entity, using
-    the FULL source text so identifying markers anywhere in the page can be
-    found. Sources classified "conflict" are dropped; "match" and "no_signal"
-    both pass through to extraction.
+    """Labels each retrieved source against the target entity in one call.
 
-    match_threshold gates trust in the LLM's own "conflict" calls: a
-    "conflict" reported below threshold confidence is downgraded to
-    "no_signal" rather than trusted outright, since a low-confidence
-    conflict claim is exactly the case where wrongly dropping a genuinely
-    matching source is worse than keeping an ambiguous one.
+    Args:
+        provider: "openai" or "openrouter".
+        api_key: Provider API key (falls back to the environment).
+        model: Model name (falls back to the provider default).
+        max_tokens: Maximum output tokens.
+        match_threshold: A conflict below this confidence is downgraded to
+            no_signal.
+        prompt_cache_key: OpenAI prompt-cache routing key.
+
+    The shared prefix always carries a cache breakpoint when the model
+    supports explicit caching, so that extraction can read it.
     """
 
     def __init__(
@@ -131,13 +139,27 @@ class EntityMatchChain:
         context: str,
         all_attrs: List[AttributeSchema],
         source_index: Dict[int, SourceMeta],
-        query: Optional[str] = None,   # NEW
+        query: Optional[str] = None,
     ) -> EntityMatchResult:
-        """
-        Label each source in context as match / conflict / no_signal against
-        the target entity. source_index (built once per entity via
-        core.source_context.build_source_index) supplies source_url —
-        the LLM is never asked to reproduce URLs.
+        """Label every source in context as match, conflict or no_signal.
+
+        Args:
+            entity: The target entity.
+            entity_type: Entity type shown in the prompt ("unknown" if empty).
+            context: Formatted [Source N] blocks.
+            all_attrs: All schema attributes, used to label known values.
+            source_index: {source_number: SourceMeta} for the same context,
+                from build_source_index(). Supplies source_url.
+            query: The search query, for query-aware mode (cell searches).
+                None for entity searches.
+
+        Returns:
+            One SourceMatch per entry of source_index, sorted by number.
+            Confidence is clamped to [0, 1]. An invalid status or a conflict
+            below the threshold becomes no_signal. Indices the model
+            invented or repeated are dropped (first kept). Sources the model
+            omitted are added as no_signal with confidence 0.0. On failure,
+            returns a result with error set and no decisions. Never raises.
         """
         attr_key_map  = {a.key: a for a in all_attrs}
         prefilled_block = build_prefilled_block(entity, attr_key_map)
@@ -164,10 +186,10 @@ class EntityMatchChain:
             "prefilled_block": prefilled_block,
             "context":         context,
             "query_context_block":    query_context_block,
-            "query_line":             query_line,               # NEW
-            "query_conflict_clause":  query_conflict_clause,    # NEW
-            "query_match_clause":     query_match_clause,        # NEW
-            "query_no_signal_clause": query_no_signal_clause,    # NEW
+            "query_line":             query_line,
+            "query_conflict_clause":  query_conflict_clause,
+            "query_match_clause":     query_match_clause,
+            "query_no_signal_clause": query_no_signal_clause,
         }
         prefix       = SHARED_PREFIX_TEMPLATE.format(**prompt_vars)
         suffix       = self._suffix.format(**prompt_vars)
@@ -175,7 +197,7 @@ class EntityMatchChain:
         prompt_text  = prefix + suffix
         handler        = TokenCountHandler()
         if self.provider == "openai":
-            structured_llm = self._llm.with_structured_output(_EntityMatchOut, method="json_mode") #function_calling
+            structured_llm = self._llm.with_structured_output(_EntityMatchOut, method="json_mode")
         else:
             structured_llm = self._llm.with_structured_output(_EntityMatchOut)
 

@@ -1,34 +1,19 @@
 """
-source_reputation.py
+Domain reputation scores from the OpenPageRank API.
 
-Domain-level source reputation scoring via the OpenPageRank API.
+The score is a proxy for reputation, not a claim of correctness. It is a
+property of a domain, so this module knows nothing about queries, entities
+or attributes. OpenPageRank's 0-10 score is divided by ten to give a value
+in [0, 1].
 
-This module answers a single question -- "how reputable is this domain?"
--- as a value in [0, 1], or None when no signal is available. It knows
-nothing about queries, entities, or attributes: reputation is a property
-of a domain, not of a retrieval.
-
-Design notes
-------------
-- Cached at domain granularity, in its own store, separate from
-  RetrievalCache (which is keyed on query + retrieval config). A domain's
-  reputation doesn't change per query, so it is fetched once and reused
-  across every entity, attribute, and pipeline that ever surfaces that
-  domain. Default TTL is 30 days, matching OpenPageRank's monthly
-  refresh cadence.
-- Missing data is never treated as evidence of low quality. A domain
-  OpenPageRank has no record for gets score=None, not 0.0 -- the same
-  null-over-forced-value principle used elsewhere in this project (e.g.
-  extraction: "if no source provides the relevant information, output
-  null instead of forcing a value"). Forcing unscored domains to 0 would
-  systematically penalise small/authoritative tail sources (e.g. a city's
-  own municipal site) purely for being under-indexed, which is exactly
-  the wrong bias for a benchmark that deliberately includes tail entities.
-- Never raises and never blocks retrieval. A failed or rate-limited API
-  call degrades to None for the affected domains and is NOT cached, so a
-  later run will retry it. A domain OpenPageRank explicitly reports as
-  unindexed (found=false) IS cached, since that's a real answer, not a
-  transient failure.
+- A domain OpenPageRank does not know gets None, not 0.0, since many
+  legitimate sources of rare entities are poorly linked or not crawled.
+  Unknown does not mean unreliable.
+- Scores are cached per domain in their own store, separate from the
+  retrieval cache, and kept forever by default for reproducibility.
+- Lookups never raise and never block retrieval. A failed or rate-limited
+  lookup returns None and is not cached, so a later run retries it. A
+  domain reported as unindexed (found=false) is a real answer and is cached.
 """
 
 from __future__ import annotations
@@ -47,18 +32,15 @@ logger = logging.getLogger(__name__)
 
 _OPR_BASE_URL = "https://openpagerank.keywordseverywhere.com"
 _OPR_BATCH_LIMIT = 100                  # domains per bulk request (OpenPageRank's limit)
-# _DEFAULT_TTL_SECONDS = 30 * 24 * 3600   # 30 days ~ OpenPageRank's monthly refresh cadence
 
 
 def _hostname(url: str) -> Optional[str]:
-    """
-    Extract a cache-friendly hostname from a URL, e.g.
-    "https://www.nytimes.com/2026/..." -> "nytimes.com".
+    """Return the lowercased host of a URL with a leading "www." stripped,
+    e.g. "https://www.nytimes.com/..." -> "nytimes.com". None if the URL
+    has no host.
 
-    Strips a leading "www." purely for our own cache-hit consistency;
-    OpenPageRank reduces to the registered domain server-side regardless,
-    so this only avoids caching "nytimes.com" and "www.nytimes.com" as
-    two separate entries on our side.
+    Stripping "www." only keeps the cache from storing both forms.
+    OpenPageRank reduces hosts to the registered domain itself.
     """
     try:
         host = urlparse(url).hostname
@@ -75,13 +57,11 @@ def _hostname(url: str) -> Optional[str]:
 # ---------------------------------------------------------------------------
 
 class ReputationStore:
-    """
-    Flat JSON disk cache: {domain: {"score": float|None, "fetched_at": float}}.
+    """Domain cache in one JSON file:
+    {domain: {"score": float | None, "fetched_at": float}}.
 
-    Domain counts for this project are small (a few hundred to low
-    thousands across all three datasets), so the whole store is kept in
-    memory and rewritten atomically after every update, rather than one
-    file per domain the way RetrievalCache works.
+    The whole store is held in memory and rewritten atomically after every
+    update, since a run sees at most a few thousand domains.
     """
 
     def __init__(self, path: str | Path) -> None:
@@ -90,6 +70,7 @@ class ReputationStore:
         self._data: Dict[str, dict] = self._load()
 
     def _load(self) -> Dict[str, dict]:
+        """Load the store, or start empty if the file is missing or unreadable."""
         if not self._path.exists():
             return {}
         try:
@@ -99,6 +80,7 @@ class ReputationStore:
             return {}
 
     def _save(self) -> None:
+        """Write the store through a temporary file and an atomic replace."""
         tmp = self._path.with_suffix(".tmp")
         try:
             tmp.write_text(json.dumps(self._data, indent=2), encoding="utf-8")
@@ -107,6 +89,8 @@ class ReputationStore:
             logger.warning("Reputation cache write failed: %s", e)
 
     def get(self, domain: str, ttl_seconds: Optional[int]) -> Optional[dict]:
+        """Return the cached entry, or None if absent or older than
+        ttl_seconds (None = never stale)."""
         entry = self._data.get(domain)
         if entry is None:
             return None
@@ -115,6 +99,7 @@ class ReputationStore:
         return entry
 
     def set(self, domain: str, score: Optional[float]) -> None:
+        """Store a score (None for an unindexed domain) and save."""
         self._data[domain] = {"score": score, "fetched_at": time.time()}
         self._save()
 
@@ -124,19 +109,19 @@ class ReputationStore:
 # ---------------------------------------------------------------------------
 
 class ReputationScorer:
-    """
-    Thin client for OpenPageRank's bulk domain-score endpoint.
+    """Client for OpenPageRank's bulk domain endpoint.
 
-    Parameters
-    ----------
-    api_key:
-        OpenPageRank API key. Falls back to the OPR_API_KEY environment
-        variable.
-    cache_path:
-        Path to the domain-level disk cache. Pass None to disable caching
-        (not recommended -- every call would re-spend API quota).
-    ttl_seconds:
-        How long a cached score is trusted before being refetched.
+    Args:
+        api_key: OpenPageRank API key. Falls back to the OPR_API_KEY
+            environment variable.
+        cache_path: Path of the domain cache. None disables caching, so
+            every call spends API quota again.
+        ttl_seconds: How long a cached score is trusted. None (default)
+            keeps it forever, for reproducibility.
+        timeout_s: HTTP timeout per bulk request.
+
+    Raises:
+        ValueError: If no API key is given or set.
     """
 
     def __init__(
@@ -162,12 +147,11 @@ class ReputationScorer:
     # ------------------------------------------------------------------
 
     def score_urls(self, urls: List[str]) -> Dict[str, Optional[float]]:
-        """
-        Score a list of result URLs.
+        """Score a list of result URLs.
 
-        Returns {url: score_or_None}, one entry per input URL (URLs on
-        the same domain all get that domain's score), so callers can zip
-        this straight back onto the SearchResults they came from.
+        Returns {url: score or None} with one entry per input URL. URLs on
+        the same domain share that domain's score. Domains are deduplicated
+        and looked up in bulk requests of up to 100.
         """
         url_to_domain: Dict[str, Optional[str]] = {u: _hostname(u) for u in urls}
         domains = sorted({d for d in url_to_domain.values() if d})
@@ -179,6 +163,8 @@ class ReputationScorer:
     # ------------------------------------------------------------------
 
     def _score_domains(self, domains: List[str]) -> Dict[str, Optional[float]]:
+        """Score domains from the cache first, then in bulk requests for the
+        rest. Only answered lookups are cached."""
         result: Dict[str, Optional[float]] = {}
         to_fetch: List[str] = []
 
@@ -204,11 +190,13 @@ class ReputationScorer:
         return result
 
     def _fetch_batch(self, domains: List[str]) -> Dict[str, Optional[float]]:
-        """
-        Returns {domain: score_or_None} for domains OpenPageRank actually
-        answered about. A domain absent from this dict (vs. present with
-        score=None) is what distinguishes a transient failure from a real
-        "unindexed" answer -- callers check dict membership, not a flag.
+        """Request one bulk lookup.
+
+        Returns {domain: score or None} for the domains OpenPageRank
+        answered. A domain present with None is unindexed (a real answer).
+        A domain missing from the dict was not answered (a transient
+        failure). Subdomains listed under "hosts" get the registered
+        domain's score. Returns {} if the request fails.
         """
         if not domains:
             return {}
@@ -239,10 +227,9 @@ class ReputationScorer:
             except (TypeError, ValueError):
                 continue  # transient miss, not cached
             out[domain] = score
-            # API reduces subdomains to the registered domain and lists the
-            # original hosts under "hosts" -- key each host by the DOMAIN score
-            # (domain-level reputation by design; host scores penalize small
-            # subdomains).
+            # The API reduces subdomains to the registered domain and lists
+            # the original hosts under "hosts". Each host gets the domain
+            # score, since reputation is domain-level by design.
             for h in r.get("hosts") or []:
                 host = (h.get("host") or "").lower()
                 if host.startswith("www."):

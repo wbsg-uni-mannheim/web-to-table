@@ -1,13 +1,19 @@
 """
-core/extraction.py
+Extraction: one call that extracts and normalises candidate values from
+the matched sources of one entity.
 
-Pipeline-agnostic combined extraction + semantic normalisation. Shared as
-a single implementation by P1 (per-cell, cross-source reasoning allowed)
-and P2 (per-record, no cross-source reasoning per record's design), and
-reusable by P3 for both its entity-level and cell-level turns — call/retry/
-stamping logic is identical across all of them; only prompt_template and
-few_shot differ, and both are supplied by the caller rather than
-hardcoded here. Pipeline ends here — fusion happens in the Output Layer.
+Each candidate records source number, value (normalised to the target
+unit and format), unit, timestamp and rationale. Values must be evidenced
+by the sources, and derivation is allowed only when it is deterministic.
+Two templates share the same rules and differ in scope and derivation:
+
+- CELL_ORIENTED_TEMPLATE (P1, P3 cell turns): one attribute. Facts may be
+  combined across sources on the same basis.
+- RECORD_ORIENTED_TEMPLATE (P2, P3 entity turns): all open attributes.
+  Derivation only within one source.
+
+The caller supplies the template and the few-shot example. The pipelines
+end with these candidates, and fusion happens in the Output Layer.
 """
 
 from __future__ import annotations
@@ -35,23 +41,13 @@ from core.prompt_helpers import build_prefilled_block, build_schema_block, SHARE
 load_dotenv()
 logger = logging.getLogger(__name__)
 
-# Note: no confidence-threshold constant here — fusion (Output Layer) is
-# deterministic and not LLM-gated. Confidence thresholding belongs there,
-# not this stage.
-
-# Shared prefix (entity + prefilled values + sources) is placed first,
-# with wording identical to entity_match.py's template, so OpenAI's
-# prefix-based prompt caching can hit across the entity_match ->
-# extraction handoff for the same entity, instead of only within repeated
-# calls to this chain. Role-specific instructions/schema/few-shot go
-# after the divergence point.
+# Both templates are task suffixes that follow SHARED_PREFIX_TEMPLATE
+# (entity, known values, sources). The prefix is read from the input cache
+# only if the context is byte-identical to the one entity matching
+# received, i.e. when matching removed no source.
 #
-# CAVEAT: this only caches if `context` here is byte-identical to what
-# EntityMatchChain.run() received for the same entity — see that file's
-# note on filter_context().
-#
-# P2: extract all target_attrs from full record context, no cross-source
-# reasoning — each attribute is grounded in a single source at a time.
+# Record-oriented (P2, P3 entity turns): all target attributes, each
+# candidate grounded in a single source.
 RECORD_ORIENTED_TEMPLATE = """\
 
 ---
@@ -100,12 +96,9 @@ Include every attribute key even if its candidate list is empty ([]).
 {schema_block}
 """
 
-# P1: extract one attribute, cross-source reasoning across all provided
-# sources allowed — a value may be resolved by comparing/reconciling
-# multiple sources for that single attribute. Keeps the same shared
-# prefix as RECORD_ORIENTED_TEMPLATE (## Entity / ## Known/prefilled
-# values / ## Retrieved sources, byte-identical wording) so
-# entity_match -> extraction caching still hits for P1.
+# Cell-oriented (P1, P3 cell turns): one attribute. A derivation may
+# combine facts from several sources on the same basis, citing the highest
+# source number and listing the others in the rationale.
 CELL_ORIENTED_TEMPLATE = """\
 
 ---
@@ -155,6 +148,9 @@ The "attributes" object must contain exactly one key: the target attribute below
 """
 
 
+# Model output schemas. They carry no docstrings on purpose: a docstring
+# becomes the schema description sent to the model with structured output.
+# _CandidateOut coerces unit and timestamp to str and a null rationale to "".
 class _CandidateOut(BaseModel):
     source_index: int
     value:        Any
@@ -178,19 +174,16 @@ class _ExtractionOut(BaseModel):
 
 
 class ExtractionChain:
-    """
-    One LLM call that extracts AND semantically normalises all candidate
-    values for one entity from entity-matched (pre-filtered) web sources.
+    """Extracts and normalises candidate values for one entity in one call.
 
-    Expects context to already be filtered via core.source_context.filter_context().
-    source_matches (from the same EntityMatchResult) is required to stamp
-    match_status onto each resulting CandidateValue for downstream fusion.
-    source_index supplies source_url and reputation_score post-hoc — the
-    LLM is never asked to reproduce either.
-
-    prompt_template selects the instruction text (RECORD_ORIENTED_TEMPLATE
-    by default, or CELL_ORIENTED_TEMPLATE / a caller-supplied template for
-    P1/P3); run()'s call/retry/stamping logic is identical regardless.
+    Args:
+        provider: "openai" or "openrouter".
+        api_key: Provider API key (falls back to the environment).
+        model: Model name (falls back to the provider default).
+        max_tokens: Maximum output tokens.
+        prompt_cache_key: OpenAI prompt-cache routing key.
+        prompt_template: Task suffix. RECORD_ORIENTED_TEMPLATE by default,
+            CELL_ORIENTED_TEMPLATE for cell calls.
     """
 
     def __init__(
@@ -225,15 +218,32 @@ class ExtractionChain:
         call_id: str,
         reuse_cached_prefix: bool = False,
     ) -> ExtractionResult:
-        """
-        Extract and normalise candidates for all target attributes. Empty
-        candidates mean the sources didn't mention that attribute (a
-        retrieval gap), not an entity mismatch.
+        """Extract candidates for the target attributes from context.
 
-        few_shot is supplied by the caller (P1's few_shots.get_few_shot()
-        is per-attribute-type; P2's is per-entity-type) — this stage never
-        selects its own examples, so it stays reusable across pipelines
-        with different few-shot granularities.
+        Args:
+            entity: The target entity.
+            target_attrs: The attributes to extract.
+            all_attrs: All schema attributes, used to label known values.
+            context: Matched [Source N] blocks. Pass the original string
+                when matching removed no source, to keep the cached prefix.
+            entity_type: Entity type shown in the prompt ("unknown" if empty).
+            source_matches: Entity-matching decisions for the same sources.
+                Supply match_status and identify conflict sources.
+            source_index: {source_number: SourceMeta}. Supplies source_url
+                and reputation_score.
+            few_shot: Example chosen by the caller (by attribute type for
+                cell calls, by entity type for record calls).
+            call_id: Stamped on every candidate as source_call_id.
+            reuse_cached_prefix: If True and the model supports explicit
+                caching, the prefix carries a cache breakpoint to read the
+                prefix written by entity matching.
+
+        Returns:
+            {attr_key: candidates} with every target key present. Empty
+            context gives empty lists with no model call. Unrequested keys,
+            candidates citing an unknown source number and candidates
+            citing a conflict source are dropped. On failure, returns a
+            result with error set and no candidates. Never raises.
         """
         if not context.strip():
             logger.info("Extraction %r | no matched sources — returning empty candidates", entity.name)
@@ -259,7 +269,7 @@ class ExtractionChain:
         handler      = TokenCountHandler()
 
         if self.provider == "openai":
-            structured_llm = self._llm.with_structured_output(_ExtractionOut, method="json_mode") #function_calling
+            structured_llm = self._llm.with_structured_output(_ExtractionOut, method="json_mode")
         else:
             structured_llm = self._llm.with_structured_output(_ExtractionOut)
 
@@ -317,7 +327,7 @@ class ExtractionChain:
             attributes[attr_key] = [
                 CandidateValue(
                     source_index=c.source_index,
-                    source_call_id=call_id,     # <-- add
+                    source_call_id=call_id,
                     source_url=(source_index.get(c.source_index).url if c.source_index in source_index else None),
                     value=c.value,
                     unit=c.unit,

@@ -1,37 +1,29 @@
 """
-Stage Attribution (Web-to-Table, section 6.3.1).
+Stage attribution: the last checkpoint each failing cell passed before its
+evidence ran out.
 
-For every failing cell (wrong value, missing value that GT says should
-exist, or a hallucinated value where GT is null), identify the last
-checkpoint at which evidence was known-good: retrieval / entity matching /
-extraction / fusion. This is a checkpoint map, not a causal attribution --
-a checkpoint can fail on its own, or inherit an already-corrupted input
-from the one before it, and telling the two apart requires reading source
-content, which is section 6.3.2's manual work, not this module's.
+A failing cell is a GT-covered, non-prefilled cell that is an incorrect
+fill, an incorrect null or a hallucination. Decision order (first match
+wins):
 
-Decision order (first match wins) walks the pipeline forward and stops at
-the first point where evidence is missing or never became usable:
-  1. cell.null_reason flags a fusion contract violation (assembler.py's own
-     bug signal, distinct from ordinary "no consensus") -> fusion_failure.
-  2. No retrieval evidence at all for the entity/attribute -> retrieval_failure.
-     Expected to be rare -- Exa's top-5 nearly always returns *something*,
-     relevant or not -- so this bucket means evidence never entered the
-     funnel, not "the right source wasn't among the five."
-  3. Sources were retrieved, but none matched the target entity
-     -> matching_failure. Evidence entered the funnel and was rejected
-     before reaching extraction.
-  4. A source matched, but extraction produced zero candidates
-     -> extraction_failure. Evidence reached extraction and never became
-     a candidate.
-  5. at least one candidate existed and one matched GT, but the final cell 
-     is still wrong → fusion_failure; candidates existed but none matched 
-     GT → extraction_failure. Deliberate catch-all: a
-     candidate surviving to this point could still be wrong for several
-     distinct reasons (never had the correct value at all, correct value
-     present but not selected, resolver misapplied a correct consensus) --
-     6.3.2 decomposes this bucket by reading candidates against GT.
-  If a required trace file/field isn't available to decide, the cell is
-  "unattributed" -- a trace anomaly, not a finding.
+1. Null reason "fusion_contract_violation": fusion_failure.
+2. The cell has candidates, which prove that retrieval and matching
+   passed:
+   - gold-null reference (hallucination): extraction_failure,
+   - a candidate matches the reference: fusion_failure (a correct value
+     reached fusion but was not chosen),
+   - otherwise: extraction_failure.
+3. No candidates:
+   - retrieval.json missing: unattributed,
+   - no relevant search returned a source: retrieval_failure,
+   - calls.json missing or no matching call for the attribute:
+     unattributed,
+   - matching dropped every source: matching_failure (an errored matching
+     call counts as passed),
+   - otherwise: extraction_failure.
+
+This is a map of checkpoints, not of causes, since a checkpoint can inherit
+a corrupted input. The causes are read by hand.
 """
 
 from __future__ import annotations
@@ -47,6 +39,7 @@ from .reader import RunArtifact, non_prefilled_cells
 from core.models import RetrievalCallMeta
 from output_layer.trace import CellReport
 
+# Failure checkpoints, in pipeline order.
 STAGES = ("retrieval_failure", "matching_failure", "extraction_failure", "fusion_failure", "unattributed")
 
 
@@ -56,14 +49,12 @@ def _has_sources(calls: List[RetrievalCallMeta]) -> bool:
 
 
 def _retrieval_had_evidence(run: RunArtifact, cell: CellReport) -> Optional[bool]:
-    """True/False if retrieval.json is available and tells us whether any
-    source was retrieved for this cell's entity/attribute. None if
-    retrieval.json is missing entirely.
+    """Whether any relevant search returned a source for the cell. None if
+    retrieval.json is missing.
 
-    A RetrievalCallMeta with attr_key == cell.attr_key is a per-cell call
-    (P1, or P3's cell-level turns). attr_key is None on entity-level calls
-    (P2, or P3's entity-level turns), which cover every attribute for that
-    entity by definition, so those count as relevant too.
+    Relevant are the cell searches for this attribute (P1, P3 cell turns)
+    and the entity searches (attr_key None: P2, P3 entity turns). An
+    entity without any search counts as no source.
     """
     retrieval = run.retrieval()
     if retrieval is None:
@@ -76,6 +67,10 @@ def _retrieval_had_evidence(run: RunArtifact, cell: CellReport) -> Optional[bool
 
 
 def _entity_matched(run: RunArtifact, cell: CellReport) -> Optional[bool]:
+    """Whether any entity-matching call covering the attribute kept a
+    source. A call that errored counts as passed, since the pipeline then
+    uses the full context. None if calls.json is missing or no matching
+    call covers the attribute."""
     calls = run.calls()
     if calls is None:
         return None
@@ -97,6 +92,8 @@ def attribute_failure(
     fusion_resolver: Optional[str] = None,
     match_config: Optional[MatchConfig] = None,
 ) -> str:
+    """Return the checkpoint of a failing cell (one of STAGES). See the
+    module docstring for the decision order."""
     if cell.null_reason and "fusion_contract_violation" in cell.null_reason:
         return "fusion_failure"
     if cell.candidates:  # candidates prove retrieval + matching passed
@@ -127,9 +124,8 @@ def attribute_failure(
 def _is_failing_cell(
     cell: CellReport, gt_value, has_gt: bool, attr_type: str, fusion_resolver, match_config: MatchConfig
 ) -> bool:
-    """A cell counts as a failure iff it's neither a correct fill nor a
-    correct null. Cells with no GT coverage are excluded -- nothing to
-    judge them against."""
+    """True for an incorrect fill, an incorrect null or a hallucination.
+    Cells without a reference are never failing."""
     if not has_gt:
         return False
     if gt_value is None:
@@ -144,8 +140,7 @@ def _is_failing_cell(
 
 @dataclass
 class StageAttributionResult:
-    """Per-run failure counts by checkpoint, plus the total failing-cell
-    count the percentages are computed against."""
+    """Failing cells of one run, counted by checkpoint."""
 
     dataset: str
     pipeline: str
@@ -153,7 +148,7 @@ class StageAttributionResult:
     total_failures: int
 
     def to_row(self) -> dict:
-        """Flat dict: raw count and share of total_failures per checkpoint."""
+        """Flat row: count and share of total_failures per checkpoint."""
         row = {"dataset": self.dataset, "pipeline": self.pipeline, "total_failures": self.total_failures}
         for stage in STAGES:
             n = self.counts.get(stage, 0)
@@ -169,8 +164,8 @@ def compute_stage_attribution(
     *,
     match_config: Optional[MatchConfig] = None,
 ) -> StageAttributionResult:
-    """Attributes every failing, non-prefilled, GT-covered cell in `run` to
-    a checkpoint and returns the aggregate counts."""
+    """Assign every failing non-prefilled cell of a run to a checkpoint and
+    count them."""
     match_config = match_config or MatchConfig()
     counts: Counter = Counter()
     total = 0
@@ -194,10 +189,8 @@ def stage_attribution_table(
     *,
     match_config: Optional[MatchConfig] = None,
 ) -> List[dict]:
-    """One row per run, keyed by dataset/pipeline -- the population-level
-    checkpoint breakdown per pipeline/dataset. `schemas`/`ground_truths` are
-    looked up by run.dataset; a run for a dataset with no matching schema/
-    ground_truth is skipped."""
+    """One stage-attribution row per run. schemas and ground_truths are
+    keyed by dataset. A run without both is skipped."""
     rows = []
     for run in runs:
         schema = schemas.get(run.dataset)
@@ -217,10 +210,9 @@ def stratified_stage_attribution(
     dimensions: Sequence[str] = ("difficulty", "attr_type", "coverage"),
     match_config: Optional[MatchConfig] = None,
 ) -> List[dict]:
-    """Checkpoint breakdown per (dimension, value) slice -- the failure-rate
-    and stage-mix view sliced by attribute difficulty, attribute type, and
-    entity coverage tier that 6.3.1 calls for alongside the population-level
-    table."""
+    """Failure rate and checkpoint mix per (dimension, value) slice
+    (difficulty, attribute type, coverage tier). n_cells counts every
+    GT-covered non-prefilled cell of the slice."""
     match_config = match_config or MatchConfig()
     n_total: Dict[str, Dict[Optional[str], int]] = {d: defaultdict(int) for d in dimensions}
     n_failed: Dict[str, Dict[Optional[str], int]] = {d: defaultdict(int) for d in dimensions}
@@ -270,7 +262,12 @@ def stratified_stage_attribution(
 
 
 def entity_matching_stats(run: RunArtifact, gt: Optional[DatasetGroundTruth] = None) -> List[dict]:
-    """Per (dimension, value): sources judged by entity matching and how many were dropped (conflict)."""
+    """Entity-matching statistics over all matching calls, overall and per
+    coverage tier and query mode: sources judged, labels, and how often
+    sources were dropped as conflicts. Errored calls count only in n_calls
+    and n_call_errors. P1 and P2 record no query mode ("none"), so the
+    query-mode split separates P3's turn types only. Returns [] if
+    calls.json is missing."""
     calls = run.calls()
     if calls is None:
         return []

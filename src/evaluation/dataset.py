@@ -1,10 +1,9 @@
 """
-Dataset-level loaders: schema.json and ground_truth.json.
+Loaders for the fixed inputs of a dataset: schema.json and
+ground_truth.json.
 
-These are NOT run artifacts -- they're the fixed per-dataset inputs (one
-schema.json + one ground_truth.json per dataset folder), shared across every
-run/pipeline evaluated against that dataset. Kept separate from reader.py
-(which only knows about run trace files).
+They are shared by every run on the dataset and are not run files, so
+they are kept apart from reader.py.
 """
 
 from __future__ import annotations
@@ -22,6 +21,7 @@ PathLike = Union[str, Path]
 
 
 class DatasetSchema(BaseModel):
+    """The attributes of a dataset, as in its schema.json."""
     table_title: str = ""
     entity_type: str = ""
     attributes: List[AttributeSchema] = []
@@ -36,8 +36,10 @@ class DatasetSchema(BaseModel):
 
 
 def load_dataset_schema(path: PathLike) -> DatasetSchema:
-    """Reads {"table_title", "entity_type", "schema": [...]} and derives
-    each attribute's key from its display name."""
+    """Read a schema.json ({"table_title", "entity_type", "schema": [...]},
+    with "attributes" accepted instead of "schema"). Each attribute is
+    coerced as by the Input Layer, so its key is derived from its name.
+    The schema is not validated here."""
     with Path(path).open("r", encoding="utf-8") as f:
         data = json.load(f)
     attrs_raw = data.get("schema", data.get("attributes", []))
@@ -50,6 +52,7 @@ def load_dataset_schema(path: PathLike) -> DatasetSchema:
 
 @dataclass
 class GroundTruthEntity:
+    """Reference values of one entity, and metadata such as coverage."""
     entity_name: str
     values: Dict[str, Any]          # attr_key -> accepted value, or list of accepted alternatives
     meta: Dict[str, Any] = field(default_factory=dict)  # e.g. {"coverage": "head"}
@@ -57,6 +60,7 @@ class GroundTruthEntity:
 
 @dataclass
 class DatasetGroundTruth:
+    """Reference values of all entities of a dataset."""
     entity_type: str
     entities: Dict[str, GroundTruthEntity]
 
@@ -67,15 +71,15 @@ def load_ground_truth(
     schema: Optional[DatasetSchema] = None,
     known_attr_keys: Optional[Iterable[str]] = None,
 ) -> DatasetGroundTruth:
-    """Reads {entity_name: {attr_key: value, ..., "coverage": "head"}}.
+    """Read a ground_truth.json ({entity_name: {attr_key: value, ...,
+    "coverage": "head"}}).
 
-    Ground truth keys are expected to already be attr_key-normalized (per
-    project convention -- no normalize_key applied here). Any key not in
-    `schema.attribute_keys` / `known_attr_keys` (e.g. "coverage") is kept
-    on `.meta` instead of `.values`, so it doesn't silently get treated as
-    an attribute during matching. If neither is given, everything is put
-    in `.values` (best-effort; meta fields would leak in as if they were
-    attributes -- pass a schema to avoid this).
+    Keys must already be normalised attribute keys. A value is a single
+    accepted value, a list of accepted alternatives, or null (gold-null).
+    Keys not among the attribute keys (known_attr_keys if given, else the
+    schema's) go to meta, which is how coverage reaches the stratified
+    analyses. Without either, every key is treated as an attribute, so a
+    schema should always be passed.
     """
     with Path(path).open("r", encoding="utf-8") as f:
         data = json.load(f)

@@ -1,23 +1,16 @@
 """
-core/source_context.py
+Per-source metadata and [Source N] block handling for retrieved context.
 
-Shared parsing/indexing over Web Retrieval Module output. Any pipeline
-that consumes format_context_for_prompt()'s formatted string, or needs to
-stamp source_url/reputation_score/published_date onto its own candidates,
-should use this rather than reimplementing context-splitting or
-regex-parsing URLs back out of formatted text.
+The language-model stages see the sources only as numbered blocks produced
+by web_retrieval.format_context_for_prompt(). They return source numbers,
+and URL, date and reputation are looked up here afterwards, so provenance
+is stamped rather than generated.
 
-Two entry points:
-  build_source_index(retrieval_result, top_k=...) -> canonical per-source
-      metadata, read directly off RetrievalResult (not re-derived from
-      text). Takes the same top_k as format_context_for_prompt() and
-      checks the result count against it, since [Source N] numbering in
-      the prompt text is only guaranteed to align with this index when
-      both were built from the same slice of results.
-  split_sources / filter_context -> block-level operations on the
-      formatted context string itself, needed by any entity-matching
-      stage (P2 today, potentially P1/P3) to drop "conflict" sources
-      before the next LLM call while preserving [Source N] numbering.
+- build_source_index() maps each [Source N] to its SourceMeta, read
+  directly from the RetrievalResult.
+- split_sources() and filter_context() work on the formatted context
+  string, to drop sources that entity matching labelled "conflict" while
+  keeping the original numbering.
 """
 
 from __future__ import annotations
@@ -31,20 +24,11 @@ logger = logging.getLogger(__name__)
 
 
 def build_source_index(retrieval_result, *, top_k: Optional[int] = None) -> Dict[int, SourceMeta]:
-    """
-    1-indexed to match [Source N] numbering produced by
-    format_context_for_prompt(). Reads directly off
-    retrieval_result.results via source_meta_from_result() — the single
-    shared constructor (also used by web_retrieval adapters), so
-    SourceMeta field coverage never drifts between call sites.
+    """Map each source number to its SourceMeta, 1-indexed like [Source N].
 
-    top_k must match whatever top_k was passed to
-    format_context_for_prompt() for this same retrieval_result — if
-    format_context_for_prompt truncated the text to fewer sources than
-    retrieval_result.results contains, an unmatched top_k here silently
-    produces index entries with no corresponding [Source N] block in the
-    text. Pass top_k explicitly to keep the two in sync; a mismatch logs
-    a warning.
+    top_k must equal the top_k passed to format_context_for_prompt() for
+    the same result, so that every index entry has a [Source N] block in
+    the context. Results beyond top_k are dropped with a warning.
     """
     results = retrieval_result.results
     if top_k is not None and len(results) > top_k:
@@ -55,10 +39,10 @@ def build_source_index(retrieval_result, *, top_k: Optional[int] = None) -> Dict
 
 
 def split_sources(context: str) -> Dict[int, str]:
-    """
-    Parse a flat, [Source N]-delimited context string into
-    {source_index: full_block_text}. Shared by any stage that needs to
-    filter or re-slice sources while preserving original numbering.
+    """Split a formatted context into {source_number: block_text}.
+
+    A block starts at a line beginning with "[Source N]" and runs until
+    the next one. A block whose header number cannot be parsed is dropped.
     """
     blocks: Dict[int, List[str]] = {}
     current_lines: List[str] = []
@@ -85,11 +69,12 @@ def split_sources(context: str) -> Dict[int, str]:
 
 
 def filter_context(context: str, matching_indices: Set[int]) -> str:
-    """
-    Return only the sources whose index is in matching_indices, preserving
-    numbering so downstream prompts stay consistent with entity-matching
-    provenance (e.g. P2's extraction stage reading P2's own entity_match
-    output).
+    """Keep only the blocks whose number is in matching_indices, in number
+    order and with their original numbers. Returns "" for an empty set.
+
+    The result is not byte-identical to the input even when every source
+    is kept, so callers pass the original string on in that case to keep
+    the prompt-cache prefix intact.
     """
     if not matching_indices:
         return ""

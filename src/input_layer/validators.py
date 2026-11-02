@@ -1,5 +1,10 @@
 """
-Validation helpers for the Input Layer.
+Validators of the Input Layer.
+
+Anything ambiguous is rejected here, before any search or model call,
+rather than interpreted later. This covers placeholder strings, unknown
+types and resolvers, duplicate attribute keys and entity names, and
+values for attributes outside the schema.
 """
 
 from __future__ import annotations
@@ -11,7 +16,11 @@ from core.models import KNOWN_RESOLVERS
 
 
 class InputValidationError(ValueError):
-    """Raised when raw user input cannot be normalised into a TableSpec."""
+    """Raised when the input cannot be normalised into a TableSpec.
+
+    field names the offending location (e.g. 'schema[2].fusion_resolver'),
+    and value holds the offending value.
+    """
 
     def __init__(self, message: str, field: str | None = None, value: Any = None) -> None:
         super().__init__(message)
@@ -19,22 +28,24 @@ class InputValidationError(ValueError):
         self.value = value
 
     def to_dict(self) -> dict:
+        """Return the error as a JSON-serialisable dict."""
         return {"error": str(self), "field": self.field, "value": repr(self.value)}
 
 
 # ---------------------------------------------------------------------------
-# Missing value handling
+# Missing values
 # ---------------------------------------------------------------------------
-# Only one thing means "no value": JSON null (Python None).
-# Any other strings indicating confirmed-null is rejected at validation time.
+# A confirmed absence is written as JSON null (None). Placeholder strings are
+# rejected, since they could mean either "not applicable" (a confirmed
+# absence) or "not available" (unknown).
 
 _MISSING_STRINGS = {"", "n/a", "na", "unknown", "-"}
 
+
 def is_missing_placeholder(value: Any) -> bool:
-    """
-    True for strings that look like a hand-written 'no value' stand-in.
-    Does not match None as None is the one legitimate way to say 'no value'.
-    """
+    """True if value is a placeholder string ("", "N/A", "NA", "unknown",
+    "-", in any case, surrounding whitespace ignored). None is never a
+    placeholder."""
     return isinstance(value, str) and value.strip().lower() in _MISSING_STRINGS
 
 
@@ -43,7 +54,8 @@ def is_missing_placeholder(value: Any) -> bool:
 # ---------------------------------------------------------------------------
 
 def validate_attribute_type(attr_type: str, field: str) -> None:
-    """attr_type must be a valid AttributeType."""
+    """Check that attr_type is an exact AttributeType value (case-insensitive).
+    Aliases such as 'numeric' are not accepted."""
     try:
         AttributeType(attr_type.lower())
     except Exception:
@@ -59,7 +71,7 @@ def validate_attribute_type(attr_type: str, field: str) -> None:
 # ---------------------------------------------------------------------------
 
 def validate_no_duplicate_entities(names: List[str]) -> None:
-    """Entity names (case-insensitive) must not be duplicates."""
+    """Reject repeated entity names (case-insensitive, whitespace stripped)."""
     seen: Set[str] = set()
     for name in names:
         key = name.strip().lower()
@@ -71,10 +83,8 @@ def validate_no_duplicate_entities(names: List[str]) -> None:
 
 
 def validate_no_duplicate_attribute_keys(keys: List[str]) -> None:
-    """
-    Keys may be raw attribute names or already-normalized keys;
-    normalization is applied defensively before comparison.
-    """
+    """Reject repeated attribute keys (case-insensitive, whitespace stripped).
+    validate_schema() passes normalised keys."""
     seen: Set[str] = set()
     for key in keys:
         normalized = key.strip().lower()
@@ -90,7 +100,13 @@ def validate_no_duplicate_attribute_keys(keys: List[str]) -> None:
 # ---------------------------------------------------------------------------
 
 def validate_schema(schema: Any) -> None:
-    """Schema must be a valid list of attribute descriptors."""
+    """Validate the schema list.
+
+    The list must be non-empty. Each attribute must be a dict with a
+    non-empty 'name' and a 'fusion_resolver' from KNOWN_RESOLVERS (stripped,
+    case-insensitive). 'attr_type' is checked if present. Normalised keys
+    must be unique.
+    """
     if not isinstance(schema, list):
         raise InputValidationError(
             "schema must be a list of attribute descriptors.",
@@ -134,7 +150,7 @@ def validate_schema(schema: Any) -> None:
                 field=f"schema[{i}]", value=attr,
             )
 
-    # Duplicate key check — derive keys the same way the normalizer will.
+    # Duplicate key check: derive keys the same way the normalizer will.
     validate_no_duplicate_attribute_keys([
         normalize_key(a["name"] if isinstance(a, dict) else a)
         for a in schema
@@ -142,11 +158,11 @@ def validate_schema(schema: Any) -> None:
 
 
 def attribute_keys_from_schema(schema: List[Any]) -> Set[str]:
-    """
-    Derive the set of normalized attribute keys a schema will produce,
-    the same way the Normalizer's _coerce_attribute()/AttributeSchema
-    derivation will. Used to check that an entity's prefilled 'values'
-    only reference attributes that actually exist in the schema.
+    """Return the normalised attribute keys a schema produces, derived the
+    same way as in the Normalizer.
+
+    Used to check that an entity's 'values' only reference attributes in
+    the schema.
     """
     return {
         normalize_key(a["name"] if isinstance(a, dict) else a)
@@ -159,10 +175,12 @@ def attribute_keys_from_schema(schema: List[Any]) -> Set[str]:
 # ---------------------------------------------------------------------------
 
 def validate_entity_list(entities: Any, attr_keys: Optional[Set[str]] = None) -> None:
-    """
-    Validate a flat entity list, where each entity is either a bare name
-    (str) or a dict with a required 'name' and an optional 'values' dict
-    of already-known cell values (Type II input).
+    """Validate the entity list.
+
+    The list must be non-empty. Each entity is a non-empty name or a dict
+    with a non-empty 'name' and an optional 'values' dict. The keys of
+    'values' must be in attr_keys (if given), and its values must not be
+    placeholder strings. Entity names must be unique (case-insensitive).
     """
     if not isinstance(entities, list):
         raise InputValidationError(
@@ -218,7 +236,6 @@ def validate_entity_list(entities: Any, attr_keys: Optional[Set[str]] = None) ->
                 field=f"entities[{i}]", value=e,
             )
 
-    # Duplicate entity check.
     names = [
         (e["name"] if isinstance(e, dict) else e)
         for e in entities

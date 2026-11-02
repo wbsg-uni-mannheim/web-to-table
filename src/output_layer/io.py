@@ -1,17 +1,14 @@
 """
-output_layer/io.py
+Writes a run's trace and table to disk. The only module of the Output
+Layer that touches the file system.
 
-The only place in output_layer that touches disk. Writes, per run:
-  - `<stem>.json`         lean trace: run_info, run_summary, input_layer, cells
-  - `<stem>.calls.json`   llm_calls, full prompts included
-  - `<stem>.retrieval.json`  retrieval metadata, source content NOT stripped
-  - `<stem>.turns.json`   agent_turns — P3 only, omitted entirely for P1/P2
-  - `<stem>.csv`          thin, values-only, for a human glance
+Files per run, all named after the stem:
 
-Kept separate from trace.py so trace construction stays unit-testable
-without a filesystem, and so the evaluation framework can call
-build_run_trace() directly (e.g. in-memory, across many runs) without
-pulling in path/writing concerns.
+    <stem>.json            run_info, run_summary, input_layer, cells
+    <stem>.calls.json      llm_calls, with full prompts
+    <stem>.retrieval.json  retrieval records, with full source content
+    <stem>.turns.json      agent_turns (P3 only, not written when empty)
+    <stem>.csv             values only, display names as columns
 """
 
 from __future__ import annotations
@@ -31,15 +28,14 @@ def to_dataframe(
     *,
     use_display_names: bool = False,
 ) -> pd.DataFrame:
-    """
-    Return a pandas DataFrame with entities as rows and attributes as
-    columns, values only.
+    """Return the table's values as a DataFrame, entities as rows (index
+    "entity") and attributes as columns.
 
-    Parameters
-    ----------
-    use_display_names:
-        If True, use attribute display names (e.g. "Population (millions)")
-        as column headers instead of keys (e.g. "population_millions").
+    Args:
+        table: The assembled table.
+        use_display_names: If True, columns are attribute names (e.g.
+            "Population (millions)") instead of keys
+            (e.g. "population_millions").
     """
     rows = []
     for row in table.rows:
@@ -60,12 +56,19 @@ def write_run_trace(
     output_dir: Path,
     stem: str,
 ) -> Dict[str, Path]:
+    """Write the run files (see module docstring) into output_dir, creating
+    it if needed. Existing files with the same stem are overwritten.
+
+    Returns:
+        {label: path} for the files written: "json", "calls", "retrieval",
+        "csv" and, for P3, "turns".
+    """
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     trace_dict = trace.model_dump()
 
-    # -- <stem>.json: lean, primary eval file --
+    # -- <stem>.json: the main evaluation file --
     lean = {
         "run_info":    trace_dict["run_info"],
         "run_summary": trace_dict["run_summary"],
@@ -76,19 +79,19 @@ def write_run_trace(
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(lean, f, indent=2, ensure_ascii=False, default=str)
 
-    # -- <stem>.calls.json: full llm_calls, prompts included --
+    # -- <stem>.calls.json: all model calls, prompts included --
     calls_path = output_dir / f"{stem}.calls.json"
     with open(calls_path, "w", encoding="utf-8") as f:
         json.dump(trace_dict["llm_calls"], f, indent=2, ensure_ascii=False, default=str)
 
-    # -- <stem>.retrieval.json: full retrieval, content NOT stripped --
+    # -- <stem>.retrieval.json: all searches, source content included --
     retrieval_path = output_dir / f"{stem}.retrieval.json"
     with open(retrieval_path, "w", encoding="utf-8") as f:
         json.dump(trace_dict["retrieval"], f, indent=2, ensure_ascii=False, default=str)
 
     paths = {"json": json_path, "calls": calls_path, "retrieval": retrieval_path}
 
-    # -- <stem>.turns.json: P3 only, skip file entirely for P1/P2 --
+    # -- <stem>.turns.json: P3 only --
     if trace_dict.get("agent_turns"):
         turns_path = output_dir / f"{stem}.turns.json"
         with open(turns_path, "w", encoding="utf-8") as f:

@@ -1,30 +1,18 @@
 """
-pipelines/p1_value_oriented — Pipeline 1: Value-Oriented, Cell-by-Cell
-(Claim Verification)
+P1 Value-Oriented: a static pipeline that fills one cell at a time.
 
-Two stages per (entity, attribute) cell (fusion has moved to the Output
-Layer, shared across P1/P2/P3 — see output_layer.fusion):
-    1. entity_match.py — LLM: filter sources to those describing the target entity
-    2. extraction.py   — LLM: extract + normalise a single candidate value,
-                          with cross-source reasoning permitted within this
-                          attribute's evidence (CELL_ORIENTED_TEMPLATE)
+For every open (entity, attribute) cell, P1 runs one cell query, one
+query-aware entity-matching call and one extraction call with the
+cell-oriented template. Facts may be combined across sources within that
+one attribute's evidence. P1 ends with candidate values, and fusion
+happens in the Output Layer.
 
-Public entry point:
-    from pipelines.p1_value_oriented import run_pipeline1_value_oriented
-    records = run_pipeline1_value_oriented(spec, retriever, llm_provider="openrouter")
-
-To hand results to the Output Layer for fusion + assembly:
-    from pipelines.p1_value_oriented import candidates_by_entity
-    from output_layer.assembler import assemble
-    table = assemble(spec, candidates_by_entity(records), pipeline="p1_value_oriented")
-
-To hand results to the Output Layer for the full run trace:
-    from pipelines.p1_value_oriented import build_stage_calls, build_retrieval_meta
-    from output_layer import build_run_trace, write_run_trace
-    calls     = build_stage_calls(records)
-    retrieval = build_retrieval_meta(records)
-    trace = build_run_trace(run_info=..., spec=spec, assembled_table=table,
-                             calls=calls, retrieval=retrieval)
+Usage:
+    records = run_pipeline1_value_oriented(spec, retriever, llm_provider="openai", model=...)
+    table   = assemble(spec, candidates_by_entity(records), pipeline="p1_value_oriented")
+    trace   = build_run_trace(run_info=..., spec=spec, assembled_table=table,
+                              calls=build_stage_calls(records),
+                              retrieval=build_retrieval_meta(records))
 """
 
 from .runner import (
@@ -38,7 +26,7 @@ from core.extraction import ExtractionChain, CELL_ORIENTED_TEMPLATE
 from .models import CellRecord
 from .few_shots import get_few_shot_cell
 
-# Shared types re-exported for convenience — see p2_record_oriented/__init__.py
+# Shared types, re-exported for convenience.
 from core.models import (
     CandidateValue,
     MatchStatus,
@@ -62,7 +50,7 @@ __all__ = [
     # Config constants / templates
     "DEFAULT_MATCH_THRESHOLD",
     "CELL_ORIENTED_TEMPLATE",
-    # Few-shots (re-exported by pipelines/p3/few_shots.py)
+    # Few-shots (also used by P3's cell turns)
     "get_few_shot_cell",
     # Models
     "CandidateValue",

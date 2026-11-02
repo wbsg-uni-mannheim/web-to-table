@@ -1,27 +1,18 @@
 """
-Case-level exports for manual review (Web-to-Table, sections 6.3.2-6.3.3).
+Exports for the manual failure-cause and case analysis.
 
-Both sections need the same per-cell verdict (is it correct? if not, what
-kind of failure, and at which checkpoint?) -- computed once in
-_cell_verdict() so 6.3.2's row-level table and 6.3.3's cross-pipeline cases
-can never disagree on a cell's correctness.
+- export_cell_comparisons(): one row per GT-covered non-prefilled cell,
+  with its correctness, failure kind and checkpoint.
+- export_candidates(): one row per candidate, kept apart since a cell can
+  have any number of candidates.
+- mark_case_flags(): flags cells where pipelines disagree or are all
+  wrong, for the case analysis.
+- assign_review_order(): orders failing cells per checkpoint pool for the
+  manual review, spread across dataset, difficulty, attribute type and
+  coverage.
 
-- export_cell_comparisons() (6.3.2): one row per non-prefilled, GT-covered
-  cell -- the population 6.3.2's stratified sampling and the wording-gap
-  review draw from.
-- sample_disagreement_cases() (6.3.3): one case per (entity, attr_key)
-  where pipelines disagree or all are wrong, each pipeline's verdict plus
-  full candidate detail (value, source_url, rationale) side by side --
-  the raw material for the doc's write-up (expected -> observed -> root
-  cause, using 6.3.1/6.3.2's stage/failure_kind labels -> consequence ->
-  mitigation).
-- difficulty_reliability_crosstab(): the Object Difficulty vs Source
-  Reliability triage lens. Source quality is a mean OpenPageRank score --
-  link authority, not per-claim correctness -- so this prioritizes which
-  slices to sample, it doesn't conclude why a failure occurred.
-- export_candidates(): one row per candidate, kept separate from the main
-  table because a cell can have any number of candidates and each carries
-  fields (source_url, rationale) that don't fit one flat column.
+source_quality uses the mean reputation of the entity's sources. It
+reflects how well the domains are linked, not whether a claim is correct.
 """
 
 from __future__ import annotations
@@ -38,15 +29,16 @@ from .metrics import attr_type_for, fusion_resolver_for, gt_value_for
 from .reader import RunArtifact, non_prefilled_cells
 from .stage_attribution import attribute_failure
 
+# Mean reputation from which an entity's sources count as "good", the same
+# value as P3's sufficiency threshold.
 GOOD_REPUTATION_THRESHOLD = 0.5
 
 
 def _cell_verdict(
     cell: CellReport, gt_value: Any, *, attr_type: str, fusion_resolver: Optional[str], match_config: MatchConfig
 ) -> Tuple[bool, Optional[str]]:
-    """(is_correct, failure_kind). failure_kind is None when is_correct,
-    else "hallucination" / "missing" / "incorrect_fill" -- the single
-    source of truth both 6.3.2 and 6.3.3 verdicts are built from."""
+    """Return (is_correct, failure_kind). failure_kind is None if correct,
+    else "hallucination", "missing" or "incorrect_fill"."""
     if gt_value is None:
         return (cell.is_null, None if cell.is_null else "hallucination")
     if cell.is_null:
@@ -59,22 +51,23 @@ def _cell_verdict(
 
 
 # --------------------------------------------------------------------------- #
-# 6.3.2 -- per-cell table
+# Row filters
 # --------------------------------------------------------------------------- #
 
 def rows_to_review(rows: List[dict]) -> List[dict]:
-    """Wording-variant candidates worth a human's time: incorrect, non-null
-    fills where no candidate matched GT either."""
+    """Wrong filled cells where no candidate matches the reference either,
+    read first since they may reveal a missing wording variant."""
     return [r for r in rows if not r["is_correct"] and not r["is_null"] and not r["any_candidate_matches_gt"]]
 
 
 def failing_rows(rows: List[dict]) -> List[dict]:
-    """Failing cells only -- the population 6.3.2's stratified sampling
-    draws from."""
+    """Failing rows only."""
     return [r for r in rows if not r["is_correct"]]
 
 
 def _entity_mean_reputation(run: RunArtifact, entity_name: str) -> Optional[float]:
+    """Mean reputation of all scored sources retrieved for an entity, or
+    None."""
     retrieval = run.retrieval()
     if retrieval is None:
         return None
@@ -88,6 +81,9 @@ def _entity_mean_reputation(run: RunArtifact, entity_name: str) -> Optional[floa
 
 
 def export_candidates(run: RunArtifact) -> List[dict]:
+    """One row per candidate of every non-prefilled cell, with its value,
+    unit, timestamp, source, match status, reputation and rationale, next
+    to the cell's final value."""
     rows = []
     for cell in non_prefilled_cells(run).values():
         for i, c in enumerate(cell.candidates):
@@ -105,7 +101,7 @@ def export_candidates(run: RunArtifact) -> List[dict]:
 
 
 # --------------------------------------------------------------------------- #
-# 6.3.3 -- cross-pipeline cases
+# Per-cell table and cross-pipeline flags
 # --------------------------------------------------------------------------- #
 def export_cell_comparisons(
     run: RunArtifact,
@@ -115,6 +111,14 @@ def export_cell_comparisons(
     match_config: Optional[MatchConfig] = None,
     good_reputation_threshold: float = GOOD_REPUTATION_THRESHOLD,
 ) -> List[dict]:
+    """One row per GT-covered non-prefilled cell of a run.
+
+    Each row holds the cell's slice context (difficulty, type, coverage),
+    source_quality ("good" or "poor" by the entity's mean reputation, or
+    "unknown"), predicted and reference value, correctness, failure kind,
+    checkpoint (for failing cells), whether any candidate matches the
+    reference, the candidate values and the fusion details.
+    """
     match_config = match_config or MatchConfig()
     rows = []
     for cell in non_prefilled_cells(run).values():
@@ -172,6 +176,12 @@ def export_cell_comparisons(
 
 
 def mark_case_flags(rows: List[dict]) -> List[dict]:
+    """Flag cells compared across pipelines, in place.
+
+    Rows are grouped by (dataset, input mode, entity, attribute). In groups
+    with at least two pipelines, case_all_wrong is set if every pipeline is
+    wrong and case_disagreement if they differ in correctness.
+    """
     groups: Dict[tuple, Dict[str, dict]] = defaultdict(dict)
     for r in rows:
         r.update(case_all_wrong=False, case_disagreement=False)
@@ -186,15 +196,16 @@ def mark_case_flags(rows: List[dict]) -> List[dict]:
     return rows
 
 # --------------------------------------------------------------------------- #
-# 6.3.2 / 6.3.3 -- manual failure-pattern review sample
+# Review order for the manual failure-cause analysis
 # --------------------------------------------------------------------------- #
 REVIEW_SEED = 42
 REVIEW_STRATA = ("dataset", "difficulty", "attr_type", "coverage")
 
 
 def _review_pool(r: dict) -> Optional[str]:
-    """Failure pool of a failing row; extraction is split into empty vs
-    wrong-value fills because they need different review."""
+    """Return the review pool of a failing row: its checkpoint, with
+    extraction split into "extraction_empty" and "extraction_value". None
+    for a correct row."""
     stage = r.get("stage")
     if r["is_correct"] or not stage:
         return None
@@ -205,12 +216,16 @@ def _review_pool(r: dict) -> Optional[str]:
 
 
 def assign_review_order(rows: List[dict], *, seed: int = REVIEW_SEED) -> List[dict]:
-    """Per pool: dedupe failing rows to unique cells (dataset, entity, attr),
-    stratify by dataset x difficulty x attr_type x coverage, and order cells
-    round-robin -- round 1 takes one random cell per stratum, round 2 a second,
-    ... (larger strata first within a round). One failing run per cell gets
-    review_order, picked so Type I / Type II stay balanced. Review in order,
-    in batches, until a batch adds no new pattern (saturation)."""
+    """Set review_pool and review_order on the rows, in place.
+
+    Per pool, failing rows are grouped into unique cells (dataset, entity,
+    attribute) and stratified by dataset, difficulty, attribute type and
+    coverage. Cells are ordered round-robin: one random cell per stratum
+    in round 1, a second in round 2, and so on, larger strata first. One
+    failing run per cell gets the review_order, chosen to keep Type I and
+    Type II balanced. Cells are reviewed in this order until no new cause
+    appears. The seed makes the order reproducible.
+    """
     rng = random.Random(seed)
     cells: Dict[str, Dict[tuple, List[dict]]] = defaultdict(lambda: defaultdict(list))
     for r in rows:

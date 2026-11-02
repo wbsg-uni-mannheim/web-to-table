@@ -1,24 +1,10 @@
 """
-output_layer/trace.py
+Construction of a run's trace, without disk access (see io.py).
 
-Pure construction of a run's canonical trace -- no filesystem access here
-(see output_layer/io.py for writing). Pipeline-agnostic: everything below
-consumes StageCall / AgentTurn / RetrievalCallMeta from core.models and an
-AssembledTable from this package; it never branches on which pipeline
-produced them.
-
-CellReport is the fused, per-cell view -- the join between the assembled
-table and the LLM calls that produced it. No candidates here; look them
-up via entity_match_call_id / extraction_call_id / query_generation_call_id
-in llm_calls.
-
-RunTrace additionally carries:
-  - agent_turns: empty for P1/P2, populated for P3's search-trace section
-    (iteration count, E/C tag distribution, budget exhaustion, stop reason).
-  - retrieval: Dict[entity_name, List[RetrievalCallMeta]], uniform across
-    all three pipelines, so "number of retrieval calls" and "distinct
-    sources visited" are one generic function in the eval framework
-    instead of three pipeline-specific parsers.
+Works the same for every pipeline: it consumes the shared StageCall,
+AgentTurn and RetrievalCallMeta models and the AssembledTable, and never
+branches on which pipeline produced them. CellReport joins each cell of
+the table with its candidates and the model calls that produced them.
 """
 
 from __future__ import annotations
@@ -37,11 +23,13 @@ logger = logging.getLogger(__name__)
 
 
 class CellReport(BaseModel):
-    """
-    Fused, per-cell view. Carries raw_value and cast_error alongside the
-    cast `value`, so this model fully subsumes the old standalone
-    provenance JSON -- there is no separate provenance file format. No
-    confidence field: neither the input layer nor fusion.py produces one.
+    """Per-cell view of the run, keyed "<entity>::<attr_key>" in the trace.
+
+    Holds the final value with its provenance (raw value, null reason,
+    resolver, fusion reason, winning URL, source, cast error), the
+    candidates fusion considered, and the call_ids of the last matching,
+    extraction and query-generation calls for the cell. For P3 it also
+    holds the attribute's final tag and insufficiency reason.
     """
     entity_name: str
     attr_key:    str
@@ -54,20 +42,29 @@ class CellReport(BaseModel):
     resolver:           Optional[str] = None
     fusion_reason:      str = ""
     winning_source_url: Optional[str] = None
-    cell_source:        str = "unknown"  # AssembledCell.source: "input" | resolver name | "unknown"
+    cell_source:        str = "unknown"  # AssembledCell.source: "input" | pipeline label | "missing"
     cast_error:         Optional[str] = None
 
     entity_match_call_id:     Optional[str] = None
     extraction_call_id:       Optional[str] = None
     query_generation_call_id: Optional[str] = None   # P3 cell-level only, else None
 
-    # P3-only, else None — final state this attribute reached before the
-    # entity's loop stopped, taken from the last AgentTurn.tagged snapshot
+    # P3 only, else None: the attribute's tag when the entity's loop
+    # stopped (see _last_agent_tag).
     agent_final_tag:    Optional[str] = None
     agent_final_reason: Optional[str] = None
 
 
 class RunTrace(BaseModel):
+    """Complete record of one run and the only input to the evaluation.
+
+    run_summary  run-level counts, tokens, cost and duration.
+    input_layer  the TableSpec as given.
+    llm_calls    {call_id: StageCall}, every model call.
+    retrieval    {entity_name: [RetrievalCallMeta]}, every search.
+    agent_turns  {entity_name: [AgentTurn]}, P3 only.
+    cells        {"<entity>::<attr_key>": CellReport}.
+    """
     run_info:    RunInfo
     run_summary: Dict[str, Any]
     input_layer: Dict[str, Any]
@@ -80,6 +77,9 @@ class RunTrace(BaseModel):
 def _last_agent_tag(
     agent_turns: Dict[str, List[AgentTurn]], entity_name: str, attr_key: str
 ) -> Tuple[Optional[str], Optional[str]]:
+    """Return (tag, insufficiency_reason) of an attribute at the end of
+    P3's loop: from the last turn's final_tags, else from the latest turn
+    whose pre-turn tags contain it. (None, None) if not found."""
     turns = agent_turns.get(entity_name, [])
     if turns and attr_key in turns[-1].final_tags:
        t = turns[-1].final_tags[attr_key]
@@ -95,13 +95,11 @@ def _last_agent_tag(
 # ---------------------------------------------------------------------------
 
 def build_call_index(calls: List[StageCall]) -> Dict[Tuple[str, str], Dict[str, str]]:
-    """(entity_name, attr_key) -> {"entity_match": call_id, "extraction": call_id,
-                                    "query_generation": call_id}
+    """Map (entity_name, attr_key) to {stage: call_id}.
 
-    If an attribute was targeted by more than one call (P3's repeated
-    turns), the LAST call for that stage wins -- the trace's cells always
-    reference the call that produced the fused value's final candidates,
-    which for a repeatedly-queried attribute is the most recent one.
+    If several calls of a stage covered the attribute (P3), the one with
+    the highest turn_index wins. The cell then refers to the last call,
+    while its candidates may come from earlier turns as well.
     """
     index: Dict[Tuple[str, str], Dict[str, str]] = {}
     for call in sorted(calls, key=lambda c: c.turn_index):
@@ -116,6 +114,9 @@ def build_cells(
     candidates_by_entity: Optional[Dict[str, Dict[str, List[CandidateValue]]]] = None,
     agent_turns: Optional[Dict[str, List[AgentTurn]]] = None,
 ) -> Dict[str, CellReport]:
+    """Build one CellReport per assembled cell, keyed
+    "<entity>::<attr_key>". candidates are taken from candidates_by_entity
+    (empty if not given), and P3 tags from agent_turns."""
     cells: Dict[str, CellReport] = {}
     for row in assembled_table.rows:
         for attr_key in assembled_table.attribute_keys:
@@ -159,6 +160,22 @@ def build_run_trace(
     candidates_by_entity: Optional[Dict[str, Dict[str, List[CandidateValue]]]] = None,
     agent_turns: Optional[Dict[str, List[AgentTurn]]] = None,
 ) -> RunTrace:
+    """Build the RunTrace of a run.
+
+    Args:
+        run_info: Identity and settings of the run.
+        spec: The TableSpec, stored as input_layer.
+        assembled_table: The final table.
+        calls: All StageCalls, from the pipeline's build_stage_calls().
+        retrieval: From the pipeline's build_retrieval_meta().
+        candidates_by_entity: The pre-fusion candidates, stored per cell.
+        agent_turns: P3's turns, from build_agent_turns().
+
+    run_summary holds n_entities, n_attributes, total_candidates,
+    filled_cells, total_cells and fill_rate (whole table, prefilled cells
+    included), duration_s, the token totals by category, total_cost_usd,
+    n_retrieval_calls and n_distinct_sources (distinct non-empty URLs).
+    """
     llm_calls = {c.call_id: c for c in calls}
     candidates_by_entity = candidates_by_entity or {}
     cells = build_cells(assembled_table, build_call_index(calls), candidates_by_entity, agent_turns)

@@ -1,19 +1,16 @@
 """
-core/query_gen.py
+Query generation: writes one free-form search query for one attribute of
+one entity (P3 cell turns only).
 
-Pipeline-agnostic: generates a single free-form web search query for one
-attribute on one entity, given what's been tried already and why it
-wasn't enough.
+The template queries of web_retrieval.query_builder are fixed per cell. In
+P3's cell turns the model instead plans the next query itself: it reviews
+the queries already tried for the attribute, decides between multi-hop
+decomposition and direct lookup, and writes one new natural-language
+query. It must not repeat a prior query, embed facts from its own
+knowledge, or name a specific site or publication.
 
-Why this exists instead of reusing web_retrieval.query_builder's
-build_cell_query: that's a deterministic template, fine for P1's static
-single-hop retrieval. P3's whole premise is that the *agent* decides what
-to search next once templated retrieval has already failed -- reusing the
-template would make P3 functionally identical to P1 with better attribute
-ordering, not an agentic query planner. So this is a genuine LLM call,
-built the same way as EntityMatchChain / ExtractionChain: ChatPromptTemplate
-+ TokenCountHandler + invoke_structured_with_fallback, same retry/stamping
-plumbing, same logging shape.
+The prompt puts the task first and shares no prefix with the other
+stages, so it is never cached.
 """
 
 from __future__ import annotations
@@ -76,16 +73,23 @@ Type: {entity_type}
 """
 
 
+# Model output schema. It carries no docstring on purpose: a docstring
+# becomes the schema description sent to the model with structured output.
 class _QueryGenOut(BaseModel):
     reasoning: str = ""
     query: str
 
 
 class QueryGenerationChain:
-    """
-    Generates a single free-form query for one attribute on one entity.
-    Constructor/run shape mirrors EntityMatchChain / ExtractionChain so
-    P3's runner wires all three up identically.
+    """Generates one free-form query for one attribute of one entity.
+
+    Args:
+        provider: "openai" or "openrouter".
+        api_key: Provider API key (falls back to the environment).
+        model: Model name (falls back to the provider default).
+        max_tokens: Maximum output tokens.
+        prompt_cache_key: OpenAI prompt-cache routing key. Explicit cache
+            breakpoints are disabled for this stage.
     """
 
     def __init__(
@@ -113,6 +117,21 @@ class QueryGenerationChain:
         attr: AttributeSchema,
         query_tried: str = "",
     ) -> QueryGenerationResult:
+        """Generate the next query for attr.
+
+        Args:
+            entity: The target entity.
+            entity_type: Entity type shown in the prompt ("unknown" if empty).
+            attr: The target attribute.
+            query_tried: The queries already tried for attr, as one text
+                block. Shown as "(none)" if empty.
+
+        Returns:
+            The query and a short reasoning, both stripped. Known values
+            are labelled with attr's schema only, so other known values
+            appear under their raw keys. On failure, returns an empty query
+            with error set. Never raises.
+        """
         prompt_vars = {
             "entity_name":         entity.name,
             "entity_type":         entity_type or "unknown",
@@ -124,7 +143,7 @@ class QueryGenerationChain:
         handler      = TokenCountHandler()
 
         if self.provider == "openai":
-            structured_llm = self._llm.with_structured_output(_QueryGenOut, method="json_mode") #function_calling
+            structured_llm = self._llm.with_structured_output(_QueryGenOut, method="json_mode")
         else:
             structured_llm = self._llm.with_structured_output(_QueryGenOut)
 

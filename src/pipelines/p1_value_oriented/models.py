@@ -1,7 +1,5 @@
 """
-pipelines/p1_value_oriented/models.py
-
-Pydantic models for Pipeline 1 (P1 Value-Oriented / Claim Verification).
+Data model of P1 Value-Oriented.
 """
 
 from __future__ import annotations
@@ -14,12 +12,14 @@ from core.models import EntityMatchResult, ExtractionResult, SourceMeta
 
 
 class CellRecord(BaseModel):
-    """
-    Complete P1 output for one (entity, attribute) cell: stage provenance
-    only. Fusion happens in the Output Layer, not here — mirrors P2's
-    EntityRecord, but at cell granularity: P1 issues one retrieval, one
-    entity-match call, and one extraction call PER ATTRIBUTE, rather than
-    once per entity.
+    """Everything P1 produced for one (entity, attribute) cell.
+
+    Holds the retrieval metadata, the entity-matching and extraction
+    results, and the token counts and cost summed over both calls.
+    extraction is an empty result, with error set, when no source was
+    retrieved or matching dropped every source, so that no model call is
+    made. It stays None if retrieval failed or the cell was skipped as
+    prefilled.
     """
     entity_name: str
     attr_key:    str
@@ -42,6 +42,5 @@ class CellRecord(BaseModel):
 
     @property
     def total_llm_cost_usd(self) -> float:
-        """Alias for llm_cost_usd, accumulated incrementally per stage in
-        the runner — single source of truth, not re-summed here."""
+        """Same as llm_cost_usd."""
         return self.llm_cost_usd

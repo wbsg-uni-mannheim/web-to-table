@@ -1,30 +1,22 @@
 """
-Cell-level value matching for correctness metrics (section 6.1 & 6.2).
+Value matching: whether a predicted value matches the reference.
 
-Mirrors the matching rules from the Evaluation Metrics table:
-- Categorical: exact match against a curated accepted-alternatives set
-  (a ground-truth value may be a single value or a list of accepted
-  alternatives -- the latter covers hierarchical granularity / multiple
-  truths, e.g. Dundee's country being both "Scotland" and "UK").
-- Numerical: exact match for static/derived-difference attributes, applied
-  at the ground truth's authored precision (the prediction is rounded to the
-  GT's decimal places first, so unit-conversion artifacts such as
-  17.15 cm / 2.54 = 6.751968... match a GT of 6.75); relative-error
-  tolerance for time-sensitive attributes (population, population density).
-  Time-sensitivity is not read from schema.json's attr_type (both kinds are
-  just "numerical" there); it's inferred from fusion_resolver == "most_recent"
-  on the attribute's schema, which doubles as the time-sensitivity signal
-  with no separate manual attr list.
-- Boolean: tolerant true/false/yes/no/1/0 coercion on both sides.
-- Temporal: strict string equality (a year-only value where DD/MM/YYYY
-  is required is a mismatch, by design -- no partial credit).
+A reference may list accepted alternatives (as a JSON list, or a string
+with "|"), which covers hierarchical granularity, multiple truths and
+wording variants (e.g. "Scotland" and "United Kingdom" for Dundee).
 
-The 3-5% tolerance mentioned in the doc is TBD; default is 0.05, override
-via MatchConfig.time_sensitive_tolerance once a value is settled.
+- boolean: true/false/yes/no/y/n/1/0 coerced on both sides.
+- numerical: exact at the reference's authored precision. The prediction
+  is first rounded half-up to the reference's decimal places, so a
+  conversion artefact such as 6.751968 matches 6.75. A time-sensitive
+  attribute (resolver most_recent) instead allows a relative error of 5%.
+- temporal: strict string equality. A year where DD/MM/YYYY is required
+  is wrong.
+- categorical and other: equality after trimming and case-folding.
 
-Note: GT numerical values should keep their authored precision (store as
-strings if trailing zeros matter, e.g. "6.50"), since precision is read
-from the GT's textual form.
+Reference values should keep their intended precision (store "6.50" as a
+string if the trailing zero matters), since precision is read from the
+value as written.
 """
 
 from __future__ import annotations
@@ -40,8 +32,10 @@ _DATE_DDMMYYYY = re.compile(r"^\d{2}/\d{2}/\d{4}$")
 
 @dataclass
 class MatchConfig:
+    """Matching settings. A tolerance <= 0 means exact match at the
+    reference's precision."""
     numerical_tolerance: float = 0.0  # exact match (at GT precision) for ordinary numerical attrs
-    time_sensitive_tolerance: float = 0.05  # TBD
+    time_sensitive_tolerance: float = 0.05  # relative error for most_recent attributes
     categorical_casefold: bool = True
 
 
@@ -50,6 +44,7 @@ _FALSE_STRINGS = {"false", "no", "n", "0"}
 
 
 def _to_float(value: Any) -> Optional[float]:
+    """Coerce to float (commas removed). None for bool or non-numbers."""
     if value is None:
         return None
     if isinstance(value, bool):  # bool is an int subclass -- exclude explicitly
@@ -65,6 +60,8 @@ def _to_float(value: Any) -> Optional[float]:
 
 
 def _to_bool(value: Any) -> Optional[bool]:
+    """Coerce bool, numbers and true/false/yes/no/y/n/1/0 to bool. None
+    otherwise."""
     if isinstance(value, bool):
         return value
     if isinstance(value, (int, float)):
@@ -107,17 +104,16 @@ def values_match(
     fusion_resolver: Optional[str] = None,
     config: Optional[MatchConfig] = None,
 ) -> bool:
-    """True iff pred_value matches gt_value (or, if gt_value is a list, at
-    least one accepted alternative in it), per attr_type's comparison rule.
-    A gt_value string containing "|" (e.g. "Europe|Asia") is also treated as
-    a list of accepted alternatives -- a lighter-weight authoring format
-    than a JSON list for the common case.
+    """True if pred_value matches gt_value, or any accepted alternative of
+    it, under the rule for attr_type.
 
-    fusion_resolver: pass the attribute's schema.fusion_resolver. Numerical
-    attributes with fusion_resolver=="most_recent" use
-    config.time_sensitive_tolerance instead of exact match -- "most_recent"
-    is specifically for values that legitimately drift over time, so it
-    doubles as the time-sensitivity signal (no separate manual attr list)."""
+    gt_value may be a list of alternatives, or a string with "|"
+    separating them (e.g. "Europe|Asia"). A null reference matches only a
+    null prediction. fusion_resolver is the attribute's resolver: a
+    numerical attribute with "most_recent" uses
+    config.time_sensitive_tolerance. attr_key is not used in the
+    comparison.
+    """
     config = config or MatchConfig()
     if isinstance(gt_value, str) and "|" in gt_value:
         accepted = [v.strip() for v in gt_value.split("|")]
@@ -132,6 +128,7 @@ def values_match(
 
 
 def _single_match(pred: Any, gt: Any, *, attr_type: str, fusion_resolver: Optional[str], config: MatchConfig) -> bool:
+    """Compare a prediction with one accepted reference value."""
     if gt is None:
         return pred is None
 
@@ -169,6 +166,9 @@ def _single_match(pred: Any, gt: Any, *, attr_type: str, fusion_resolver: Option
     return str(pred).strip() == str(gt).strip()
 
 def format_valid(value: Any, *, attr_type: str, description: str = "") -> bool:
+    """True if a value has the form its type requires: a number, a boolean,
+    a non-empty string, or DD/MM/YYYY for a temporal attribute whose
+    description asks for it. None is valid. Used by Schema Validity."""
     if value is None:
         return True
     attr_type = (attr_type or "").strip().lower()

@@ -1,13 +1,10 @@
 """
-core/llm.py
+Language-model infrastructure shared by all stages: model factory, pricing
+and cost estimate, token counting, retry and structured-output fallback.
 
-Shared LLM infrastructure used by any pipeline stage (P1 per-cell, P2
-entity_match/extraction, P3 agentic loop): provider factory, retry/backoff,
-token counting, cost estimation, and structured-output-with-raw-fallback.
-
-Lives in core/, not a pipeline module, since P1/P3 need the identical
-provider selection and retry semantics — duplicating this per pipeline
-risks the retry logic and pricing table drifting out of sync.
+Two providers are supported, both through LangChain's ChatOpenAI: "openai"
+and "openrouter". A model must have an entry in _PRICE_PER_M, otherwise
+build_llm() refuses it, so that cost tracking never silently reports $0.
 """
 
 from __future__ import annotations
@@ -27,13 +24,12 @@ T = TypeVar("T", bound=BaseModel)
 # ---------------------------------------------------------------------------
 # Defaults / provider config
 #
-# Only "openai" and "openrouter" are supported providers (direct Anthropic
-# provider support was dropped); gpt-5 is the official default, OpenRouter
-# kept only for free-model test runs.
+# Note: DEFAULT_OPENAI_MODEL ("gpt-6.1-sol") has no entry in _PRICE_PER_M, so with
+# the openai provider a model must be given explicitly.
 # ---------------------------------------------------------------------------
 
 DEFAULT_OPENROUTER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
-DEFAULT_OPENAI_MODEL     = "gpt-5"
+DEFAULT_OPENAI_MODEL     = "gpt-6.1-sol"
 MAX_TOKENS               = 16000
 
 _ENV_KEYS = {
@@ -46,6 +42,7 @@ _DEFAULT_MODELS = {
 }
 
 def default_model_for(provider: str) -> str:
+    """Return the default model of a provider."""
     return _DEFAULT_MODELS[provider]
 
 
@@ -59,13 +56,16 @@ _PRICE_PER_M: Dict[str, tuple[float, float, float, float]] = {
     "gpt-5.5":                                (5, 0.5,  0, 30.00),
     "gpt-6.1-sol":                            (2, 0.1,  2.5, 10.00),
     "gpt-5-mini":                             (0.25, 0.025,  0, 2.00),
-    "z-ai/glm-5.3-flash":                     (0.045, 0,  0, 0.14),
 }
 
 
-_EXPLICIT_CACHE_MODELS = {"gpt-6.1-sol"}   # older models reject the cache fields
+# Models that accept explicit cache breakpoints. Older models reject the
+# cache fields.
+_EXPLICIT_CACHE_MODELS = {"gpt-6.1-sol"}
 
 def supports_explicit_cache(provider: str, model: Optional[str]) -> bool:
+    """True if the provider is "openai" and the model (or the provider's
+    default) accepts explicit cache breakpoints."""
     return provider == "openai" and (model or _DEFAULT_MODELS[provider]) in _EXPLICIT_CACHE_MODELS
 
 
@@ -76,7 +76,12 @@ def estimate_cost(
     cached_input_tokens: int = 0,
     cache_write_tokens: int = 0,
 ) -> float:
-    """cached_input_tokens and cache_write_tokens are subsets of input_tokens."""
+    """Estimate the cost of a call in USD.
+
+    cached_input_tokens and cache_write_tokens are subsets of input_tokens.
+    The remaining input is billed at the input rate, each subset at its own
+    rate. Returns 0.0 with a warning for a model without a price entry.
+    """
     prices = _PRICE_PER_M.get(model)
     if prices is None:
         logger.warning("No pricing entry for model %r — cost reported as $0.00.", model)
@@ -96,13 +101,10 @@ def estimate_cost(
 # ---------------------------------------------------------------------------
 
 class TokenCountHandler(BaseCallbackHandler):
-    """
-    Accumulates (not overwrites) across every on_llm_end firing. A single
-    handler instance is commonly reused across more than one real API
-    call — e.g. invoke_structured_with_fallback's structured attempt
-    followed by its raw fallback, or multiple retries in
-    invoke_with_retry — and every one of those calls incurs real token
-    cost that must be counted, not just the last call to complete.
+    """Count input, output, cached-input and cache-write tokens.
+
+    Counts accumulate over every call the handler sees, so a failed
+    structured attempt, its raw fallback and any retries are all billed.
     """
     def __init__(self) -> None:
         super().__init__()
@@ -112,9 +114,10 @@ class TokenCountHandler(BaseCallbackHandler):
         self.cache_write_tokens: int = 0
 
     def on_llm_end(self, response, **kwargs) -> None:
+        """Add the usage of one finished call, read from the provider's
+        usage fields."""
         llm_output = response.llm_output or {}
         usage = llm_output.get("usage") or llm_output.get("token_usage") or {}
-        # logger.info("RAW USAGE DEBUG: llm_output=%r", llm_output) ## delete later
         self.input_tokens  += int(usage.get("input_tokens")  or usage.get("prompt_tokens")    or 0)
         self.output_tokens += int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
         details = usage.get("prompt_tokens_details") or usage.get("input_tokens_details") or {}
@@ -129,6 +132,8 @@ class TokenCountHandler(BaseCallbackHandler):
 # ---------------------------------------------------------------------------
 
 def _is_retryable(exc: Exception) -> bool:
+    """True for transient errors: HTTP 429/500/502/503/504, or a message
+    mentioning a rate limit, a temporary failure or overload."""
     status = getattr(exc, "status_code", None) or getattr(getattr(exc, "response", None), "status_code", None)
     if status in (429, 500, 502, 503, 504):
         return True
@@ -149,8 +154,12 @@ def invoke_with_retry(
     base_delay: float = 10.0,
     max_delay: float = 60.0,
 ) -> T:
-    """Retries fn() on transient errors only. fn() must handle its own
-    non-retryable fallback internally (e.g. structured -> raw)."""
+    """Call fn(), retrying transient errors with exponential backoff.
+
+    Waits base_delay, then doubles, up to max_delay, for at most
+    max_attempts attempts. Non-transient errors are raised at once. After
+    the last attempt the last error is raised.
+    """
     last_exc: Optional[Exception] = None
     for attempt in range(1, max_attempts + 1):
         try:
@@ -185,10 +194,22 @@ def build_llm(
     prompt_cache_key: Optional[str] = None,
     explicit_cache: bool = True,
 ):
-    """
-    prompt_cache_key only applies to OpenAI's automatic prompt caching.
-    Gated here (not left to callers) since OpenRouter backends vary per
-    free model and won't honor it consistently.
+    """Build a ChatOpenAI client for "openai" or "openrouter".
+
+    Args:
+        provider: "openai" or "openrouter".
+        api_key: Falls back to OPENAI_API_KEY or OPENROUTER_API_KEY.
+        model: Falls back to the provider's default model.
+        max_tokens: Maximum output tokens.
+        prompt_cache_key: OpenAI only. Routes requests with a shared prefix
+            to the same cache.
+        explicit_cache: OpenAI only. If True and the model supports it,
+            enables explicit cache breakpoints.
+
+    Raises:
+        ValueError: If the model has no price entry, no API key is found,
+            or the provider is unknown.
+        ImportError: If langchain-openai is not installed.
     """
     resolved_key   = api_key or os.environ.get(_ENV_KEYS[provider], "")
     resolved_model = model or _DEFAULT_MODELS[provider]
@@ -228,6 +249,8 @@ def build_llm(
 # ---------------------------------------------------------------------------
 
 def _clean_json_text(raw_text: str) -> Optional[str]:
+    """Extract the outermost JSON object from a raw response, removing code
+    fences, LaTeX wrappers and control characters. None if there is none."""
     clean = re.sub(r"```(?:json)?|```", "", raw_text)
     clean = re.sub(r"\\begin\{[^}]*\}|\\end\{[^}]*\}|\\texttt\{?", "", clean)
     start, end = clean.find("{"), clean.rfind("}")
@@ -247,14 +270,17 @@ def invoke_structured_with_fallback(
     stage: str,
     handler: TokenCountHandler,
 ) -> T:
-    """
-    Try structured_llm first; on non-retryable failure (model ignored the
-    schema), fall back to a raw call on llm and hand-parse the JSON. The
-    whole attempt is retried end-to-end on transient errors via
-    invoke_with_retry, so a 429 hitting either call still gets retried.
-    handler accumulates tokens across both the structured attempt and the
-    raw fallback (see TokenCountHandler) so a failed-but-billed structured
-    call is never dropped from cost tracking.
+    """Call a stage and parse its output into output_model.
+
+    Tries structured_llm first. If it fails with a non-transient error
+    (e.g. the model ignored the schema), calls llm directly and parses the
+    JSON from the raw text. The whole attempt is retried on transient
+    errors via invoke_with_retry(), which is the only retry layer. handler
+    counts the tokens of every call made.
+
+    Raises:
+        RuntimeError: If no valid JSON can be parsed from the raw response.
+        Exception: The last transient error once all retries are used.
     """
 
     def _attempt_invoke() -> T:

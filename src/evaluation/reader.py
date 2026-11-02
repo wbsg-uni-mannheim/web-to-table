@@ -1,28 +1,20 @@
 """
-Evaluation reader (Web-to-Table, section 6.1: Evaluation Methodology).
+Reader for the run files written by output_layer.io.
 
-Primary per-cell signal comes from <stem>.json (run_info, run_summary,
-input_layer, cells). Deeper analyses (stage attribution 6.3.1, failure
-pattern analysis 6.3.2, qualitative case review 6.3.3, and P3's
-search-trace/query-decomposition analysis 6.4) additionally join in
-<stem>.calls.json (llm_calls, full prompts), <stem>.retrieval.json
-(retrieval metadata, source content not stripped), and <stem>.turns.json
-(agent_turns, P3 only) -- keyed by call_id / entity_name, matching the ids
-already carried on CellReport.
-
-This module only reads. It does not compute metrics (section 6.2) or run
-any analysis (section 6.3/6.4) -- those are separate modules that consume
-RunArtifact / iter_cells() from here.
+<stem>.json (run_info, run_summary, input_layer, cells) is the main file
+and is always loaded. The stage attribution, case exports and P3 analyses
+also join <stem>.calls.json, <stem>.retrieval.json and, for P3,
+<stem>.turns.json, by call_id and entity name. This module only reads.
 
 Usage:
-    run = load_run("runs/city/p2_record_oriented/2026-09-01T12-00-00")
-    run.trace.run_info.pipeline          # "p2_record_oriented"
-    run.calls()                          # lazy-loads <stem>.calls.json, cached
-    run.retrieval()                      # lazy-loads <stem>.retrieval.json, cached
-    run.turns()                          # None for P1/P2, loads for P3
+    run = load_run("data/city/output/city_p2_typei/<stem>.json")
+    run.trace.run_info.pipeline   # "p2_record_oriented"
+    run.calls()                   # <stem>.calls.json, loaded on first use
+    run.retrieval()               # <stem>.retrieval.json
+    run.turns()                   # <stem>.turns.json, None for P1/P2
 
-    runs = load_runs("runs/", dataset="city")
-    rows = list(iter_cells(runs))        # flat per-cell records across all matched runs
+    runs = load_runs("data/", dataset="city")
+    rows = list(iter_cells(runs))
 """
 
 from __future__ import annotations
@@ -33,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Iterable, Iterator, List, Optional, Union
 
-from .schemas import LeanRunTrace  # only this stays local
+from .schemas import LeanRunTrace
 from core.models import StageCall, RetrievalCallMeta, AgentTurn
 from output_layer.trace import CellReport
 
@@ -41,10 +33,8 @@ logger = logging.getLogger(__name__)
 
 PathLike = Union[str, Path]
 
-# Top-level keys that identify a file as a lean run-trace (<stem>.json), as
-# opposed to schema.json, ground_truth.json, type_i.json, or the sibling
-# .calls/.retrieval/.turns files -- content-based, not filename-based, so
-# discovery doesn't depend on any particular naming/directory convention.
+# Top-level keys that identify a main trace file (<stem>.json). Detection is
+# by content, not by file name, so it works for any folder layout.
 _TRACE_SIGNATURE = {"run_info", "run_summary", "input_layer", "cells"}
 
 
@@ -58,9 +48,8 @@ def _read_json(path: Path) -> object:
 
 
 def _unwrap(data: object, key: str) -> object:
-    """Used when sibling files (.calls/.retrieval/.turns) wrap their
-    payload under the RunTrace field name (e.g. {"llm_calls": {...}}), to
-    mirror RunTrace's own field names. Tolerate the bare payload too."""
+    """Return data[key] if a sibling file wraps its payload under the
+    RunTrace field name (e.g. {"llm_calls": {...}}), else data itself."""
     if isinstance(data, dict) and key in data and isinstance(data[key], (dict, list)):
         return data[key]
     return data
@@ -72,9 +61,14 @@ def _looks_like_trace(data: object) -> bool:
 
 @dataclass
 class RunArtifact:
-    """One run: the always-loaded lean trace, plus lazy accessors for the
-    heavier sibling files. `stem_path` is the path to <stem>.json; siblings
-    are resolved by replacing that suffix."""
+    """One run: <stem>.json, loaded at once, plus the sibling files, loaded
+    on first access and cached.
+
+    stem_path is the path to <stem>.json. Siblings are
+    <stem>.calls.json, <stem>.retrieval.json and <stem>.turns.json in the
+    same folder. A sibling that is missing or fails to parse returns None
+    (the failure is logged).
+    """
 
     stem_path: Path
     trace: LeanRunTrace
@@ -107,14 +101,15 @@ class RunArtifact:
 
     # -- lazy joins ----------------------------------------------------------------
     def calls(self) -> Optional[Dict[str, StageCall]]:
-        """<stem>.calls.json -> {call_id: StageCall}. None if file absent."""
+        """Return {call_id: StageCall} from <stem>.calls.json, or None."""
         if not self._calls_loaded:
             self._calls = self._load_mapping(self._sibling("calls"), "llm_calls", StageCall)
             self._calls_loaded = True
         return self._calls
 
     def retrieval(self) -> Optional[Dict[str, List[RetrievalCallMeta]]]:
-        """<stem>.retrieval.json -> {entity_name: [RetrievalCallMeta, ...]}. None if absent."""
+        """Return {entity_name: [RetrievalCallMeta]} from
+        <stem>.retrieval.json, or None."""
         if not self._retrieval_loaded:
             self._retrieval = self._load_list_mapping(
                 self._sibling("retrieval"), "retrieval", RetrievalCallMeta
@@ -123,8 +118,8 @@ class RunArtifact:
         return self._retrieval
 
     def turns(self) -> Optional[Dict[str, List[AgentTurn]]]:
-        """<stem>.turns.json -> {entity_name: [AgentTurn, ...]}. P3 only;
-        None for P1/P2 where the file is omitted entirely, or if missing."""
+        """Return {entity_name: [AgentTurn]} from <stem>.turns.json, or
+        None (always for P1 and P2, which write no turns file)."""
         if not self._turns_loaded:
             self._turns = self._load_list_mapping(self._sibling("turns"), "agent_turns", AgentTurn)
             self._turns_loaded = True
@@ -157,19 +152,24 @@ class RunArtifact:
             return None
 
 def is_prefilled(cell: CellReport) -> bool:
-    """True iff this cell arrived pre-filled in the input (Type II), per
-    the assembler's source stamp -- not a re-derivation from TableSpec,
-    just a read of what output_layer already decided."""
+    """True if the cell was prefilled in the input (cell_source "input")."""
     return cell.cell_source == "input"
 
 
 def non_prefilled_cells(run: RunArtifact) -> Dict[str, CellReport]:
-    """Cells the pipeline was actually asked to fill."""
+    """Return the cells the pipeline had to fill, i.e. all cells that were
+    not prefilled. Coverage, correctness and consistency are scoped to
+    them."""
     return {k: c for k, c in run.trace.cells.items() if not is_prefilled(c)}
 
 def load_run(stem_path: PathLike) -> RunArtifact:
-    """Load a single run from its <stem>.json path (or a bare .json path
-    with the trace-signature keys)."""
+    """Load one run from its <stem>.json, or from a folder that contains
+    exactly one trace file.
+
+    Raises:
+        TraceLoadError: If the file is not a trace, or the folder holds no
+            trace or several.
+    """
     path = Path(stem_path)
     if path.is_dir():
         candidates = discover_run_stems(path)
@@ -190,11 +190,10 @@ def load_run(stem_path: PathLike) -> RunArtifact:
 
 
 def discover_run_stems(root: PathLike) -> List[Path]:
-    """Find every lean-trace (<stem>.json) file under `root`, recursively.
-    Identified by content signature, not filename, so it can't be confused
-    with schema.json / ground_truth.json / input/type_i.json / the
-    .calls.json / .retrieval.json / .turns.json siblings, regardless of the
-    directory layout (runs/<dataset>/<pipeline>/..., or flat, etc.)."""
+    """Return the paths of all main trace files under root, recursively and
+    sorted. A file counts as one if it has the keys run_info, run_summary,
+    input_layer and cells, so schema, ground-truth, input and sibling files
+    are skipped."""
     root = Path(root)
     stems: List[Path] = []
     for path in root.rglob("*.json"):
@@ -217,12 +216,12 @@ def load_runs(
     pipeline: Optional[str] = None,
     dataset: Optional[str] = None,
 ) -> List[RunArtifact]:
-    """Batch-load every run under a folder of runs/pipelines/datasets.
+    """Load every run under root, optionally filtered by pipeline and
+    dataset.
 
-    Filters are applied post-load against run_info.pipeline / run_info.dataset
-    (exact match), not against directory names, so an unconventional layout
-    still filters correctly. A single unreadable/corrupt run is logged and
-    skipped rather than failing the whole batch.
+    Filters compare run_info.pipeline and run_info.dataset, not folder
+    names. A file that raises TraceLoadError is logged and skipped. A trace
+    that fails model validation raises.
     """
     runs: List[RunArtifact] = []
     for stem in discover_run_stems(root):
@@ -240,11 +239,9 @@ def load_runs(
 
 
 def iter_cells(runs: Iterable[RunArtifact]) -> Iterator[dict]:
-    """Flatten cells across one or more runs into per-cell records, each
-    tagged with its run's identifying context. This is the "primary per-cell
-    signal" the doc describes -- a thin reshape of <stem>.json only, no
-    metric computation. Downstream metric/analysis modules consume this.
-    """
+    """Yield one flat record per cell across runs, with the run's identity
+    (stem, dataset, pipeline, input mode, timestamps) and the cell's value
+    and provenance. A reshape of <stem>.json only, no metric."""
     for run in runs:
         info = run.trace.run_info
         for key, cell in run.trace.cells.items():

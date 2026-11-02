@@ -1,18 +1,17 @@
 """
-pipelines/p1_value_oriented/few_shots.py
+Few-shot examples for the cell-oriented extraction template, one per
+attribute type.
 
-Attribute-type-conditional few-shot examples for P1's cell-oriented
-extraction prompt (CELL_ORIENTED_TEMPLATE).
+P1 extracts one attribute at a time, so the example is chosen by attribute
+type rather than by entity type. Each shows one pattern:
 
-P1 extracts one attribute at a time and permits cross-source reasoning,
-so examples are selected by AttributeType rather than entity domain.
-Each example demonstrates a distinct reconciliation pattern: unit
-normalisation, specificity-based preference, deterministic derivation,
-and (below) genuine irreconcilable conflict emitting multiple candidates
-rather than a guessed single value.
+- numerical (Galaxy A55 battery): unit conversion, two candidates,
+- categorical (Suez continent): an irreconcilable conflict, both kept,
+- temporal (Sakamoto birth date): date-format conversion, conflict kept,
+- boolean (Suez vs Cairo population): derivation across two sources,
+  citing the highest source number and listing both in the rationale.
 
-Re-exported by pipelines/p3/few_shots.py as get_few_shot_cell, since P3's
-cell-level turns reuse P1's extraction chain and prompt template.
+Also used by P3's cell-level turns.
 """
 
 from __future__ import annotations
@@ -100,7 +99,7 @@ Expected output:
 }
 """
 
-# Boolean combined with cross-source derivation
+# Boolean, derived across two sources.
 _BOOLEAN_EXAMPLE = """\
 Attribute:
 - population exceeds national capital (key: population_exceeds_national_capital, type: boolean)
@@ -137,14 +136,9 @@ _FEW_SHOT_EXAMPLES: Dict[str, str] = {
 
 
 def get_few_shot_cell(attr_type: AttributeType) -> str:
-    """
-    Return the P1 cell-oriented few-shot example for an attribute's type.
-    Unknown/unsupported types fall back to _BOOLEAN_EXAMPLE: it is the only
-    example demonstrating both rationale branches ("" vs. a derivation
-    note) and a multi-candidate/conflict-shaped output, making it the most
-    representative single example for an attribute type with no dedicated
-    few-shot.
-    """
+    """Return the example for an attribute type (an AttributeType or its
+    string value, case-insensitive). Any other type gets the boolean
+    example."""
     key = (
         attr_type.value
         if isinstance(attr_type, AttributeType)

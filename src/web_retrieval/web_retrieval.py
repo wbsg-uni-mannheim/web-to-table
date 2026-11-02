@@ -1,36 +1,25 @@
 """
-web_retrieval.py
-
-Public facade for the Web Retrieval Module.
-
-Pipelines import only this file.  They never touch ExaRetriever,
-QueryConfig, build_*_query, or url_to_exclude_entry directly.
-
-Three pipeline-oriented entry points:
+Pipeline-facing entry points of the Web Retrieval Module.
 
     retrieve_for_cells(spec, retriever, ...)
-        → Dict[entity_name, Dict[attr_key, RetrievalResult]]
-        Used by Pipeline 1 (value-oriented / claim verification).
+        -> {entity_name: {attr_key: RetrievalResult}}
+        One cell query per open cell (P1).
 
     retrieve_for_entities(spec, retriever, ...)
-        → Dict[entity_name, RetrievalResult]
-        Used by Pipeline 2 (record-oriented IE+DI) and
-        Pipeline 3 (agentic deep research) for their initial per-entity query.
+        -> {entity_name: RetrievalResult}
+        One entity query per entity with open cells (P2).
 
     retrieve_single_query(query, retriever, ...)
-        → RetrievalResult
-        Used by Pipeline 3's iterative search loop to re-issue a
-        follow-up query, optionally excluding domains already seen in an
-        earlier turn. Kept here (rather than P3 calling ExaRetriever and
-        url_to_exclude_entry directly) so this file stays the only
-        pipeline-facing surface of the module.
+        -> RetrievalResult
+        One query built by the caller (P3, both entity and cell turns),
+        optionally excluding domains already used.
 
-Reputation scoring: ExaRetriever.search() never attaches reputation_score
-itself (see retriever.py's module docstring) — it's batched here instead,
-once per call to any of the three entry points above, across every
-SearchResult the call produced. This lets ReputationScorer.score_urls()
-dedupe domains and use OpenPageRank's 100-domain bulk endpoint, instead of
-scoring ~top_k domains at a time per query.
+    format_context_for_prompt(retrieval_result, ...)
+        -> str
+        The numbered source blocks given to the language-model stages.
+
+Each entry point attaches reputation once per call, across all results it
+produced, so that domains are scored in bulk.
 """
 
 from __future__ import annotations
@@ -50,11 +39,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 def _attach_reputation_batch(retriever: ExaRetriever, retrievals: List[RetrievalResult]) -> None:
-    """
-    Flatten every SearchResult across a batch of RetrievalResults and
-    attach reputation in one call, so score_urls() sees the whole batch's
-    domains at once rather than one query's worth at a time.
-    """
+    """Attach reputation to all results of several retrievals in one call."""
     all_results = [sr for rr in retrievals for sr in rr.results]
     retriever.attach_reputation(all_results)
 
@@ -73,33 +58,19 @@ def retrieve_for_cells(
     start_published_date: Optional[str] = None,
     end_published_date: Optional[str] = None,
 ) -> Dict[str, Dict[str, RetrievalResult]]:
-    """
-    Retrieve web documents for every missing (entity, attribute) cell.
+    """Run one cell query per open cell (P1).
 
-    Returns
-    -------
-    {
-        entity_name: {
-            attr_key: RetrievalResult,
-            ...
-        },
-        ...
-    }
+    Args:
+        spec: The TableSpec from the Input Layer.
+        retriever: The shared ExaRetriever.
+        config: Query settings. Defaults to QueryConfig().
+        top_k: Overrides the retriever's top_k.
+        exclude_urls: URLs whose domains are excluded from every query.
+        start_published_date: Optional lower bound on the publication date.
+        end_published_date: Optional upper bound on the publication date.
 
-    Only missing cells are included.  Pre-filled cells are skipped.
-
-    Parameters
-    ----------
-    spec:
-        The normalized TableSpec from the input layer.
-    retriever:
-        A configured ExaRetriever instance.
-    config:
-        Optional QueryConfig to tune query construction.
-    top_k:
-        Override per-call top_k (e.g. increase for harder attributes).
-    start_published_date / end_published_date:
-        Optional YYYY-MM-DD bounds applied to every cell query in this call.
+    Returns:
+        {entity_name: {attr_key: RetrievalResult}} for open cells only.
     """
     cfg = config or QueryConfig()
     extra_exclude = [url_to_exclude_entry(u) for u in (exclude_urls or [])] or None
@@ -153,28 +124,20 @@ def retrieve_for_entities(
     start_published_date: Optional[str] = None,
     end_published_date: Optional[str] = None,
 ) -> Dict[str, RetrievalResult]:
-    """
-    Retrieve web documents for each entity as a whole.
+    """Run one entity query per entity with open cells (P2).
 
-    One query per entity covers all attributes in a single Exa call,
-    which is more cost-efficient than per-cell retrieval.
+    Args:
+        spec: The TableSpec from the Input Layer.
+        retriever: The shared ExaRetriever.
+        config: Query settings. Defaults to QueryConfig().
+        top_k: Overrides the retriever's top_k.
+        exclude_urls: URLs whose domains are excluded from every query.
+        start_published_date: Optional lower bound on the publication date.
+        end_published_date: Optional upper bound on the publication date.
 
-    Returns
-    -------
-    {entity_name: RetrievalResult, ...}
-
-    Parameters
-    ----------
-    spec:
-        The normalized TableSpec from the input layer.
-    retriever:
-        A configured ExaRetriever instance.
-    config:
-        Optional QueryConfig to tune query construction.
-    top_k:
-        Override per-call top_k.
-    start_published_date / end_published_date:
-        Optional YYYY-MM-DD bounds applied to every entity query in this call.
+    Returns:
+        {entity_name: RetrievalResult}. Fully prefilled entities are
+        skipped.
     """
     cfg = config or QueryConfig()
     extra_exclude = [url_to_exclude_entry(u) for u in (exclude_urls or [])] or None
@@ -209,7 +172,7 @@ def retrieve_for_entities(
 
 
 # ---------------------------------------------------------------------------
-# Single ad hoc query (P3's iterative re-search entry point)
+# Single query (P3)
 # ---------------------------------------------------------------------------
 
 def retrieve_single_query(
@@ -221,19 +184,23 @@ def retrieve_single_query(
     start_published_date: Optional[str] = None,
     end_published_date: Optional[str] = None,
 ) -> RetrievalResult:
-    """
-    Issue one already-built query. Unlike retrieve_for_cells /
-    retrieve_for_entities, which build queries from a TableSpec, the
-    query here is fully formed by the caller — P3's agent-generated
-    free-form query for a cell-level turn, or a P2-style entity-level
-    query for P3's current batch of attributes. This function just runs
-    it and attaches reputation; it does no query construction itself.
+    """Run one query built by the caller (P3).
 
-    seen_urls excludes domains already seen in an earlier turn for this
-    entity (P3's Memory) so back-to-back turns don't keep resurfacing the
-    same pages. Reputation is attached per-call rather than batched,
-    since a lone query has no other SearchResults in this call to batch
-    against (see module docstring on _attach_reputation_batch).
+    The query is either an entity query for the attributes of an entity
+    turn, or a language-model query for a cell turn. No query is built
+    here.
+
+    Args:
+        query: The query string.
+        retriever: The shared ExaRetriever.
+        seen_urls: URLs whose domains are excluded, i.e. the domains P3 has
+            already used for the attributes of this turn.
+        top_k: Overrides the retriever's top_k.
+        start_published_date: Optional lower bound on the publication date.
+        end_published_date: Optional upper bound on the publication date.
+
+    Returns:
+        The RetrievalResult, with reputation attached.
     """
     extra_exclude = [url_to_exclude_entry(u) for u in (seen_urls or [])] or None
     result = retriever.search(
@@ -248,7 +215,7 @@ def retrieve_single_query(
 
 
 # ---------------------------------------------------------------------------
-# Convenience: format retrieved context for prompt injection
+# Prompt context
 # ---------------------------------------------------------------------------
 
 def format_context_for_prompt(
@@ -258,38 +225,25 @@ def format_context_for_prompt(
     separator: str = "\n\n---\n\n",
     include_language_tag: bool = False,
 ) -> str:
-    """
-    Flatten a RetrievalResult into a text block ready for LLM prompt injection.
+    """Format a RetrievalResult as numbered source blocks for a prompt.
 
-    Each document is formatted as:
+    Each block reads:
+
         [Source N] <title> (<url>) — Published: <published_date>
         <content>
 
-    published_date is surfaced explicitly in the header so the extraction/
-    fusion LLM can apply recency-based fusion methods (recency,
-    recency_precision) — this was the whole point of the Exa migration.
-    When Exa doesn't return a date for a given result (it's optional,
-    not every page carries reliable metadata), the "— Published:" suffix
-    is simply omitted for that source rather than printing an empty value.
+    The "Published" part is omitted when Exa returns no date.
 
-    Parameters
-    ----------
-    retrieval_result:
-        The result from retriever.search().
-    top_k:
-        Limit the number of documents included (defaults to all).
-    separator:
-        String placed between documents.
-    include_language_tag:
-        If True, append the best-effort detected language to the header
-        (e.g. "— Language: ja"). Off by default: detected_language is
-        logged on SearchResult for post-hoc analysis, but injecting it
-        into the prompt risks nudging the LLM's handling of non-English
-        sources rather than just informing your evaluation.
+    Args:
+        retrieval_result: The result to format.
+        top_k: Maximum number of sources. Defaults to all.
+        separator: String placed between blocks.
+        include_language_tag: If True, append " — Language: <code>" to the
+            header. Off by default, so the language tag stays out of the
+            prompt.
 
-    Returns
-    -------
-    A single string.  Returns "" if the result is empty or errored.
+    Returns:
+        The formatted context, or "" if the result is empty or errored.
     """
     if retrieval_result.error or retrieval_result.is_empty:
         return ""

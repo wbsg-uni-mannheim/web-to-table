@@ -1,23 +1,24 @@
 #!/usr/bin/env python
 """
-scripts/rerun_output_layer.py
+Re-run only the Output Layer (fusion, casting, assembly, trace) on saved
+runs, without retrieval or model calls. Used after changing
+output_layer/fusion.py or caster.py.
 
-Re-run ONLY the output layer (fusion -> cast -> assemble -> trace -> write) on saved
-runs. No retrieval, no LLM. Use after changing output_layer/fusion.py or caster.py.
+Reads every main trace file under --data-root (or the --stems files), with
+its .calls, .retrieval and, for P3, .turns siblings. The pre-fusion
+candidates come from cells[].candidates.
 
-Reads   data/<dataset>/output/<dataset>_pN_<date>/<stem>.json (+ .calls / .retrieval /
-        [.turns].json). Pre-fusion candidates come from cells[].candidates.
-Writes  <stem>.json and <stem>.csv in place (the only files fusion can change).
-        Before the first rewrite, the original files of that run are copied to
-        --archive-dir, which lives OUTSIDE data/ so evaluation never discovers them.
-        run_info.config_hash becomes "<original>+output_layer@<git HEAD>" (commit first!).
+Writes <stem>.json and <stem>.csv in place, the only files fusion can
+change. Before the first rewrite, the run's original files are copied to
+--archive-dir, which should lie outside data/ so that the evaluation does
+not find them. run_info.config_hash becomes
+"<original>+output_layer@<git HEAD>", so commit first.
 
-Examples
-  python scripts/rerun_output_layer.py --pipeline p2
-  python scripts/rerun_output_layer.py --pipeline p1 p3 --dataset city athlete
-  python scripts/rerun_output_layer.py --pipeline all --dry-run -v
-  python scripts/rerun_output_layer.py --pipeline all -v
-  python scripts/rerun_output_layer.py --stems data/city/output/city_p2_18092026/berlin.json
+Examples:
+    python scripts/rerun_output_layer.py --pipeline p2
+    python scripts/rerun_output_layer.py --pipeline p1 p3 --dataset city athlete
+    python scripts/rerun_output_layer.py --pipeline all --dry-run -v
+    python scripts/rerun_output_layer.py --stems data/city/output/<folder>/<stem>.json
 """
 
 from __future__ import annotations
@@ -70,10 +71,12 @@ def _unwrap(data: Any, key: str) -> Any:
 
 
 def _stem(path: Path) -> str:
+    """File name without ".json"."""
     return path.name[: -len(".json")]
 
 
 def _git_commit() -> str:
+    """Current git commit, or "unknown"."""
     try:
         return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     except Exception:
@@ -88,7 +91,9 @@ def _rerun_hash(old: Optional[str]) -> str:
 
 
 def discover_traces(root: Path) -> Iterator[Tuple[Path, dict]]:
-    """Find lean-trace files by content signature, any directory layout."""
+    """Yield (path, content) of every main trace file under root, found by
+    its keys (any folder layout). Hidden folders and sibling files are
+    skipped."""
     for p in sorted(root.rglob("*.json")):
         if any(part.startswith(".") for part in p.relative_to(root).parts):
             continue
@@ -103,6 +108,8 @@ def discover_traces(root: Path) -> Iterator[Tuple[Path, dict]]:
 
 
 def candidates_from_trace(trace: dict) -> Dict[str, Dict[str, List[CandidateValue]]]:
+    """Rebuild {entity_name: {attr_key: candidates}} from cells[].candidates.
+    Prefilled cells get no entry."""
     out: Dict[str, Dict[str, List[CandidateValue]]] = {}
     for cell in trace["cells"].values():
         per_entity = out.setdefault(cell["entity_name"], {})
@@ -115,6 +122,11 @@ def candidates_from_trace(trace: dict) -> Dict[str, Dict[str, List[CandidateValu
 
 
 def _load_sidecar(base: Path, stem: str, suffix: str, key: str, required: bool) -> Any:
+    """Load a sibling file, or None if it is missing and not required.
+
+    Raises:
+        FileNotFoundError: If a required sibling file is missing.
+    """
     path = base / f"{stem}{suffix}"
     if not path.exists():
         if required:
@@ -128,6 +140,19 @@ def _load_sidecar(base: Path, stem: str, suffix: str, key: str, required: bool) 
 # ---------------------------------------------------------------------------
 
 def rerun_one(path: Path, trace: dict, fusion_runner: FusionRunner):
+    """Re-fuse one run from its stored candidates and rebuild its trace.
+
+    The calls and retrieval files are required, and the turns file for P3.
+    Logs a warning if the number of loaded candidates differs from
+    run_summary.
+
+    Returns:
+        (new RunTrace, new AssembledTable).
+
+    Raises:
+        RuntimeError: If run_summary reports candidates but the trace stores
+            none, so the run cannot be re-fused.
+    """
     stem, base = _stem(path), path.parent
     is_p3 = trace["run_info"]["pipeline"] == PIPELINES["p3"]
 
@@ -165,6 +190,8 @@ def rerun_one(path: Path, trace: dict, fusion_runner: FusionRunner):
 
 
 def changed_cells(old_cells: dict, assembled) -> List[Tuple[str, str, Any, Any]]:
+    """Return (entity, attr_key, old value, new value) for every cell whose
+    value changed."""
     changed = []
     for cell in old_cells.values():
         row = assembled.get_row(cell["entity_name"])
@@ -180,7 +207,9 @@ def changed_cells(old_cells: dict, assembled) -> List[Tuple[str, str, Any, Any]]
 # ---------------------------------------------------------------------------
 
 def archive_originals(src_json: Path, data_root: Path, archive_dir: Path) -> None:
-    """Copy this run's original files once (the FIRST original is never overwritten)."""
+    """Copy the run's files into archive_dir, keeping their path relative to
+    data_root. Skipped if an archived copy exists, so the first original
+    is never overwritten."""
     try:
         rel = src_json.parent.resolve().relative_to(data_root.resolve())
     except ValueError:
@@ -209,6 +238,7 @@ def write_outputs(new_trace, assembled, *, src_json: Path) -> None:
 # ---------------------------------------------------------------------------
 
 def _iter_targets(args) -> Iterator[Tuple[Path, dict]]:
+    """The --stems files, or all traces under --data-root."""
     if args.stems:
         for p in args.stems:
             yield p, _load_json(p)
@@ -217,6 +247,8 @@ def _iter_targets(args) -> Iterator[Tuple[Path, dict]]:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    """Re-fuse the selected runs. Returns 0 on success, 1 if any run
+    failed, 2 if no run matched."""
     ap = argparse.ArgumentParser(description="Re-run only the output layer on saved runs.")
     ap.add_argument("--pipeline", nargs="+", choices=[*PIPELINES, "all"], default=["all"],
                     help="which pipeline outputs to re-run (default: all)")

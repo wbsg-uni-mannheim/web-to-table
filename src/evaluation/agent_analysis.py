@@ -1,23 +1,20 @@
 """
-Agent-Oriented Pipeline Analysis (Web-to-Table, section 6.4). P3 only.
+Analysis of P3's search behaviour. P3 runs only.
 
-Per the doc: P3's deterministic control loop makes tool-use/planning/memory
-evaluation out of scope by design. What's left to evaluate is (a) search
-behavior, fully automatable from trace fields, and (b) query decomposition
-quality, which the doc itself says is manual ("scale TBD") -- so this module
-automates (a) fully and, for (b), only prepares the sample for a human to
-score rather than inventing a scoring rubric.
+P3's controller is deterministic and its tools run in a fixed order, so
+what remains to evaluate is its search behaviour and its free-form
+queries:
 
-Turn classification: AgentTurn.action_kind ("entity_level"/"cell_level") is
-set directly by graph.py's turn nodes at construction time and is the
-primary source.
+- search statistics per entity: turns by kind, distinct sources, stop
+  reason,
+- final tags per attribute, by difficulty, and the exhaustion breakdown,
+- trajectories: turn sequences and their step-to-step transitions,
+- free-form queries: counts per attribute, and an export with a sample
+  for manual reading (scoring is manual),
+- joins of tags and query counts with correctness.
 
-Covers 6.4.1 (search stats, stop-reason/difficulty distribution, exhaustion
-breakdown, reformulation counts), 6.4.2 (trajectory shaping), 6.4.3
-(sampling only -- scoring is manual), and 6.4.4 (attribute-level join for
-the turns-vs-accuracy discussion). Interpretation/write-up for 6.4.1's
-difficulty-correlation and 6.4.4's discussion is manual; this module only
-produces the tables.
+Turn kinds come from AgentTurn.action_kind. Every function that needs the
+turns raises for a non-P3 run or a missing turns file.
 """
 
 from __future__ import annotations
@@ -33,14 +30,14 @@ from .reader import RunArtifact, non_prefilled_cells
 
 P3_PIPELINE = "p3_agent_oriented"
 
-# Tags as produced by pipelines/p3/evaluation.py's evaluate().
+# Tags of P3's evaluation step. Not used in this module.
 FINAL_TAGS = ("sufficient", "entity_level", "cell_level", "exhausted")
 
 
 def _require_p3_turns(run: RunArtifact) -> Dict[str, list]:
-    """Guards every function below that reads turns.json: fails loudly on a
-    non-P3 run or a missing turns file, rather than returning an empty/
-    misleading result that looks like "no turns happened"."""
+    """Return the run's turns, or raise ValueError for a non-P3 run or a
+    missing turns file, so that a missing file is not read as "no
+    turns"."""
     if run.pipeline != P3_PIPELINE:
         raise ValueError(f"{run.stem_path}: not a P3 run (pipeline={run.pipeline!r})")
     turns = run.turns()
@@ -50,9 +47,9 @@ def _require_p3_turns(run: RunArtifact) -> Dict[str, list]:
 
 
 def _turn_kind_lookup(run: RunArtifact, entity_name: str, turns: list) -> Dict[int, str]:
-    """turn_index -> "entity_level" | "cell_level" for one entity's turns.
-    Prefers AgentTurn.action_kind; falls back to retrieval.json's
-    query_mode for older runs that predate action_kind."""
+    """Map turn_index to "entity_level" or "cell_level" for one entity:
+    from AgentTurn.action_kind, else (older runs) from the query_mode of
+    the entity's retrieval records."""
     direct = {t.turn_index: t.action_kind for t in turns if t.action_kind is not None}
     if direct:
         return direct
@@ -64,6 +61,7 @@ def _turn_kind_lookup(run: RunArtifact, entity_name: str, turns: list) -> Dict[i
 
 @dataclass
 class EntitySearchTrace:
+    """Search statistics of one P3 entity."""
     entity_name: str
     n_turns: int
     n_entity_level_turns: int
@@ -78,6 +76,8 @@ class EntitySearchTrace:
 
 
 def entity_search_trace(run: RunArtifact, entity_name: str) -> EntitySearchTrace:
+    """Turn counts by kind, distinct source URLs and stop reason (from the
+    last turn) of one entity."""
     turns_by_entity = _require_p3_turns(run)
     turns = sorted(turns_by_entity.get(entity_name, []), key=lambda t: t.turn_index)
     kind_lookup = _turn_kind_lookup(run, entity_name, turns)
@@ -111,18 +111,14 @@ def entity_search_trace(run: RunArtifact, entity_name: str) -> EntitySearchTrace
 
 
 def search_trace_stats(run: RunArtifact) -> List[EntitySearchTrace]:
-    """One EntitySearchTrace per entity in a P3 run: turn counts, distinct
-    sources visited, stop reason. Reformulation count and difficulty
-    slicing are per-attribute, not per-entity -- see
-    query_reformulation_counts / reformulation_distribution and
-    stop_reason_distribution below instead of trying to fold them in here."""
+    """One EntitySearchTrace per entity with turns. Fully prefilled entities
+    have no turns and are left out."""
     turns_by_entity = _require_p3_turns(run)
     return [entity_search_trace(run, name) for name in turns_by_entity]
 
 
 def search_trace_table(run: RunArtifact) -> List[dict]:
-    """One row per entity: turns, distinct sources, stop reason/exhaustion --
-    the per-entity numbers 6.4.1 asks for."""
+    """search_trace_stats() as one flat row per entity."""
     return [
         {
             "entity_name": t.entity_name,
@@ -139,7 +135,8 @@ def search_trace_table(run: RunArtifact) -> List[dict]:
 
 
 def exhaustion_breakdown_by_difficulty(run: RunArtifact, schema: Optional[DatasetSchema]) -> List[dict]:
-    """ExhaustionBreakdown sliced by attribute difficulty."""
+    """ExhaustionBreakdown counts and rates per attribute difficulty
+    (None without a schema entry)."""
     tags = attribute_final_tags(run)
     counts: Dict[Optional[str], ExhaustionBreakdown] = defaultdict(ExhaustionBreakdown)
     for (_entity_name, attr_key), tag in tags.items():
@@ -159,12 +156,16 @@ def exhaustion_breakdown_by_difficulty(run: RunArtifact, schema: Optional[Datase
 
 
 # --------------------------------------------------------------------------- #
-# Reformulation counts (6.4.1) -- one query_generation call = one attempt
+# Reformulations: one query-generation call = one free-form query
 # --------------------------------------------------------------------------- #
 
 def query_reformulation_counts(run: RunArtifact) -> Dict[Tuple[str, str], int]:
-    """(entity_name, attr_key) -> number of query_generation calls issued
-    -- each one is a free-form re-search attempt (max 2/attr by budget)."""
+    """Map (entity_name, attr_key) to the number of free-form queries (at
+    most 2). Attributes without any are absent.
+
+    Raises:
+        ValueError: If calls.json is missing.
+    """
     calls = run.calls()
     if calls is None:
         raise ValueError(f"{run.stem_path}: no .calls.json found for this run")
@@ -177,8 +178,8 @@ def query_reformulation_counts(run: RunArtifact) -> Dict[Tuple[str, str], int]:
 
 
 def reformulation_distribution(run: RunArtifact, schema: Optional[DatasetSchema] = None) -> List[dict]:
-    """One row per (difficulty, n_reformulations) with a count -- shape of
-    the reformulation-count histogram, sliced by difficulty."""
+    """Count of attributes per (difficulty, number of free-form queries).
+    Attributes with no free-form query do not appear."""
     counts = query_reformulation_counts(run)
     dist: Dict[Tuple[Optional[str], int], int] = Counter()
     for (_entity_name, attr_key), n in counts.items():
@@ -191,13 +192,13 @@ def reformulation_distribution(run: RunArtifact, schema: Optional[DatasetSchema]
 
 
 # --------------------------------------------------------------------------- #
-# Stop reason / exhaustion, at attribute granularity
+# Final tags and exhaustion, per attribute
 # --------------------------------------------------------------------------- #
 
 def attribute_final_tags(run: RunArtifact) -> Dict[Tuple[str, str], str]:
-    """(entity_name, attr_key) -> final tag, read from each entity's LAST
-    turn (evaluate() recomputes every attribute's tag every turn, so the
-    last turn's snapshot is each attribute's end-of-run status)."""
+    """Map (entity_name, attr_key) to the attribute's tag after the last
+    turn: the last turn's final_tags, else (older runs) its pre-turn
+    tags."""
     turns_by_entity = _require_p3_turns(run)
     result: Dict[Tuple[str, str], str] = {}
     for entity_name, turns in turns_by_entity.items():
@@ -210,11 +211,8 @@ def attribute_final_tags(run: RunArtifact) -> Dict[Tuple[str, str], str]:
 
 
 def stop_reason_distribution(run: RunArtifact, schema: Optional[DatasetSchema] = None) -> List[dict]:
-    """One row per (difficulty tier, final tag) with a count -- "one row per
-    attribute-difficulty tier, columns = final tag" per the doc. Whether
-    difficulty correlates with resolution rate is read off this table by
-    hand, not computed here. If no schema is given, difficulty is reported
-    as None (ungrouped)."""
+    """Count of attributes per (difficulty, final tag). Difficulty is None
+    without a schema."""
     tags = attribute_final_tags(run)
     counts: Dict[Tuple[Optional[str], str], int] = Counter()
     for (_entity_name, attr_key), tag in tags.items():
@@ -228,17 +226,18 @@ def stop_reason_distribution(run: RunArtifact, schema: Optional[DatasetSchema] =
 
 @dataclass
 class ExhaustionBreakdown:
-    """Splits the non-"sufficient" outcomes into the two failure modes the
-    doc distinguishes:
-    - exhausted: the attribute used up BOTH its entity-level attempts and
-      its one cell-level free-form query, per pipelines/p3/evaluation.py's
-      own tag logic -- "even the agent's own free-form query couldn't
-      resolve it".
-    - cut_short_by_budget: final tag is still "entity_level" or
-      "cell_level" (it had attempts left under its own per-attribute cap)
-      but the entity's total 6-query budget ran out first -- "entity-level
-      search wasn't enough [to even get a full attempt]", not a failure of
-      the free-form query itself, since it was never tried.
+    """Final outcomes of P3's attributes.
+
+    sufficient: the sufficiency check holds.
+    exhausted: the attribute used all its own queries (two entity-level,
+        two cell-level) without becoming sufficient.
+    cut_short_by_budget: its final tag is still entity_level or
+        cell_level, i.e. it had queries left when the entity's six
+        searches ran out.
+
+    exhausted_rate = exhausted / (exhausted + cut_short_by_budget), a
+    process measure, not a failure rate. exhausted_rate_total =
+    exhausted / all.
     """
 
     sufficient: int = 0
@@ -260,6 +259,7 @@ class ExhaustionBreakdown:
 
 
 def exhaustion_breakdown(run: RunArtifact) -> ExhaustionBreakdown:
+    """ExhaustionBreakdown over all attributes of a run."""
     bd = ExhaustionBreakdown()
     for tag in attribute_final_tags(run).values():
         if tag == "sufficient":
@@ -272,24 +272,21 @@ def exhaustion_breakdown(run: RunArtifact) -> ExhaustionBreakdown:
 
 
 def exhaustion_vs_correctness(run, schema, gt, *, match_config=None) -> List[dict]:
-    """Cross-tab of final_tag x is_correct, per attribute -- answers
-    whether 'exhausted'/'cut_short_by_budget' actually correlates with
-    wrong answers, or just means evaluation wanted more corroboration
-    for an answer that was already right."""
+    """Count of attributes per (final tag, correct), to test whether the
+    sufficiency tags signal correctness."""
     rows = attribute_level_discussion(run, schema, gt, match_config=match_config)
     counts = Counter((r["final_tag"], r["is_correct"]) for r in rows)
     return [{"final_tag": tag, "is_correct": ok, "count": n} for (tag, ok), n in counts.items()]
 
 
 # --------------------------------------------------------------------------- #
-# Trajectory Description (data shaping only -- visualization is a separate step)
+# Trajectories (data only, plotting is done elsewhere)
 # --------------------------------------------------------------------------- #
 
 def entity_trajectory(run: RunArtifact, entity_name: str) -> List[str]:
-    """Ordered turn-kind sequence plus a trailing "stop:<reason>" marker,
-    e.g. ["entity_level", "entity_level", "cell_level", "stop:budget_exhausted"].
-    Intended as input to a Sankey/sequence plot, not a plot itself -- the doc
-    leaves the visualization choice open (Sankey / turn-by-turn / LangSmith)."""
+    """The entity's turn kinds in order, followed by "stop:<reason>", e.g.
+    ["entity_level", "entity_level", "cell_level", "stop:budget_exhausted"].
+    A turn of unknown kind is "unclassified"."""
     turns_by_entity = _require_p3_turns(run)
     turns = sorted(turns_by_entity.get(entity_name, []), key=lambda t: t.turn_index)
     kind_lookup = _turn_kind_lookup(run, entity_name, turns)
@@ -300,16 +297,15 @@ def entity_trajectory(run: RunArtifact, entity_name: str) -> List[str]:
 
 
 def all_trajectories(run: RunArtifact) -> Dict[str, List[str]]:
+    """entity_trajectory() for every entity with turns."""
     turns_by_entity = _require_p3_turns(run)
     return {name: entity_trajectory(run, name) for name in turns_by_entity}
 
 
 def trajectory_flow_counts(run: RunArtifact) -> List[Tuple[str, str, int]]:
-    """Aggregates all_trajectories() into (source_step, target_step, count)
-    triples -- direct input for a Sankey diagram. Each triple counts how
-    many entities took that step-to-step transition, across their full
-    path (including the trailing "stop:<reason>" node). Plotting itself
-    stays in run_evaluation.py / notebook, not here."""
+    """Count step-to-step transitions over all trajectories, including the
+    final stop node, as (source, target, count) triples for a Sankey
+    diagram."""
     edge_counts: Counter[Tuple[str, str]] = Counter()
     for path in all_trajectories(run).values():
         for i in range(len(path) - 1):
@@ -317,16 +313,12 @@ def trajectory_flow_counts(run: RunArtifact) -> List[Tuple[str, str, int]]:
     return [(src, tgt, n) for (src, tgt), n in edge_counts.items()]
 
 # --------------------------------------------------------------------------- #
-# Query Decomposition Quality -- full export + sample marking; scoring is
-# manual (doc: "scale TBD")
+# Free-form queries: export and sample for manual reading
 # --------------------------------------------------------------------------- #
 
 def _insufficiency_reason_for(run: RunArtifact, entity_name: str, turn_index: int, attr_key: str) -> Optional[str]:
-    """Looks up WHY a free-form query was issued for this attribute at this
-    turn -- read from AgentTurn.tagged[attr_key].insufficiency_reason
-    (candidate count / reputation / freshness deficiency, per
-    AttributeMemory.insufficiency_reason()). None if turns.json is
-    unavailable or the attribute isn't tagged at that turn."""
+    """Why the attribute was still insufficient at this turn, from the
+    turn's pre-turn tags. None if not available."""
     turns = run.turns()
     if turns is None:
         return None
@@ -337,12 +329,14 @@ def _insufficiency_reason_for(run: RunArtifact, entity_name: str, turn_index: in
 
 
 def export_free_form_queries(run: RunArtifact, schema: DatasetSchema) -> List[dict]:
-    """One row per free-form (cell-level) query-generation call, ALL
-    difficulties -- free-form queries can fire on easy attributes too (not
-    enough candidates / reputation / freshness), so difficulty alone
-    doesn't explain why a query was issued. insufficiency_reason carries
-    that. `score`/`notes` left blank for manual fill-in; `is_sample`
-    defaults False, set by mark_query_sample() below."""
+    """One row per free-form query of a run, for all difficulties, with the
+    attribute's type and difficulty, the turn, why the attribute was still
+    insufficient, the query and the model's reasoning. is_sample is False
+    and score and notes are empty, for manual reading.
+
+    Raises:
+        ValueError: If calls.json is missing.
+    """
     calls = run.calls()
     if calls is None:
         raise ValueError(f"{run.stem_path}: no .calls.json found for this run")
@@ -379,11 +373,9 @@ def mark_query_sample(
     n: Optional[int] = None,
     seed: int = 0,
 ) -> List[dict]:
-    """Sets is_sample=True on eligible rows -- either all of them (n=None;
-    do this if the pool is small) or a reproducible random subset of size
-    n. difficulties=None (default) samples across ALL difficulties, since
-    easy attributes can issue free-form queries too; pass a tuple to
-    restrict. Returns a new list; does not mutate the input."""
+    """Return a copy of the rows with is_sample set on all eligible rows
+    (n=None) or on a seeded random subset of size n. difficulties
+    restricts the eligible rows (None: all)."""
     import random
 
     rows = [dict(r) for r in rows]
@@ -395,7 +387,7 @@ def mark_query_sample(
 
 
 # --------------------------------------------------------------------------- #
-# Discussion support (6.4.4)
+# Joins with correctness
 # --------------------------------------------------------------------------- #
 
 def entity_level_summary(
@@ -405,11 +397,9 @@ def entity_level_summary(
     *,
     match_config: Optional[MatchConfig] = None,
 ) -> List[dict]:
-    """One row per entity: search behavior (turns, budget exhaustion) next
-    to that entity's own correctness rate. Coarser than
-    attribute_level_discussion below -- use this only for an entity-level
-    view; the doc's "stratified by difficulty" ask needs the attribute-level
-    join instead, since exhaustion/tags are decided per attribute."""
+    """One row per entity: its search statistics next to its share of
+    correct GT-covered non-prefilled cells (a correctly empty gold-null
+    cell counts as correct)."""
     match_config = match_config or MatchConfig()
     per_entity_cells: Dict[str, List[bool]] = defaultdict(list)
     for cell in non_prefilled_cells(run).values():
@@ -451,11 +441,10 @@ def attribute_level_discussion(
     *,
     match_config: Optional[MatchConfig] = None,
 ) -> List[dict]:
-    """One row per (entity, attr_key): final tag, reformulation count, and
-    correctness -- the granularity the doc's Discussion actually needs
-    ("does budget exhaustion correlate with accuracy, stratified by
-    difficulty"). entity_level_summary's per-entity aggregate hides this,
-    since exhaustion/tags are decided per attribute, not per entity."""
+    """One row per GT-covered non-prefilled attribute with a final tag:
+    difficulty, final tag, whether it was exhausted, number of free-form
+    queries, and correctness (a correctly empty gold-null cell counts as
+    correct)."""
     match_config = match_config or MatchConfig()
     tags = attribute_final_tags(run)
     reformulations = query_reformulation_counts(run)

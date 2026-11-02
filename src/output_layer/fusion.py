@@ -1,51 +1,31 @@
 """
-fusion.py
+Fusion: resolves the candidates of each cell into one FusedCell.
 
-Output Layer fusion -- shared by P1, P2, and P3. Resolves each attribute's
-list of CandidateValues into a single FusedCell.
+Fusion is rule-based. Each attribute follows one path, after candidates
+with a null or blank value are dropped:
 
-Resolution paths, in order:
-  1. Zero candidates       -> null, no fusion.
-  2. One candidate         -> that value, no fusion needed.
-  3. resolver="most_recent" 
-     -> resolved locally by parsed timestamp (bypasses PyDI).
-  4. Everything else (median, average, maximum, minimum, voting)
-     -> sent to PyDI's DataFusionEngine.
+1. No candidate: null, with fusion_reason "not_in_sources".
+2. One candidate: passed through unchanged.
+3. most_recent: resolved locally. The candidate with the latest parsed
+   timestamp wins. Ties at that timestamp, or no parseable timestamp at
+   all, go to the tiebreak.
+4. voting, median, average, maximum, minimum: run in PyDI's
+   DataFusionEngine on one row per source. A source stating a value twice
+   counts once. A voting tie, which PyDI would break by row order, is
+   detected beforehand and goes to the tiebreak. If the engine returns no
+   value or fails, the tiebreak decides.
 
-Design note -- why reputation/entity-match never drive resolver choice:
-Source reputation (domain-level PageRank proxy) and entity-match status
-are NOT offered as selectable fusion_resolver values (see KNOWN_RESOLVERS
-below). Entity-match confidence only certifies that a source is about the
-right entity, not that it carries the right attribute value; reputation
-only certifies link-graph authority, not attribute correctness -- and
-both signals are systematically weaker for tail entities, whose only
-available sources tend to be small and poorly linked by construction.
-Using either as a *primary* resolver would bias fusion against exactly
-the sources tail entities depend on, and would quietly confound the
-head/mid/tail stratified evaluation (which treats source coverage/
-reputation as an independent variable to measure, not an input to the
-fusion mechanism itself). For the same reason, weighted_voting and
-favour_source are excluded too: both require a hand-tuned weight or
-trusted-source list we can't set responsibly without knowing which
-sources will actually be retrieved for a given entity.
+Tiebreak: the candidate with the highest reputation and, among equals,
+the latest timestamp. An unscored source counts as 0 and a missing
+timestamp as the earliest date. If candidates are still equal, the first
+in extraction order wins, so the tiebreak always returns a candidate.
 
-Instead, both signals are folded in as a single last-resort TIEBREAK:
-if a consensus resolver (voting, median, ...) has candidates but can't
-settle on one -- e.g. a 2-way tie, or no parseable timestamps for
-most_recent -- we fall back to the candidate with the best combination
-of source reputation and recency, rather than nulling a cell that has
-usable evidence. Consensus-first, metadata-tiebreak-second means
-convergent independent agreement (the strongest, least confounded
-evidence available) always outranks single-source authority signals.
-
-No further fallback beyond the tiebreak is implemented. The tiebreak is
-a plain max() over the candidate list and cannot fail to produce a
-winner as long as at least one candidate exists (worst case: every
-candidate has reputation=None and an unparseable timestamp, and the
-first one is returned deterministically). The zero-candidate case is
-handled separately as NOT_IN_SOURCES -> null, since fabricating a value
-from nothing would violate that invariant. A PyDI random_value fallback
-was considered but is unreachable dead code under this structure.
+Agreement decides first. Reputation only breaks ties, since it reflects
+how well a domain is linked, not whether a value is correct, and it tends
+to be lower for rare entities. Recency is the primary criterion only under
+most_recent. Matching confidence is not used. PyDI's weighted voting and
+favoured-source resolvers are not offered, since they need hand-set
+weights or trusted sources.
 """
 
 from __future__ import annotations
@@ -82,15 +62,9 @@ NULL_REASON_NO_CONSENSUS   = "no_consensus"
 # Resolver lookup 
 # ---------------------------------------------------------------------------
 
-# Resolvers this module knows how to execute.
-#
-# "most_recent" is resolved locally (see _resolve_most_recent) rather than
-# via PyDI, since it needs cross-column logic (pick the value from
-# whichever candidate has the max timestamp) that PyDI's per-attribute
-# fusers, which resolve each attribute's value column independently,
-# don't support. See the module docstring for what's deliberately
-# excluded (weighted_voting, favour_source, prefer_higher_trust /
-# prefer_higher_reputation) and why.
+# Resolvers executed by PyDI. most_recent is resolved locally, since
+# taking the value of the candidate with the latest timestamp needs
+# cross-column logic that PyDI's attribute-wise fusers do not provide.
 
 
 _RESOLVER_MAP = {
@@ -103,33 +77,9 @@ _RESOLVER_MAP = {
 
 
 def resolver_name_for(schema: AttributeSchema) -> str:
-    """Return schema.fusion_resolver. Validity (non-empty, in KNOWN_RESOLVERS)
-    is already guaranteed by input_layer.validators.validate_schema at
-    load time -- this is a lookup, not a validation point."""
+    """Return the attribute's resolver, stripped and lowercased. Its
+    validity is checked by input_layer.validators.validate_schema()."""
     return schema.fusion_resolver.strip().lower()
-
-
-# # ---------------------------------------------------------------------------
-# # Timestamp parsing
-# # ---------------------------------------------------------------------------
-
-# def _parse_timestamp(ts: Optional[str]) -> Optional[datetime]:
-#     """Parse a candidate's timestamp string.
-
-#     Accepts bare years, year-month, and ISO-like full dates. Returns None
-#     if unparseable, which excludes the candidate from recency comparison
-#     (it is not treated as "oldest" -- see _reputation_recency_tiebreak).
-#     """
-#     if not ts:
-#         return None
-#     ts = ts.strip()
-#     for fmt in ("%Y-%m-%d", "%Y-%m", "%Y"):
-#         try:
-#             return datetime.strptime(ts, fmt)
-#         except ValueError:
-#             continue
-#     logger.debug("Unparseable timestamp %r -- excluded from recency comparison.", ts)
-#     return None
 
 
 # ---------------------------------------------------------------------------
@@ -138,11 +88,11 @@ def resolver_name_for(schema: AttributeSchema) -> str:
 # ---------------------------------------------------------------------------
 
 def _reputation_recency_tiebreak(cands: List[CandidateValue]) -> CandidateValue:
-    """Pick the candidate with the best (reputation, recency) pair.
+    """Return the candidate with the highest (reputation, timestamp).
 
-    Unscored reputation (None) and unparseable timestamps sort as the
-    lowest possible value rather than being excluded, so this always
-    returns a candidate given a non-empty list -- see module docstring.
+    An unscored source counts as 0 and a missing timestamp as the earliest
+    date. Equal candidates keep their order, so the first wins. Always
+    returns a candidate for a non-empty list.
     """
     def sort_key(c: CandidateValue) -> Tuple[float, datetime]:
         rep = c.reputation_score if c.reputation_score is not None else 0.0
@@ -158,8 +108,9 @@ def _resolve_via_reputation_fallback(
     base_resolver: str,
     base_reason: str,
 ) -> FusedCell:
-    """Build a FusedCell from the reputation/recency tiebreak winner.
-    """
+    """Resolve a cell by the tiebreak. The resolver is recorded as
+    "<base_resolver>+reputation_fallback", with base_reason in the
+    fusion reason."""
     winner = _reputation_recency_tiebreak(cands)
     return FusedCell(
         attr_key=schema.key,
@@ -179,12 +130,10 @@ def _resolve_via_reputation_fallback(
 # ---------------------------------------------------------------------------
 
 def _resolve_most_recent(schema: AttributeSchema, cands: List[CandidateValue]) -> FusedCell:
-    """Resolve by picking the candidate with the latest parseable timestamp.
+    """Resolve by the latest parsed timestamp.
 
-    Not delegated to PyDI: this needs cross-column logic (select the row
-    whose *timestamp* is max, then take *that row's value*), which PyDI's
-    per-attribute fusers -- which resolve each attribute's value column
-    independently -- don't support without faking it via a wrapper.
+    Candidates sharing the latest timestamp go to the tiebreak. If no
+    candidate has a parseable timestamp, the tiebreak decides among all.
     """
     dated = [(c, c.parsed_timestamp) for c in cands]
     dated_with_ts = [(c, ts) for c, ts in dated if ts is not None]
@@ -218,12 +167,19 @@ def _resolve_most_recent(schema: AttributeSchema, cands: List[CandidateValue]) -
 # ---------------------------------------------------------------------------
 
 def _src_key(c: CandidateValue) -> str:
-    """P3 restarts source_index at 1 every turn, so the same index can be
-    different pages. Key on the producing call as well."""
+    """Identify a source by its extraction call and source number, since
+    source numbers restart at 1 for every search (e.g. in each P3 turn)."""
     return f"{c.source_call_id or 'na'}#{c.source_index}"
 
 
 def _build_dataframe(entity_name, attrs, candidates):
+    """Build PyDI's input for one entity: one row per source, and a
+    correspondence set that links every row to the first.
+
+    Per attribute, a source repeating the same value counts once. A source
+    with several different values gets several rows. Numerical and boolean
+    values are cast beforehand, and values that cannot be cast become None.
+    """
     per_attr = {}
     for s in attrs:
         by_src = {}
@@ -265,7 +221,8 @@ def _build_dataframe(entity_name, attrs, candidates):
 
 
 def _norm_value(c: CandidateValue, schema: AttributeSchema) -> Any:
-    """Match _build_dataframe's numerical pre-cast so comparisons line up with PyDI's view."""
+    """Cast numerical and boolean values as _build_dataframe does (raw
+    value if the cast fails), so that values compare as PyDI saw them."""
     if schema.attr_type in (AttributeType.NUMERICAL, AttributeType.BOOLEAN):
         v, err = cast_value(c.value, schema.attr_type, schema.key)
         return v if err is None else c.value
@@ -273,6 +230,13 @@ def _norm_value(c: CandidateValue, schema: AttributeSchema) -> Any:
 
 
 def _parse_fused_row(fused_row, schema, candidates):
+    """Turn PyDI's fused row into a FusedCell for one attribute.
+
+    A voting tie goes to the tiebreak. An empty PyDI result goes to the
+    tiebreak if candidates exist. Otherwise the PyDI value is kept, and
+    its URL is taken from the best candidate with that value (none for a
+    computed median or average).
+    """
     metadata = fused_row.get("_fusion_metadata")
     metadata = metadata if isinstance(metadata, dict) else {}
     key   = schema.key
@@ -313,18 +277,10 @@ def _parse_fused_row(fused_row, schema, candidates):
 
 
 class FusionRunner:
-    """Fuses all candidates for one entity.
+    """Fuses the candidates of one entity, attribute by attribute.
 
-    Buckets each attribute into exactly one path:
-      - zero candidates       -> null, no fusion
-      - one candidate         -> that value, no fusion needed
-      - resolver=most_recent  -> resolved locally
-      - everything else       -> PyDI's DataFusionEngine, with a
-                                  reputation+recency fallback on no-consensus
-
-    FusedCell carries no confidence field (see module docstring). Every
-    attribute resolves to either a value or an explicit null tagged with
-    a NULL_REASON_* explaining why no value was available.
+    Caches the PyDI strategy and engine per set of (attribute, resolver)
+    pairs, so one runner can be reused across entities.
     """
 
     def __init__(self):
@@ -355,6 +311,11 @@ class FusionRunner:
         schemas: List[AttributeSchema],
         candidates: Dict[str, List[CandidateValue]],
     ) -> Dict[str, FusedCell]:
+        """Fuse the candidates of the given attributes of one entity.
+
+        Returns exactly one FusedCell per schema (see module docstring for
+        the paths). A null cell carries its reason in fusion_reason.
+        """
         candidates = {
             k: [c for c in v if c.value is not None and not (isinstance(c.value, str) and not c.value.strip())]
             for k, v in candidates.items()

@@ -1,22 +1,17 @@
 """
-assembler.py
+Assembly: merges prefilled values and fused candidates into one
+AssembledTable.
 
-Assembles per-entity candidate lists + TableSpec prefilled values into a
-single AssembledTable, running fusion internally and applying type casting
-per attribute.
+Per cell, in order:
+1. Prefilled cell (confirmed absences included): taken from the input,
+   source "input".
+2. Otherwise the fused value, with its resolver, rationale and winning
+   URL, or the reason it is empty.
+3. A missing fusion result (a software defect) gets the null reason
+   "fusion_contract_violation" and source "missing".
 
-Decoupled from any pipeline's Record model: callers pass a plain
-Dict[entity_name, Dict[attr_key, List[CandidateValue]]] rather than a
-pipeline-specific EntityRecord. Each pipeline runner (P1/P2/P3) is
-responsible for shaping its own results into this form before calling
-assemble() -- Output Layer never imports from a pipeline module, and
-CandidateValue itself comes from core/models.py, not from any
-pipeline.
-
-Assembly order (per cell):
-  1. Prefilled value from TableSpec (source = "input").
-  2. Fused candidates for that (entity, attribute) -- fusion runs here.
-  3. If neither exists -> null AssembledCell.
+All values are cast to the attribute type, and a failed cast keeps the
+raw value with cast_error set.
 """
 
 from __future__ import annotations
@@ -43,12 +38,8 @@ def to_value_table(
     *,
     fusion_runner: Optional[FusionRunner] = None,
 ) -> Dict[str, Dict[str, Any]]:
-    """Flatten prefilled + fused values into {entity_name: {attr_key: value}}.
-
-    Thin convenience wrapper around assemble() for callers that only need
-    final values and don't care about provenance (source, resolver,
-    rationale, null_reason, etc.) carried on each AssembledCell.
-    """
+    """Return {entity_name: {attr_key: value}}: assemble() without the
+    per-cell provenance."""
     return {
         row.entity_name: row.to_value_dict()
         for row in assemble(spec, candidates_by_entity, fusion_runner=fusion_runner).rows
@@ -62,38 +53,19 @@ def assemble(
     pipeline: str = "",
     fusion_runner: Optional[FusionRunner] = None,
 ) -> AssembledTable:
-    """
-    Merge TableSpec prefilled values and per-entity candidate lists into an
-    AssembledTable with type-cast, fused cell values.
+    """Fuse, cast and assemble the table.
 
-    Parameters
-    ----------
-    spec
-        The TableSpec defining entities, attributes, and any prefilled
-        (Type II input) values.
-    candidates_by_entity
-        Pipeline-produced candidates, keyed by entity name then attribute
-        key. Only attributes not already prefilled are looked up here
-        (see entity.is_prefilled()) -- a pipeline's candidates for an
-        already-prefilled cell are never consulted, since prefilled input
-        always wins per the assembly-order contract above.
-    pipeline
-        Label stamped onto AssembledCell.source / AssembledTable.pipeline
-        for cells resolved via fusion (e.g. "p1_value_oriented"). Ignored
-        for prefilled cells, which are always source="input".
-    fusion_runner
-        Optional FusionRunner to reuse across calls (it caches PyDI
-        strategy/engine objects per attribute-set); a fresh one is
-        constructed if omitted. FusionRunner takes no configuration
-        arguments -- see fusion.py's module docstring for why confidence
-        thresholding was removed.
+    Args:
+        spec: The TableSpec with entities, attributes and prefilled values.
+        candidates_by_entity: {entity_name: {attr_key: candidates}} from a
+            pipeline. Candidates for prefilled cells are ignored.
+        pipeline: Label recorded as the source of fused cells (e.g.
+            "p1_value_oriented"). "pipeline" if empty.
+        fusion_runner: A FusionRunner to reuse. A new one if None.
 
-    Returns
-    -------
-    AssembledTable
-        One AssembledRow per entity, one AssembledCell per attribute per
-        row, with fusion already applied and values cast to their
-        schema's attr_type.
+    Returns:
+        One row per entity and one cell per attribute, values cast to the
+        attribute type.
     """
     runner = fusion_runner or FusionRunner()
     attribute_names = {a.key: a.name for a in spec.attributes}
@@ -141,13 +113,10 @@ def assemble(
                 )
                 continue
 
-            # --- Priority 3: fusion contract violation (should be unreachable) ---
-            # FusionRunner.run() is given exactly `target_attrs` as schemas and is
-            # contracted to return one FusedCell per schema (including an explicit
-            # null cell for zero-candidate attributes -- see fusion.py's "0
-            # candidates -> null" rule). Reaching here means fusion silently
-            # dropped an attribute it was asked to resolve, not that the pipeline
-            # legitimately produced no result for it.
+            # --- Priority 3: no fused cell (should be unreachable) ---
+            # FusionRunner.run() returns one cell per requested attribute, so
+            # this indicates a software defect. It gets its own null reason, so
+            # that a defect is not counted as missing evidence.
             logger.error(
                 "FusionRunner returned no cell for (%r, %r) despite it being in "
                 "target_attrs -- this indicates a bug in FusionRunner.run(), not a "

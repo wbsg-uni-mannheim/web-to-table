@@ -1,26 +1,23 @@
 """
-src/evaluation -- Evaluation Framework (Web-to-Table thesis).
+Evaluation framework: turns the run traces into the measurements of the
+results chapter.
 
-Section 6.1 (Evaluation Methodology) lives in `reader.py` / `schemas.py`:
-a decoupled reader for the trace artifacts written by output_layer.io.
-Only `LeanRunTrace` is redefined locally (no upstream equivalent, since
-<stem>.json is a partial RunTrace); every other trace-shape type
-(RunInfo, CandidateValue, CellReport, StageCall, SourceMeta,
-RetrievalCallMeta, AgentTurn, AttrTag) is imported directly from
-core.models / output_layer.trace rather than mirrored here.
+All metrics are computed by code from the trace files. Why a cell failed
+and what a free-form query asks for are read by hand on exported rows.
 
-`is_prefilled` / `non_prefilled_cells` also live in reader.py: they only
-need a CellReport/RunArtifact, no GT/schema, so 6.1's iter_cells() and
-6.2's metrics share one definition instead of two.
+    reader.py             load runs (<stem>.json plus sibling files)
+    dataset.py            load schema.json and ground_truth.json
+    matching.py           compare a value with the reference, per type
+    metrics.py            coverage, consistency, correctness, efficiency;
+                          stratified and Type I vs Type II tables
+    stage_attribution.py  last checkpoint passed by each failing cell
+    case_analysis.py      per-cell and per-candidate exports and the
+                          review order for the manual failure analysis
+    agent_analysis.py     P3 search statistics, tags, trajectories and
+                          free-form query exports
 
-Sections 6.3.2 (Failure Pattern Analysis) and 6.3.3 (Representative Case
-Analysis) share one module, case_analysis.py: both need the same per-cell
-correctness/failure-kind verdict, computed once there so a case surfaced
-in 6.3.3 always carries the same stage/failure_kind label 6.3.2's table
-gives that same cell.
-
-Later sections (6.2 metrics, 6.3 error analysis, 6.4 P3 search-trace
-analysis) build on RunArtifact / iter_cells from reader.py.
+Only LeanRunTrace (schemas.py) is defined here. The other trace types are
+imported from core.models and output_layer.trace.
 """
 
 from core.models import (
@@ -115,7 +112,7 @@ from .stage_attribution import (
 )
 
 __all__ = [
-    # reader (6.1)
+    # reader
     "RunArtifact",
     "TraceLoadError",
     "discover_run_stems",
@@ -124,8 +121,7 @@ __all__ = [
     "load_runs",
     "is_prefilled",
     "non_prefilled_cells",
-    # trace-shape types (re-exported for convenience; owned by core.models /
-    # output_layer.trace, not redefined here -- see module docstring)
+    # trace types (re-exported from core.models / output_layer.trace)
     "AgentTurn",
     "AttrTag",
     "CandidateValue",
@@ -135,17 +131,17 @@ __all__ = [
     "RunInfo",
     "SourceMeta",
     "StageCall",
-    # dataset schema / ground truth (6.2 inputs)
+    # dataset schema / ground truth
     "DatasetGroundTruth",
     "DatasetSchema",
     "GroundTruthEntity",
     "load_dataset_schema",
     "load_ground_truth",
-    # matching (6.2)
+    # value matching
     "MatchConfig",
     "format_valid",
     "values_match",
-    # metrics (6.2)
+    # metrics
     "EfficiencyMetrics",
     "NullBreakdown",
     "RunMetrics",
@@ -164,7 +160,7 @@ __all__ = [
     "stratified_metrics",
     "input_type_comparison",
     "stratified_null_breakdown",
-    # stage attribution (6.3.1)
+    # stage attribution
     "STAGES",
     "StageAttributionResult",
     "attribute_failure",
@@ -172,14 +168,14 @@ __all__ = [
     "stage_attribution_table",
     "stratified_stage_attribution",
     "entity_matching_stats",
-    # case analysis (6.3.2 failure patterns + 6.3.3 representative cases)
+    # case exports for the manual failure-cause and case analysis
     "GOOD_REPUTATION_THRESHOLD",
     "export_candidates",
     "export_cell_comparisons",
     "failing_rows",
     "mark_case_flags",
     "rows_to_review",
-    # agent trace (6.4, P3 only)
+    # P3 search behaviour
     "P3_PIPELINE",
     "EntitySearchTrace",
     "ExhaustionBreakdown",

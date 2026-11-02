@@ -1,19 +1,11 @@
 """
-pipelines/p1_value_oriented/runner.py
+Runner of P1 Value-Oriented, plus the adapters that hand its results to
+the Output Layer.
 
-Pipeline 1 (Value-Oriented / Claim Verification) orchestrator. For each
-(entity, attribute) pair: retrieve, entity-match, extract — with
-cross-source reasoning permitted within that single attribute's evidence
-(core.extraction.CELL_ORIENTED_TEMPLATE). Ends at extracted candidates —
-fusion is handled by the Output Layer, shared across P1/P2/P3.
-
-Differs from P2 in granularity, not in stage composition: P2 runs one
-retrieval + one entity_match + one extraction call per ENTITY (covering
-every outstanding attribute at once); P1 runs the identical three steps
-once per (entity, attribute) CELL. The two chains (EntityMatchChain,
-ExtractionChain) are reused unmodified — only target_attrs narrows to a
-single-element list and the prompt_template switches to
-CELL_ORIENTED_TEMPLATE.
+For every open (entity, attribute) cell: one cell query, one query-aware
+entity-matching call and one extraction call with CELL_ORIENTED_TEMPLATE.
+P2 runs the same three steps once per entity, so the two pipelines differ
+in granularity, not in their stages.
 """
 
 from __future__ import annotations
@@ -41,6 +33,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 def _error_record(entity: Entity, attr_key: str, retrieval_result: RetrievalResult, error_msg: str) -> CellRecord:
+    """Record for a cell whose retrieval failed: metadata and error only."""
     return CellRecord(
         entity_name=entity.name,
         attr_key=attr_key,
@@ -66,7 +59,18 @@ def _process_cell(
     extraction_chain: ExtractionChain,
     top_k_context: int,
 ) -> CellRecord:
-    """Run both stages for a single (entity, attribute) cell."""
+    """Run entity matching and extraction for one cell.
+
+    In order:
+    - retrieval error: error record, no model call,
+    - no sources: empty extraction, no model call,
+    - cell already prefilled (defensive): empty record,
+    - entity matching with the query. If it fails, extraction gets the
+      full context,
+    - every source dropped: empty extraction, no model call,
+    - extraction of the one attribute, with the few-shot example for its
+      type. The cached prefix is read only if matching kept every source.
+    """
 
     record = CellRecord(
         entity_name=entity.name,
@@ -88,10 +92,8 @@ def _process_cell(
         return record
 
     # ── Already-prefilled gate ──────────────────────────────────────────────
-    # Defensive: retrieve_for_cells() already builds queries only for
-    # non-prefilled cells, so this should not fire in practice, but a
-    # cell-level runner processes one attribute in isolation and should
-    # not assume upstream filtering was exhaustive.
+    # Defensive: retrieve_for_cells() only queries open cells, so this
+    # should not fire.
     if entity.is_prefilled(attr.key):
         logger.info("%r/%r already prefilled — skipping.", entity.name, attr.key)
         return record
@@ -100,9 +102,8 @@ def _process_cell(
     source_index = build_source_index(retrieval_result, top_k=top_k_context)
 
     # ── Stage 1: Entity Matching ────────────────────────────────────────────
-    # all_attrs (full schema) passed so the prefilled-value block shown to
-    # the LLM reflects everything known about the entity, not just this
-    # one target attribute — identical to P2's usage.
+    # The full schema labels all known values of the entity. The query
+    # switches matching to query-aware mode.
     entity_match = entity_match_chain.run(
         entity=entity,
         entity_type=entity_type,
@@ -139,13 +140,9 @@ def _process_cell(
         source_matches  = entity_match.source_matches
 
     if not matched_context.strip():
-        # Sources were retrieved and evaluated, but none referenced the
-        # target entity — a genuine "not found in matched sources"
-        # outcome, distinct from "stage never ran." Emitting an empty
-        # ExtractionResult (rather than leaving extraction=None) lets
-        # this reach fusion as NULL_REASON_NOT_IN_SOURCES instead of
-        # assembler's generic "missing" fallback. See P2 runner.py for
-        # the identical rationale.
+        # Every source was a conflict. An empty ExtractionResult (rather
+        # than None) lets fusion report the cell as not found in the
+        # sources instead of as missing.
         logger.warning("Stage 1 %r/%r | all sources dropped.", entity.name, attr.key)
         record.extraction = ExtractionResult(attributes={attr.key: []})
         record.error = "Entity matching dropped all retrieved sources."
@@ -189,12 +186,9 @@ def _process_cell(
 def candidates_by_entity(
     records: Dict[str, Dict[str, CellRecord]]
 ) -> Dict[str, Dict[str, List[CandidateValue]]]:
-    """
-    Shapes P1 results into the plain Dict[entity_name, Dict[attr_key,
-    List[CandidateValue]]] that output_layer.assembler.assemble() expects.
-    Output Layer never imports from this module directly — this adapter
-    is the one-way handoff.
-    """
+    """Reshape P1 records into {entity_name: {attr_key: candidates}} for
+    output_layer.assembler.assemble(). A cell without an extraction gets
+    an empty list."""
     return {
         entity_name: {
             attr_key: (record.extraction.attributes.get(attr_key, []) if record.extraction else [])
@@ -205,19 +199,13 @@ def candidates_by_entity(
 
 
 def build_stage_calls(records: Dict[str, Dict[str, CellRecord]]) -> List[StageCall]:
-    """
-    Flatten P1's Dict[entity_name, Dict[attr_key, CellRecord]] into the
-    pipeline-agnostic List[StageCall] that output_layer.trace.build_run_trace()
-    expects.
+    """Turn P1 records into the StageCalls of the run trace.
 
-    Unlike P2 (one call pair per entity), P1 makes one entity_match +
-    one extraction call PER (entity, attribute) pair, all at turn_index=0
-    and query_mode=None (P1 is always cell-level — not worth repeating
-    per StageCall). call_id is therefore built from (entity_name,
-    attr_key, turn_index, stage) rather than P2's (entity_name,
-    turn_index, stage): at turn_index=0, P1 makes multiple calls per
-    entity (one per attribute), which the P2 convention alone cannot
-    disambiguate.
+    Per cell, one entity_match and one extraction call, both with
+    turn_index=0 and query_mode=None. call_id is
+    "<entity>::<attr_key>::t0::<stage>", since P1 makes several calls per
+    entity. Only real model calls are emitted, so an extraction without a
+    prompt or error (synthetic empty result) is skipped.
     """
     calls: List[StageCall] = []
 
@@ -243,7 +231,7 @@ def build_stage_calls(records: Dict[str, Dict[str, CellRecord]]) -> List[StageCa
                 ))
 
             ex = record.extraction
-            # Skip synthetic results (no LLM call made: all sources dropped / empty context)
+            # Skip synthetic results (no model call: no sources, or all dropped)
             if ex is not None and (ex.prompt is not None or ex.error is not None):
                 calls.append(StageCall(
                     call_id=f"{entity_name}::{attr_key}::t0::extraction",
@@ -266,13 +254,9 @@ def build_stage_calls(records: Dict[str, Dict[str, CellRecord]]) -> List[StageCa
 
 
 def build_retrieval_meta(records: Dict[str, Dict[str, CellRecord]]) -> Dict[str, List[RetrievalCallMeta]]:
-    """
-    P1-specific adapter producing the uniform RetrievalCallMeta shape
-    consumed by build_run_trace(). One RetrievalCallMeta per (entity,
-    attribute) cell, all under that entity's key — P1 issues one
-    retrieval per outstanding attribute, unlike P2's single per-entity
-    retrieval.
-    """
+    """Turn P1 records into the retrieval records of the run trace: one
+    RetrievalCallMeta per cell, with turn_index=0 and
+    query_mode="cell_level", grouped by entity."""
     retrieval: Dict[str, List[RetrievalCallMeta]] = {}
     for entity_name, cells in records.items():
         retrieval[entity_name] = [
@@ -308,10 +292,25 @@ def run_pipeline1_value_oriented(
     query_config: Optional[QueryConfig] = None,
     prompt_cache_key: Optional[str] = None,
 ) -> Dict[str, Dict[str, CellRecord]]:
-    """Run Pipeline 1 (Value-Oriented) over all (entity, attribute) cells
-    in the TableSpec. Returns per-cell records ending at extracted
-    candidates; fusion runs separately in the Output Layer (see
-    candidates_by_entity() for the handoff shape)."""
+    """Run P1 over every open cell of the TableSpec.
+
+    Args:
+        spec: The TableSpec from the Input Layer.
+        retriever: The shared ExaRetriever.
+        retrieval_results: Results of retrieve_for_cells(). If None, the
+            runner retrieves them itself with query_config.
+        llm_provider: "openai" or "openrouter".
+        model: Model name (falls back to the provider default).
+        match_threshold: Confidence below which a conflict is kept.
+        top_k_context: Number of sources shown to the model.
+        query_config: Query settings, used only when retrieving here.
+        prompt_cache_key: OpenAI prompt-cache routing key.
+
+    Returns:
+        {entity_name: {attr_key: CellRecord}} for every cell with a
+        retrieval result. The table-level entity_type is shown in the
+        prompts.
+    """
     chain_kwargs = dict(provider=llm_provider, model=model, prompt_cache_key=prompt_cache_key)
     entity_match_chain = EntityMatchChain(**chain_kwargs, match_threshold=match_threshold)
     extraction_chain   = ExtractionChain(**chain_kwargs, prompt_template=CELL_ORIENTED_TEMPLATE)
