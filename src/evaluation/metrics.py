@@ -145,6 +145,13 @@ class EfficiencyMetrics:
     total_cost_usd: Optional[float] = None    # LLM + Exa
     total_cost_per_filled_cell: Optional[float] = None
 
+def _count_searches(run: RunArtifact) -> Optional[int]:
+    """Searches actually sent: retrieval records with a non-empty query.
+    Falls back to run_summary if <stem>.retrieval.json is missing."""
+    retrieval = run.retrieval()
+    if retrieval is None:
+        return run.trace.run_summary.get("n_retrieval_calls")
+    return sum(1 for recs in retrieval.values() for r in recs if r.query)
 
 def efficiency_metrics(run: RunArtifact, *, exa_price_per_call: float = EXA_PRICE_PER_CALL_USD) -> EfficiencyMetrics:
     """Compute the efficiency metrics. Per-filled-cell values divide by the
@@ -156,7 +163,7 @@ def efficiency_metrics(run: RunArtifact, *, exa_price_per_call: float = EXA_PRIC
     cached, write = s.get("total_cached_input_tokens"), s.get("total_cache_write_tokens")
     tokens = (inp + out) if inp is not None and out is not None else None
     runtime = s.get("duration_s")
-    n_calls = s.get("n_retrieval_calls")
+    n_calls = _count_searches(run)
     filled = sum(1 for c in non_prefilled_cells(run).values() if not c.is_null)
 
     exa_cost = n_calls * exa_price_per_call if n_calls is not None else None
