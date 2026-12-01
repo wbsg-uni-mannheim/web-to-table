@@ -7,9 +7,9 @@ unit and format), unit, timestamp and rationale. Values must be evidenced
 by the sources, and derivation is allowed only when it is deterministic.
 Two templates share the same rules and differ in scope and derivation:
 
-- CELL_ORIENTED_TEMPLATE (P1, P3 cell turns): one attribute. Facts may be
+- CELL_TEMPLATE (P1, P3 cell turns): one attribute. Facts may be
   combined across sources on the same basis.
-- RECORD_ORIENTED_TEMPLATE (P2, P3 entity turns): all open attributes.
+- RECORD_TEMPLATE (P2, P3 entity turns): all open attributes.
   Derivation only within one source.
 
 The caller supplies the template and the few-shot example. The pipelines
@@ -46,9 +46,9 @@ logger = logging.getLogger(__name__)
 # only if the context is byte-identical to the one entity matching
 # received, i.e. when matching removed no source.
 #
-# Record-oriented (P2, P3 entity turns): all target attributes, each
+# Record template (P2, P3 entity turns): all target attributes, each
 # candidate grounded in a single source.
-RECORD_ORIENTED_TEMPLATE = """\
+RECORD_TEMPLATE = """\
 
 ---
 
@@ -96,10 +96,10 @@ Include every attribute key even if its candidate list is empty ([]).
 {schema_block}
 """
 
-# Cell-oriented (P1, P3 cell turns): one attribute. A derivation may
+# Cell template (P1, P3 cell turns): one attribute. A derivation may
 # combine facts from several sources on the same basis, citing the highest
 # source number and listing the others in the rationale.
-CELL_ORIENTED_TEMPLATE = """\
+CELL_TEMPLATE = """\
 
 ---
 
@@ -182,8 +182,8 @@ class ExtractionChain:
         model: Model name (falls back to the provider default).
         max_tokens: Maximum output tokens.
         prompt_cache_key: OpenAI prompt-cache routing key.
-        prompt_template: Task suffix. RECORD_ORIENTED_TEMPLATE by default,
-            CELL_ORIENTED_TEMPLATE for cell calls.
+        prompt_template: Task suffix. RECORD_TEMPLATE by default,
+            CELL_TEMPLATE for cell calls.
     """
 
     def __init__(
@@ -198,7 +198,7 @@ class ExtractionChain:
     ) -> None:
         provider = provider.strip().lower()
         self._llm     = build_llm(provider, api_key, model, max_tokens, prompt_cache_key=prompt_cache_key)
-        self._suffix  = prompt_template or RECORD_ORIENTED_TEMPLATE
+        self._suffix  = prompt_template or RECORD_TEMPLATE
         self.provider = provider
         self.model    = model or default_model_for(provider)
         self._use_breakpoint = supports_explicit_cache(provider, self.model)

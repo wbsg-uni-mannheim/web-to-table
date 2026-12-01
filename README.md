@@ -1,73 +1,116 @@
-# Web-to-Table
+# Web-to-Table: A Comparison of RAG Pipelines for Web-based Table Completion
 
-Code and benchmark of the Master's thesis *Web-to-Table: RAG Approaches for Automated Data Table Augmentation by Querying the Web*.
+Thu-Huong Vu and Christian Bizer, Data and Web Science Group, University of Mannheim
 
-Web-to-Table augments entity tables with values found on the live web. It combines retrieval-augmented generation with data integration. Language models match retrieved pages to the intended entity and extract normalised values from the retrieved evidence only. Deterministic fusion then resolves conflicts and keeps every value traceable to its source.
+[Paper (arXiv, link follows)](#citation)
 
-Three pipelines share the same components and differ in how they organise retrieval:
+## Abstract
 
-| Pipeline | Retrieval | Searches |
+> Tables that describe entities by their attributes are a common way to collect and compare information, but the values needed to fill such tables are often spread over web pages that differ in format, recency and reliability. Retrieval-augmented generation (RAG) can fill table cells from the live web and link every value to the evidence that supports it, yet it is unclear how retrieval for this task is best organised. We compare three RAG pipelines within Web-to-Table, an evaluation framework in which all pipelines share entity matching, evidence-only extraction and deterministic data fusion, and differ mainly in their retrieval strategy. The value-wise pipeline searches once per cell, the record-wise pipeline once per entity, and the adaptive RAG pipeline performs additional searches, with queries written by the language model, wherever evidence remains insufficient. On W2T-Bench, a new benchmark of 1,200 cells on products, cities and athletes with multi-hop attributes and the reference sources excluded, the adaptive RAG pipeline was the most accurate on every dataset across three rounds. It reached 89.9% cell accuracy against 85.1% and 70.4%, while issuing 41% fewer searches and incurring approximately 26% lower cost than the value-wise pipeline. All pipelines achieved approximately 95% precision on filled cells, so they differed mainly in how many cells they could fill.
+>
+> **Keywords:** table completion, retrieval-augmented generation, adaptive RAG, data fusion, web search, benchmark
+
+The abstract and all counts in this README follow the paper.
+
+## What is Web-to-Table?
+
+Web-to-Table addresses **web-based table completion**. The input is a schema, in which every attribute has a type, a unit or format and a one-sentence description, and a list of entity names, possibly with some cells already known. Every open cell should receive the value that holds for the entity, using only evidence retrieved from the live web, together with the sources, dates and rationale behind it. A cell without evidence stays empty.
+
+Every pipeline runs the same sequence of steps and differs only in how it organises the search:
+
+```
+schema + entities ──► search ──► entity matching ──► extraction ──► fusion ──► completed table + run trace
+                     (Exa,       (LLM, drops pages    (LLM, evidence   (rules, PyDI)
+                      cached)     about other entities) only)
+```
+
+| Pipeline | Retrieval | Searches per entity |
 | --- | --- | --- |
-| **P1 Value-Oriented** | static, one template query per open cell | one per cell |
-| **P2 Record-Oriented** | static, one template query per entity | one per entity |
-| **P3 Agent-Oriented** | bounded agentic loop: template entity queries, then model-written queries for attributes still lacking evidence | at most 6 per entity |
+| **P1 value-wise** | static: one template query per open cell | one per open cell |
+| **P2 record-wise** | static: one template query per entity | one |
+| **P3 adaptive RAG** | starts like P2, then adds targeted searches, with queries written by the model, for attributes whose evidence is still insufficient. Rules decide when to search and when to stop | at most 6 |
 
-On the benchmark of 1,200 cells (smartphones, cities, 2026 Winter Olympic athletes), P3 reached the highest cell accuracy on every dataset across three rounds (89.9% against 85.1% for P1 and 70.4% for P2), with fewer searches and lower cost than P1. See the thesis for the full results and their limits.
+The repository provides:
 
-## How it works
+- **W2T-Bench**: three datasets (products, cities, athletes) with 50 entities and 8 attributes each, 1,200 cells in total. Entities are stratified by web coverage (head, mid, tail) and attributes by difficulty (easy, medium, hard), with multi-hop attributes, namesakes, time-sensitive facts and cells without a true value.
+- **The framework**: input validation, cached web retrieval, the three pipelines, rule-based fusion and a run trace that connects every filled value to its evidence.
+- **The evaluation**: metrics computed by code from the run files (no LLM judge), stage attribution of failing cells and exports for manual analysis.
 
-```
-table file + schema file
-        │
-  Input Layer        validate and normalise into a TableSpec
-        │
-  Pipeline P1/P2/P3  search (Web Retrieval Module) → entity matching → extraction
-        │            ends with candidate values per cell
-  Output Layer       fusion → type casting → assembly → run trace
-        │
-  run files (<stem>.json, .calls.json, .retrieval.json, .turns.json, .csv)
-        │
-  Evaluation         metrics, stage attribution, case exports → Excel workbook
-```
+## Results
 
-- **Input Layer**: Type I input gives entity names only. Type II input also gives about half of the cells. A JSON `null` marks a confirmed absence, and an omitted key is filled by the pipeline.
-- **Web Retrieval Module**: Exa search (`type="auto"`, highlights, top 5) with a disk cache. Every search excludes the domains the ground truth was compiled from. Each result gets a domain reputation score from OpenPageRank.
-- **Core**: the shared language-model stages (entity matching, extraction, query generation) and the data contracts.
-- **Output Layer**: rule-based fusion with PyDI (voting, median, average, maximum, minimum) plus a local *most recent* resolver. Reputation and recency only break ties.
+Round 1, unfilled tables, mean over the three datasets (from the paper). Cost includes model calls and searches at list price.
 
-## Repository layout
+| Metric | P1 value-wise | P2 record-wise | P3 adaptive RAG |
+| --- | ---: | ---: | ---: |
+| Cell accuracy (%) | 85.1 | 70.4 | **89.9** |
+| Output density (%) | 87.9 | 71.7 | **92.1** |
+| Fully-correct rate (%) | 36.0 | 7.3 | **56.0** |
+| Searches per dataset | 400 | **50** | 235 |
+| Cost per filled cell (US cents) | 2.24 | **0.57** | 1.59 |
 
-```
-src/
-  input_layer/        load, validate and normalise the input files
-  web_retrieval/      query builder, Exa client and cache, reputation scores
-  core/               shared models, LLM utilities, matching/extraction/query-generation chains
-  pipelines/
-    p1_value_oriented/
-    p2_record_oriented/
-    p3_agent_oriented/
-  output_layer/       fusion, casting, assembly, run trace
-  evaluation/         metrics, stage attribution, case and P3 analyses
-scripts/
-  run_p1.py  run_p2.py  run_p3.py     run one pipeline on one input file
-  run_evaluation.py                   evaluate runs into one Excel workbook
-  rerun_output_layer.py               re-fuse saved runs without new searches or model calls
-  data_construction/                  tools used to build the benchmark
-data/
-  <dataset>/                          city, athlete, product
-    schema.json                       attributes: type, unit, description, resolver, difficulty
-    ground_truth.json                 reference values and coverage tier per entity
-    input/type_i.json, type_ii.json
-    output/                           run files
-```
+The adaptive RAG pipeline had the highest cell accuracy, output density and fully-correct rate on every dataset in all three rounds. See the paper for the results on partially filled tables, the stratified analysis and the error analysis.
 
-## Setup
+## The benchmark
+
+| | Product | City | Athlete |
+| --- | --- | --- | --- |
+| Entities from | GSMArena | Wikipedia | Olympic results |
+| Head / mid / tail | ≥ 2.5M / ≥ 100k / < 100k hits | ≥ 100k / ≥ 50k / < 50k views | ≥ 30k / ≥ 2k / < 2k views |
+| Ground truth | GSMArena, Wikipedia | Wikipedia, municipal sites, IMF, World Population Review | Olympic results, Wikipedia |
+| Excluded domains | `gsmarena.com` | `imf.org`, `worldpopulationreview.com` | `olympics.com` |
+| Main challenge | units, identifier granularity, predecessors | namesakes, city proper vs. metro area, changing facts | results after model cut-offs, changing nationality |
+
+Every search also excludes `wikipedia.org`, `wikidata.org` and `wikimedia.org`, so values have to be found on and integrated from secondary pages.
+
+Each dataset has 20 head, 20 mid and 10 tail entities, and three easy, three medium and two hard attributes. Hard attributes are comparisons or bridge comparisons that need facts about a second entity, such as a phone's predecessor or the host nation of the Games.
+
+**Files per dataset** (`data/<dataset>/`):
+
+| File | Content |
+| --- | --- |
+| `schema.json` | `{"schema": [...]}`, one entry per attribute with `name`, `attr_type` (numerical, categorical, temporal, boolean), `unit`, `description`, `fusion_resolver` and `difficulty` |
+| `ground_truth.json` | `{entity_name: {attr_key: value, ..., "coverage": "head"}}`. A value is a single accepted value, a list of accepted alternatives or `null` (no true value exists) |
+| `input/unfilled.json` | the entity names only |
+| `input/partially_filled.json` | the entity names with half of the cells given, masked at random within each coverage × difficulty stratum (fixed seed) |
+
+In an input file, a JSON `null` marks a confirmed absence, and an omitted key is a cell the pipeline has to fill.
+
+## Repository structure
+
+| Path | Purpose |
+| --- | --- |
+| `src/input_layer/` | load, validate and normalise the input files into a `TableSpec` |
+| `src/web_retrieval/` | template queries, Exa client and cache, domain exclusion, Open PageRank reputation |
+| `src/core/` | data contracts and the shared LLM stages: entity matching, extraction (cell and record templates), query generation |
+| `src/pipelines/p1_value_wise/`, `p2_record_wise/`, `p3_adaptive_rag/` | the three pipelines (P3: working memory, rule-based control, LangGraph loop) |
+| `src/output_layer/` | fusion, type casting, table assembly and the run trace |
+| `src/evaluation/` | metrics, stage attribution, case exports and P3 analyses |
+| `scripts/run_p1.py`, `run_p2.py`, `run_p3.py` | run one pipeline on one input file |
+| `scripts/run_evaluation.py` | evaluate a round of runs into one Excel workbook |
+| `scripts/rerun_output_layer.py` | re-fuse saved runs without new searches or model calls |
+| `scripts/data_construction/` | tools used to build W2T-Bench |
+| `notebooks/results_analysis.ipynb` | numbers, tables and figures from the evaluation workbooks |
+| `data/<dataset>/` | schema, ground truth, input files and run files of each dataset |
+
+Each run writes five files, named after its output stem:
+
+| File | Content |
+| --- | --- |
+| `<stem>.json` | run settings, run summary, input table and one report per cell (value, candidates, resolver, winning source) |
+| `<stem>.calls.json` | every model call with its full prompt |
+| `<stem>.retrieval.json` | every search with the full content of its sources |
+| `<stem>.turns.json` | the turns of P3 (P3 only) |
+| `<stem>.csv` | the completed table, values only |
+
+## Getting started
+
+### Setup
 
 Requires Python 3.10 or newer.
 
 ```bash
-git clone <repository-url>
-cd <repository>
+git clone https://github.com/wbsg-uni-mannheim/web-to-table.git
+cd web-to-table
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -81,48 +124,34 @@ API keys (read from `.env` or the environment):
 | `EXA_API_KEY` | web search (required) |
 | `OPENAI_API_KEY` | `--provider openai` |
 | `OPENROUTER_API_KEY` | `--provider openrouter` |
-| `OPR_API_KEY` | OpenPageRank reputation scores (optional; without it, scores stay empty) |
+| `OPR_API_KEY` | Open PageRank reputation scores (optional, without it the scores stay empty) |
 
-## Running a pipeline
+### Running a pipeline
 
-Run the scripts from the repository root. Each one loads `data/<dataset>/input/<input>` together with `data/<dataset>/schema.json`, runs the pipeline, and writes the run files to `data/<dataset>/output/<dataset>_p<N>_<typei|typeii>/<output>.*`.
+Run the scripts from the repository root. Each one loads `data/<dataset>/input/<input>` together with `data/<dataset>/schema.json` and writes the run files to `data/<dataset>/output/<dataset>_p<N>_<unfilled|partial>/<output>.*`.
 
 ```bash
-python scripts/run_p1.py --dataset city --input type_i.json  --output <stem> --provider openai --model gpt-6.1-sol
-python scripts/run_p2.py --dataset city --input type_ii.json --output <stem> --provider openai --model gpt-6.1-sol
-python scripts/run_p3.py --dataset city --input type_i.json  --output <stem> --provider openai --model gpt-6.1-sol
+python scripts/run_p1.py --dataset city --input unfilled.json         --output <stem> --provider openai --model gpt-6.1-sol
+python scripts/run_p2.py --dataset city --input partially_filled.json --output <stem> --provider openai --model gpt-6.1-sol
+python scripts/run_p3.py --dataset city --input unfilled.json         --output <stem> --provider openai --model gpt-6.1-sol
 ```
 
-Notes:
-
-- The scripts default to OpenRouter with a free model, which is meant for testing. The benchmark runs used `--provider openai --model gpt-6.1-sol` (and `gpt-5.5` for the round-4 comparison). A model needs a price entry in `src/core/llm.py`, otherwise the run stops at startup.
-- `--top-k` (default 5) and `--match-threshold` (default 0.6) are the benchmark settings. P3's budgets are constants in `src/pipelines/p3_agent_oriented/memory.py`.
+- The scripts default to OpenRouter with a free model, which is meant for testing only. The benchmark runs used `--provider openai --model gpt-6.1-sol`. A model needs a price entry in `src/core/llm.py`, otherwise the run stops at startup.
+- `--top-k` (default 5) and `--match-threshold` (default 0.6) are the benchmark settings. P3's budgets (6 searches per entity, 2 entity-level and 2 cell-level queries per attribute) are constants in `src/pipelines/p3_adaptive_rag/memory.py`.
 - Search results are cached in `.retrieval_cache/` and reputation scores in `.reputation_cache/`. Delete the cache (or pass `--no-cache`) to search again.
 - `run_info.config_hash` records the current git commit, so commit before an official run.
 
-## Evaluating runs
+### Evaluating runs
 
-`run_evaluation.py` expects the run files grouped by round, e.g. `data/<dataset>/output/round1/...`. Move the run folders there after a round is complete. It writes one workbook to `--out-dir`:
+`run_evaluation.py` expects the run files grouped by round, e.g. `data/<dataset>/output/round1/...`. Move the run folders there once a round is complete. It writes one workbook to `--out-dir`:
 
 ```bash
 python scripts/run_evaluation.py --data-root data/ --out-dir results/ --suffix _round1 \
     --include-runs /round1/ --stratified --cell-comparison --query-samples -v
 ```
 
-Evaluate one round (and one model) per call. See the docstring of `scripts/run_evaluation.py` for all options and sheets.
+Evaluate one round (and one model) per call. The docstring of `scripts/run_evaluation.py` lists all options and sheets.
 
-## Building the benchmark inputs
+## Data sources and license
 
-The tools in `scripts/data_construction/` were used to build the datasets:
-
-- `wiki_pageviews.py` measures Wikipedia page views to assign coverage tiers (cities, athletes).
-- `type2_masking.py` builds `input/type_ii.json` by stratified masking of the ground truth (half of the cells per coverage tier × difficulty stratum, fixed seed).
-- `json_to_xlsx.py` converts a dataset JSON file to Excel for reading by hand.
-
-## Reproducibility
-
-Results are unlikely to reproduce exactly. Search results change over time, language-model outputs vary between runs, and the benchmark rounds were run at specific dates. The run files record every search result, prompt and model output, so fusion and evaluation can be re-run on them without new calls (`rerun_output_layer.py`, `run_evaluation.py`).
-
-## Data sources
-
-The ground truth was compiled from GSMArena, Wikipedia, municipal websites, the IMF and the official 2026 Olympic results, and coverage was measured with Wikipedia page views and GSMArena hit counts. These sources keep their own terms of use.
+The code is released under the Apache License 2.0. The ground truth was compiled from GSMArena, Wikipedia, municipal websites, the IMF, World Population Review and the official 2026 Olympic results, and coverage was measured with Wikipedia page views and GSMArena hit counts. These sources keep their own terms of use.

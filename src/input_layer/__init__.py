@@ -2,8 +2,8 @@
 Input Layer: validate the input files and normalise them into one TableSpec.
 
 A table is described by a schema file (one per dataset) and a table file
-that lists the entities, optionally with known values. Type I input gives
-the entity names only, Type II input also gives prefilled cells. The input
+that lists the entities, optionally with known values. Unfilled table input gives
+the entity names only, partially filled table input also gives prefilled cells. The input
 mode is inferred from the data and never declared. Anything ambiguous is
 rejected by the validators before any search or model call.
 """

@@ -3,7 +3,7 @@ JSON loader of the Input Layer.
 
 A table is described by two JSON files: a schema file ({"schema": [...]},
 one per dataset) and a table file that lists the entities, each with a
-'values' dict under Type II input. The loader merges the two into the flat
+'values' dict in the partially filled-table setting. The loader merges the two into the flat
 dict that normalize() expects. A single file with an inline "schema" is
 accepted as well.
 """
@@ -74,7 +74,7 @@ def from_json_string(
     Useful when the JSON is already in memory, e.g. in tests.
 
     Args:
-        text: JSON text in the flat shape (Type I or Type II).
+        text: JSON text in the flat shape (unfilled or partially filled table).
         table_title: Overrides the JSON's "table_title" if non-empty.
         entity_type: Overrides the JSON's "entity_type" if non-empty.
 
@@ -129,7 +129,7 @@ def from_json_file(
     """Load a TableSpec from a table file and, optionally, a schema file.
 
     Args:
-        source: The table file (Type I or Type II). Without schema_source,
+        source: The table file (unfilled or partially filled table). Without schema_source,
             it must contain an inline "schema".
         schema_source: The dataset's schema file, merged into the table
             file before normalisation.

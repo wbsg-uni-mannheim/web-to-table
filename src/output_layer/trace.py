@@ -47,7 +47,7 @@ class CellReport(BaseModel):
 
     entity_match_call_id:     Optional[str] = None
     extraction_call_id:       Optional[str] = None
-    query_generation_call_id: Optional[str] = None   # P3 cell-level only, else None
+    query_generation_call_id: Optional[str] = None   # P3 cell turns only, else None
 
     # P3 only, else None: the attribute's tag when the entity's loop
     # stopped (see _last_agent_tag).

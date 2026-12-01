@@ -14,7 +14,7 @@ assembled from five blocks:
 - time clause: "as of 2026" (city), "as of the 2026 Winter Olympics"
   (athlete), none (product),
 - disambiguation suffix: "For disambiguation:" followed by up to three
-  known values. It is empty under Type I input.
+  known values. It is empty in the unfilled-table setting.
 
 A cell query asks for one attribute of one entity (P1). An entity query
 asks for all open attributes of an entity at once (P2 and the entity-level
@@ -187,7 +187,7 @@ def build_entity_query(
     config: QueryConfig = _DEFAULT_CONFIG,
 ) -> str:
     """Build the entity query for all open attributes of one entity (P2 and
-    the entity-level turns of P3).
+    the entity turns of P3).
 
     Only attribute names are listed, since full descriptions would make the
     query long and dilute it. Extraction later reads the full descriptions.

@@ -16,9 +16,8 @@ only input_layer models, never a pipeline or the Output Layer.
                        splitting and filtering
     prompt_helpers.py  shared prompt prefix and prompt fragments
     entity_match.py    EntityMatchChain (P1, P2, P3)
-    extraction.py      ExtractionChain with the cell-oriented (P1, P3 cell
-                       turns) and record-oriented (P2, P3 entity turns)
-                       templates
+    extraction.py      ExtractionChain with the cell template (P1, P3 cell
+                       turns) and the record template (P2, P3 entity turns)
     query_gen.py       QueryGenerationChain (P3 cell turns only)
 """
 
@@ -65,8 +64,8 @@ from .entity_match import (
 )
 from .extraction import (
     ExtractionChain,
-    RECORD_ORIENTED_TEMPLATE,
-    CELL_ORIENTED_TEMPLATE,
+    RECORD_TEMPLATE,
+    CELL_TEMPLATE,
 )
 from .query_gen import (
     QueryGenerationChain,
@@ -111,8 +110,8 @@ __all__ = [
     "DEFAULT_MATCH_THRESHOLD",
     # extraction.py
     "ExtractionChain",
-    "RECORD_ORIENTED_TEMPLATE",
-    "CELL_ORIENTED_TEMPLATE",
+    "RECORD_TEMPLATE",
+    "CELL_TEMPLATE",
     # query_gen.py
     "QueryGenerationChain",
 ]

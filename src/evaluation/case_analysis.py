@@ -222,9 +222,9 @@ def assign_review_order(rows: List[dict], *, seed: int = REVIEW_SEED) -> List[di
     attribute) and stratified by dataset, difficulty, attribute type and
     coverage. Cells are ordered round-robin: one random cell per stratum
     in round 1, a second in round 2, and so on, larger strata first. One
-    failing run per cell gets the review_order, chosen to keep Type I and
-    Type II balanced. Cells are reviewed in this order until no new cause
-    appears. The seed makes the order reproducible.
+    failing run per cell gets the review_order, chosen to keep unfilled and 
+    partially filled runs balanced. Cells are reviewed in this order until 
+    no new cause appears. The seed makes the order reproducible.
     """
     rng = random.Random(seed)
     cells: Dict[str, Dict[tuple, List[dict]]] = defaultdict(lambda: defaultdict(list))

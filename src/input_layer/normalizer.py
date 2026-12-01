@@ -142,9 +142,9 @@ def from_schema_and_entities(
             loaders, which always infer it.
 
     Returns:
-        The TableSpec. Unless overridden, input_mode is PARTIAL_TABLE
-        (Type II) if any entity has at least one prefilled cell, and
-        SCHEMA_ENTITY_LIST (Type I) otherwise.
+        The TableSpec. Unless overridden, input_mode is PARTIALLY_FILLED_TABLE
+        if any entity has at least one prefilled cell, and UNFILLED_TABLE
+        otherwise.
 
     Raises:
         InputValidationError: If the schema or the entity list is invalid.
@@ -157,9 +157,9 @@ def from_schema_and_entities(
     entity_objects = [_coerce_entity(e, entity_type) for e in entities]
 
     resolved_mode = input_mode or (
-        InputMode.PARTIAL_TABLE
+        InputMode.PARTIALLY_FILLED_TABLE
         if any(e.prefilled_values for e in entity_objects)
-        else InputMode.SCHEMA_ENTITY_LIST
+        else InputMode.UNFILLED_TABLE
     )
 
     spec = TableSpec(

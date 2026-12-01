@@ -7,7 +7,7 @@ its candidates_by_entity() adapter, so every attribute is resolved by the
 same policy regardless of the pipeline. No module here imports pipeline
 code.
 
-    table = assemble(spec, candidates_by_entity(records), pipeline="p2_record_oriented")
+    table = assemble(spec, candidates_by_entity(records), pipeline="p2_record_wise")
     trace = build_run_trace(run_info=..., spec=spec, assembled_table=table,
                             calls=build_stage_calls(records),
                             retrieval=build_retrieval_meta(records),

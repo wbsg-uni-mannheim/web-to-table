@@ -103,7 +103,7 @@ class AssembledTable(BaseModel):
     rows            one row per entity, in input order.
     attribute_keys  attribute keys, in schema order.
     attribute_names {key: display name}.
-    pipeline        e.g. "p1_value_oriented".
+    pipeline        e.g. "p1_value_wise".
     entity_type     from the TableSpec.
     table_title     from the TableSpec.
     """

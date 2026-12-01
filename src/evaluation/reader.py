@@ -7,8 +7,8 @@ also join <stem>.calls.json, <stem>.retrieval.json and, for P3,
 <stem>.turns.json, by call_id and entity name. This module only reads.
 
 Usage:
-    run = load_run("data/city/output/city_p2_typei/<stem>.json")
-    run.trace.run_info.pipeline   # "p2_record_oriented"
+    run = load_run("data/city/output/city_p2_unfilled/<stem>.json")
+    run.trace.run_info.pipeline   # "p2_record_wise"
     run.calls()                   # <stem>.calls.json, loaded on first use
     run.retrieval()               # <stem>.retrieval.json
     run.turns()                   # <stem>.turns.json, None for P1/P2
@@ -162,6 +162,27 @@ def non_prefilled_cells(run: RunArtifact) -> Dict[str, CellReport]:
     them."""
     return {k: c for k, c in run.trace.cells.items() if not is_prefilled(c)}
 
+# Names used in traces written before the terminology update.
+_PIPELINE_ALIASES = {
+    "p1_value_oriented":  "p1_value_wise",
+    "p2_record_oriented": "p2_record_wise",
+    "p3_agent_oriented":  "p3_adaptive_rag",
+}
+
+def _normalise_run_info(data: dict) -> None:
+    """Rename old pipeline and input-mode values in run_info, in place, so
+    that old and new traces load with the current names. The file on disk
+    is not changed."""
+    ri = data.get("run_info")
+    if not isinstance(ri, dict):
+        return
+    ri["pipeline"] = _PIPELINE_ALIASES.get(ri.get("pipeline"), ri.get("pipeline"))
+    mode = str(ri.get("input_mode", "")).lower()
+    if "partial" in mode:
+        ri["input_mode"] = "partially_filled_table"
+    elif "schema_entity_list" in mode or "unfilled" in mode:
+        ri["input_mode"] = "unfilled_table"
+
 def load_run(stem_path: PathLike) -> RunArtifact:
     """Load one run from its <stem>.json, or from a folder that contains
     exactly one trace file.
@@ -185,6 +206,7 @@ def load_run(stem_path: PathLike) -> RunArtifact:
     data = _read_json(path)
     if not _looks_like_trace(data):
         raise TraceLoadError(f"{path} does not look like a lean run trace (<stem>.json)")
+    _normalise_run_info(data)
     trace = LeanRunTrace.model_validate(data)
     return RunArtifact(stem_path=path, trace=trace)
 

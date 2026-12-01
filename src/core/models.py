@@ -133,7 +133,7 @@ class ExtractionResult(BaseModel):
     prompt:                   Optional[str] = None
     llm_input_tokens:         int   = 0
     llm_cached_input_tokens:  int   = 0  # subset of llm_input_tokens billed at cached rate
-    llm_cache_write_tokens:  int   = 0
+    llm_cache_write_tokens:   int   = 0
     llm_output_tokens:        int   = 0
     llm_cost_usd:             float = 0.0
     error:                    Optional[str] = None
@@ -146,10 +146,10 @@ class ExtractionResult(BaseModel):
 class RunInfo(BaseModel):
     """Identity and settings of one run, filled the same way by every run
     script. config_hash holds the git commit of the code."""
-    pipeline:      Literal["p1_value_oriented", "p2_record_oriented", "p3_agent_oriented"]
+    pipeline:      Literal["p1_value_wise", "p2_record_wise", "p3_adaptive_rag"]
     dataset:       str            # entity_type, e.g. "city" / "athlete" / "product"
     table_title:   str
-    input_mode:    str            # TableSpec.input_mode, stringified
+    input_mode:    str            # TableSpec.input_mode.value
     llm_provider:  str
     llm_model:     str
     prompt_version: Optional[str] = None

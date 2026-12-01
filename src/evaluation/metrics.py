@@ -1,7 +1,7 @@
 """
-Run-level metrics, stratified tables and the Type I vs Type II comparison.
+Run-level metrics, stratified tables and the unfilled vs partially filled comparison.
 
-- Coverage: Output Density, Density Gain (Type II), Fusion Ratio.
+- Coverage: Output Density, Density Gain (partially filled), Fusion Ratio.
 - Consistency: Schema Validity.
 - Correctness: Cell Accuracy, Fully Correct Rate, null breakdown.
 - Efficiency: tokens, cost (model and Exa) and runtime.
@@ -10,7 +10,7 @@ Coverage, consistency and efficiency need no reference. Correctness needs
 the ground truth and the schema (for type and resolver).
 
 Scope: all cell-based metrics except Density Gain use the non-prefilled
-cells (cell_source != "input"), so that Type II runs are not credited for
+cells (cell_source != "input"), so that partially filled runs are not credited for
 values they were given. Schema Validity counts filled cells that have no
 cast error and pass format_valid(), since the caster can only flag
 numerical and boolean values.
@@ -34,9 +34,9 @@ from .reader import RunArtifact, non_prefilled_cells
 
 EXA_PRICE_PER_CALL_USD = 0.007  # Exa list price per call (runs used the free tier, so not in the trace)
 
-def is_type2(run: RunArtifact) -> bool:
-    """True for a Type II (partial table) run."""
-    return "partial_table" in str(run.trace.run_info.input_mode).lower()
+def is_partially_filled(run: RunArtifact) -> bool:
+    """True for a run on a partially filled table."""
+    return run.trace.run_info.input_mode == "partially_filled_table"
 
 # --------------------------------------------------------------------------- #
 # Coverage
@@ -71,10 +71,10 @@ def _initial_input_density(input_layer: dict) -> Optional[float]:
 
 
 def density_gain(run: RunArtifact) -> Optional[float]:
-    """Density Gain (Type II only): run_summary["fill_rate"] minus the
-    input's non-null density, both over the whole table. None for Type I or
+    """Density Gain (partially filled only): run_summary["fill_rate"] minus the
+    input's non-null density, both over the whole table. None for unfilled or
     if either is missing."""
-    if not is_type2(run): 
+    if not is_partially_filled(run): 
         return None
     initial = _initial_input_density(run.trace.input_layer)
     final = run.trace.run_summary.get("fill_rate")
@@ -568,20 +568,19 @@ def stratified_null_breakdown(
 
 
 # --------------------------------------------------------------------------- #
-# Input Type (Type I vs Type II)
+# Input type (unfilled vs partially filled)
 # --------------------------------------------------------------------------- #
 
 def input_type_comparison(
-    run_type1: RunArtifact,
-    run_type2: RunArtifact,
+    run_unfilled: RunArtifact,
+    run_partial: RunArtifact,
     schema: DatasetSchema,
     gt: DatasetGroundTruth,
     *,
     dimensions: Sequence[str] = ("overall", "difficulty", "attr_type", "coverage"),
     match_config: Optional[MatchConfig] = None,
 ) -> List[dict]:
-    """Compare a Type I and a Type II run of the same dataset and pipeline
-    on paired cells.
+    """Compare an unfilled-table and a partially filled-table run of the same dataset and pipeline
 
     Paired cells are open in both runs and have a non-null reference, so
     the comparison isolates the effect of the known values. One row per
@@ -593,11 +592,11 @@ def input_type_comparison(
         ValueError: If the runs differ in dataset or pipeline.
     """
     match_config = match_config or MatchConfig()
-    if run_type1.dataset != run_type2.dataset or run_type1.pipeline != run_type2.pipeline:
+    if run_unfilled.dataset != run_partial.dataset or run_unfilled.pipeline != run_partial.pipeline:
         raise ValueError("input_type_comparison requires the same dataset+pipeline for both runs")
 
-    cells1 = non_prefilled_cells(run_type1)
-    cells2 = non_prefilled_cells(run_type2)
+    cells1 = non_prefilled_cells(run_unfilled)
+    cells2 = non_prefilled_cells(run_partial)
     buckets: Dict[tuple, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
 
     for key in set(cells1) & set(cells2):
@@ -617,7 +616,7 @@ def input_type_comparison(
             "attr_key": c1.attr_key,
         }
         counts = {"n_cells": 1}
-        for label, cell in (("type1", c1), ("type2", c2)):
+        for label, cell in (("unfilled", c1), ("partial", c2)):
             if cell.is_null:
                 continue
             counts[f"{label}_filled"] = 1
@@ -635,13 +634,13 @@ def input_type_comparison(
     for (dim, value), b in buckets.items():
         n = b["n_cells"]
         rows.append({
-            "dataset": run_type1.dataset, "pipeline": run_type1.pipeline,
+            "dataset": run_unfilled.dataset, "pipeline": run_unfilled.pipeline,
             "dimension": dim, "value": value, "n_cells": n,
-            "type1_output_density": b["type1_filled"] / n if n else None,
-            "type2_output_density": b["type2_filled"] / n if n else None,
-            "type1_cell_accuracy": b["type1_correct"] / n if n else None,
-            "type2_cell_accuracy": b["type2_correct"] / n if n else None,
-            "type1_fusion_ratio": (b["type1_fused"] / b["type1_filled"]) if b["type1_filled"] else None,
-            "type2_fusion_ratio": (b["type2_fused"] / b["type2_filled"]) if b["type2_filled"] else None,
+            "unfilled_output_density": b["unfilled_filled"] / n if n else None,
+            "partial_output_density":  b["partial_filled"] / n if n else None,
+            "unfilled_cell_accuracy":  b["unfilled_correct"] / n if n else None,
+            "partial_cell_accuracy":   b["partial_correct"] / n if n else None,
+            "unfilled_fusion_ratio": (b["unfilled_fused"] / b["unfilled_filled"]) if b["unfilled_filled"] else None,
+            "partial_fusion_ratio":  (b["partial_fused"] / b["partial_filled"]) if b["partial_filled"] else None,
         })
     return rows

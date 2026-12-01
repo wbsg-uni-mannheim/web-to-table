@@ -60,7 +60,7 @@ def assemble(
         candidates_by_entity: {entity_name: {attr_key: candidates}} from a
             pipeline. Candidates for prefilled cells are ignored.
         pipeline: Label recorded as the source of fused cells (e.g.
-            "p1_value_oriented"). "pipeline" if empty.
+            "p1_value_wise"). "pipeline" if empty.
         fusion_runner: A FusionRunner to reuse. A new one if None.
 
     Returns:

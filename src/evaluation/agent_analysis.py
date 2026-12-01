@@ -28,7 +28,7 @@ from .matching import MatchConfig, values_match
 from .metrics import attr_type_for, gt_value_for, fusion_resolver_for
 from .reader import RunArtifact, non_prefilled_cells
 
-P3_PIPELINE = "p3_agent_oriented"
+P3_PIPELINE = "p3_adaptive_rag"
 
 # Tags of P3's evaluation step. Not used in this module.
 FINAL_TAGS = ("sufficient", "entity_level", "cell_level", "exhausted")

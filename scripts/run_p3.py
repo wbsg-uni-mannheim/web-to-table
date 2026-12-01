@@ -1,33 +1,33 @@
 """
-Run P3 Agent-Oriented on one input file and write the run files.
+Run P3 (adaptive RAG) on one input file and write the run files.
 
 Steps:
 1. Load the TableSpec from data/<dataset>/input/<input>, merged with
    data/<dataset>/schema.json.
 2. Construct the retriever. There is no upfront retrieval: P3 searches
    inside its loop, since each turn depends on the previous ones.
-3. Run P3: the agent loop per entity.
+3. Run P3: the adaptive loop per entity.
 4. Fuse, cast and assemble the table (Output Layer).
-5. Build the run trace, including the agent turns, and write it to
-   data/<dataset>/output/<dataset>_p3_<typei|typeii>/<output>.* (an
+5. Build the run trace, including the P3 turns, and write it to
+   data/<dataset>/output/<dataset>_p3_<unfilled|partial>/<output>.* (an
    existing stem is overwritten).
 6. Log a summary, with the stop reasons across entities.
 
 The budgets (6 searches per entity, 2 entity-level and 2 cell-level
-queries per attribute) are constants in pipelines.p3_agent_oriented.memory,
+queries per attribute) are constants in pipelines.p3_adaptive_rag.memory,
 not CLI flags. --langsmith enables LangSmith tracing (needs
 LANGCHAIN_API_KEY), with --task-name as the project name. The run duration
 starts right before the pipeline call and includes retrieval.
 
 run_info.config_hash records the current git commit, so commit before an
 official run. With --provider openai, --prompt-cache-key defaults to
-"<dataset>_p3_agent_oriented". --model must have a price entry in core.llm, or the
+"<dataset>_p3_adaptive_rag". --model must have a price entry in core.llm, or the
 run stops at startup. --notes is accepted but not stored.
 
 Example (benchmark settings):
     python scripts/run_p3.py `
         --dataset city `
-        --input type_i.json `
+        --input unfilled.json `
         --output <stem> `
         --provider openai `
         --model gpt-6.1-sol
@@ -58,7 +58,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("run_p3")
 
-PIPELINE_LABEL = "p3_agent_oriented"
+PIPELINE_LABEL = "p3_adaptive_rag"
 
 
 # ---------------------------------------------------------------------------
@@ -67,19 +67,19 @@ PIPELINE_LABEL = "p3_agent_oriented"
 
 def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        description="Run Pipeline 3 (Agent-Oriented) end-to-end from a JSON input file."
+        description="Run Pipeline 3 (adaptive RAG) end-to-end from a JSON input file."
     )
 
     p.add_argument("--dataset", required=True,
                    help="Dataset folder name under data/ (e.g. 'city', 'athlete', 'product').")
     p.add_argument("--input",  required=True,
-                   help="Input filename under data/<dataset>/input/ (e.g. berlin_type_i.json).")
+                   help="Input filename under data/<dataset>/input/ (e.g. unfilled.json).")
     p.add_argument("--output", required=True,
                    help="Output filename stem, written as "
-                        "data/<dataset>/output/<dataset>_p3_<typei|typeii>/<output>.json "
+                        "data/<dataset>/output/<dataset>_p3_<unfilled|partial>/<output>.json "
                         "and .csv. Any extension you pass is stripped.")
 
-    p.add_argument("--task-name", default="p3_agent_oriented_run")
+    p.add_argument("--task-name", default="p3_adaptive_rag_run")
     p.add_argument("--notes",     default="")
 
     p.add_argument("--provider", default="openrouter",
@@ -172,7 +172,7 @@ def main() -> None:
         spec.table_title, spec.entity_type, spec.shape, len(spec.cells_to_fill()),
     )
 
-    mode_tag   = "typeii" if spec.input_mode == InputMode.PARTIAL_TABLE else "typei"
+    mode_tag   = "partial" if spec.input_mode == InputMode.PARTIALLY_FILLED_TABLE else "unfilled"
     output_dir = Path("data") / args.dataset / "output" / f"{args.dataset}_p3_{mode_tag}"
     output_dir.mkdir(parents=True, exist_ok=True)
     stem = Path(args.output).stem
@@ -194,15 +194,15 @@ def main() -> None:
     )
 
     # ------------------------------------------------------------------ #
-    # 3. Run P3: the agent loop per entity, ending at candidates
+    # 3. Run P3: the adaptive loop per entity, ending at candidates
     # ------------------------------------------------------------------ #
-    logger.info("=== Step 3: Running Pipeline 3 (Agent-Oriented) ===")
+    logger.info("=== Step 3: Running Pipeline 3 (adaptive RAG) ===")
     logger.info(
         "  provider=%s | model=%s | top_k=%d | match_threshold=%.2f",
         args.provider, args.model, args.top_k, args.match_threshold,
     )
-    from pipelines.p3_agent_oriented.runner import (
-        run_pipeline3_agent_oriented,
+    from pipelines.p3_adaptive_rag.runner import (
+        run_p3_adaptive_rag,
         candidates_by_entity,
         build_stage_calls,
         build_retrieval_meta,
@@ -211,7 +211,7 @@ def main() -> None:
 
     started_at = datetime.now(timezone.utc)
 
-    results = run_pipeline3_agent_oriented(
+    results = run_p3_adaptive_rag(
         spec,
         retriever,
         llm_provider=args.provider,
@@ -259,7 +259,7 @@ def main() -> None:
 
     # ------------------------------------------------------------------ #
     # 5. Build and write the run trace, using P3's adapters (including the
-    #    agent turns)
+    #    P3 turns)
     # ------------------------------------------------------------------ #
     logger.info("=== Step 5: Writing run trace ===")
     from core.models import RunInfo
@@ -269,7 +269,7 @@ def main() -> None:
         pipeline=PIPELINE_LABEL,
         dataset=spec.entity_type,
         table_title=spec.table_title,
-        input_mode=str(spec.input_mode),
+        input_mode=spec.input_mode.value,
         llm_provider=args.provider,
         llm_model=args.model,
         config_hash=_git_commit(),
@@ -292,7 +292,7 @@ def main() -> None:
         assembled_table=assembled_table,
         calls=calls,
         retrieval=retrieval,
-        candidates_by_entity=cbe, 
+        candidates_by_entity=cbe,
         agent_turns=agent_turns,
     )
     paths = write_run_trace(trace, assembled_table, output_dir=output_dir, stem=stem)

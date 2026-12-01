@@ -9,7 +9,7 @@ and what a free-form query asks for are read by hand on exported rows.
     dataset.py            load schema.json and ground_truth.json
     matching.py           compare a value with the reference, per type
     metrics.py            coverage, consistency, correctness, efficiency;
-                          stratified and Type I vs Type II tables
+                          stratified and unfilled vs partially filled tables
     stage_attribution.py  last checkpoint passed by each failing cell
     case_analysis.py      per-cell and per-candidate exports and the
                           review order for the manual failure analysis

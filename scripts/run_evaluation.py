@@ -9,7 +9,8 @@ Expected layout:
     data/<dataset>/output/round<N>/...   (run traces, at any depth)
 
 The run folder is the first path component named round<N> or run<N>. It
-groups runs for the Type I vs Type II pairing and the mixed-group warning.
+groups runs for the unfilled vs partially filled pairing and the
+mixed-group warning.
 
 Run selection (case-insensitive substring match on the path relative to
 --data-root, written with "/" and a leading "/", so use "/round1/" to
@@ -52,28 +53,22 @@ abbreviated to Excel's 31 characters):
                         6.4.4_attribute_level_discussion
 
 Examples (PowerShell):
-    # round 1: Type I and Type II, gpt-6.1-sol (includes the input-type comparison)
+    # round 1: unfilled and partially filled tables, gpt-6.1-sol (includes the input-type comparison)
     python scripts/run_evaluation.py `
       --data-root data/ --out-dir results/ --suffix _round1_gpt61sol `
       --include-runs /round1/ `
       --stratified --cell-comparison --query-samples -v
 
-    # rounds 2 and 3: Type I, gpt-6.1-sol (one call per round)
+    # rounds 2 and 3: unfilled tables, gpt-6.1-sol (one call per round)
     python scripts/run_evaluation.py `
       --data-root data/ --out-dir results/ --suffix _round2_gpt61sol `
       --include-runs /round2/ `
       --stratified --cell-comparison --query-samples -v
 
-    # round 4: Type I athlete, gpt-5.5
+    # round 1, unfilled tables only
     python scripts/run_evaluation.py `
-      --data-root data/ --out-dir results/ --suffix _round4_gpt55 `
-      --include-runs /round4/ `
-      --stratified --cell-comparison --query-samples -v
-
-    # round 1, Type I only ("typei" is part of "typeii", so exclude typeii)
-    python scripts/run_evaluation.py `
-      --data-root data/ --out-dir results/ --suffix _round1_gpt61sol_typei `
-      --include-runs /round1/ --exclude-runs typeii `
+      --data-root data/ --out-dir results/ --suffix _round1_gpt61sol_unfilled `
+      --include-runs /round1/ --exclude-runs _partial/ `
       --stratified --cell-comparison --query-samples -v
 """
 
@@ -103,7 +98,7 @@ from evaluation import (  # noqa: E402
     stratified_metrics,
     stratified_null_breakdown,
 )
-from evaluation.metrics import EXA_PRICE_PER_CALL_USD, attr_type_for, is_type2
+from evaluation.metrics import EXA_PRICE_PER_CALL_USD, attr_type_for, is_partially_filled
 from evaluation.stage_attribution import stratified_stage_attribution, entity_matching_stats  # noqa: E402
 from evaluation.case_analysis import (  # noqa: E402
     assign_review_order,
@@ -162,9 +157,9 @@ STRATIFIED_NULL_COLUMNS = [
 
 INPUT_TYPE_COMPARISON_COLUMNS = [
     "dataset", "pipeline", "dimension", "value", "n_cells",
-    "type1_cell_accuracy", "type1_fusion_ratio", "type1_output_density",
-    "type2_cell_accuracy", "type2_fusion_ratio", "type2_output_density",
-    "type1_run_stem", "type2_run_stem",
+    "unfilled_cell_accuracy", "unfilled_fusion_ratio", "unfilled_output_density",
+    "partial_cell_accuracy", "partial_fusion_ratio", "partial_output_density",
+    "unfilled_run_stem", "partial_run_stem",
 ]
 
 STAGE_ATTRIBUTION_COLUMNS = [
@@ -380,12 +375,13 @@ def write_excel(tables: List[tuple], path: Path) -> None:
 
 
 def write_input_type_comparison(runs, datasets, match_configs, out_dir: Path) -> None:
-    """Pair the Type I and Type II run of each (dataset, pipeline, model,
-    run folder) and collect their comparison on paired cells. Grouping by
-    model and run folder keeps runs of different rounds apart."""
+    """Pair the unfilled-table and partially filled-table run of each
+    (dataset, pipeline, model, run folder) and collect their comparison on
+    paired cells. Grouping by model and run folder keeps runs of different
+    rounds apart."""
     by_key: Dict[tuple, Dict[str, object]] = defaultdict(dict)
     for run in runs:
-        mode = "type2" if is_type2(run) else "type1"
+        mode = "partial" if is_partially_filled(run) else "unfilled"
         key = (run.dataset, run.pipeline, run.trace.run_info.llm_model, run_folder(run))
         by_key[key].setdefault(mode, run)
 
@@ -395,11 +391,11 @@ def write_input_type_comparison(runs, datasets, match_configs, out_dir: Path) ->
             continue
         schema, gt = datasets[dataset]
         for r in input_type_comparison(
-            pair["type1"], pair["type2"], schema, gt,
+            pair["unfilled"], pair["partial"], schema, gt,
             match_config=match_configs.get(dataset, MatchConfig()),
         ):
-            r["type1_run_stem"] = str(pair["type1"].stem_path)
-            r["type2_run_stem"] = str(pair["type2"].stem_path)
+            r["unfilled_run_stem"] = str(pair["unfilled"].stem_path)
+            r["partial_run_stem"] = str(pair["partial"].stem_path)
             rows.append(r)
     write_csv(rows, out_dir / "6.2_input_type_comparison.csv", fieldnames=INPUT_TYPE_COMPARISON_COLUMNS)
 
@@ -414,7 +410,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dataset", default=None, help="Only evaluate runs for this dataset")
     parser.add_argument("--pipeline", default=None, help="Only evaluate runs for this pipeline")
     parser.add_argument("--include-runs", nargs="*", default=[], help="Keep only runs whose path (relative to --data-root) contains ALL of these strings, e.g. /round1/")
-    parser.add_argument("--exclude-runs", nargs="*", default=[], help="Drop runs whose path (relative to --data-root) contains ANY of these strings, e.g. typeii")
+    parser.add_argument("--exclude-runs", nargs="*", default=[], help="Drop runs whose path (relative to --data-root) contains ANY of these strings, e.g. _partial/")
     parser.add_argument("--model", default=None, help="Keep only runs whose run_info.llm_model contains this string (e.g. gpt-5.5)")
     parser.add_argument("--exa-price", type=float, default=EXA_PRICE_PER_CALL_USD, help="USD per Exa call for exa_cost_usd (default: %(default)s)")
     parser.add_argument("--stratified", action="store_true", help="Also add the 6.2 stratified/attribute/input-type sheets and 6.3.1_stratified_stage_attribution")

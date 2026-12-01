@@ -38,12 +38,12 @@ class AttributeType(str, Enum):
 class InputMode(str, Enum):
     """Input condition, inferred from the data.
 
-    SCHEMA_ENTITY_LIST is Type I input (entity names only).
-    PARTIAL_TABLE is Type II input (at least one prefilled cell).
+    UNFILLED_TABLE: entity names only, every cell is to be filled.
+    PARTIALLY_FILLED_TABLE: at least one entity has a prefilled cell.
     """
 
-    SCHEMA_ENTITY_LIST = "schema_entity_list"
-    PARTIAL_TABLE      = "partial_table"
+    UNFILLED_TABLE              = "unfilled_table"
+    PARTIALLY_FILLED_TABLE      = "partially_filled_table"
 
 
 # ---------------------------------------------------------------------------
@@ -120,7 +120,7 @@ class Entity(BaseModel):
     """One row of the table.
 
     prefilled_values maps attribute keys to the cells given in the table
-    file. It is empty under Type I input.
+    file. It is empty in the unfilled-table setting.
     """
 
     name: str

@@ -11,7 +11,7 @@ resolved from the repository root, so the script runs from any folder.
 
 Usage:
     python scripts/data_construction/json_to_xlsx.py city
-    python scripts/data_construction/json_to_xlsx.py city input/type_ii.json
+    python scripts/data_construction/json_to_xlsx.py city input/partially_filled.json
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ def load_records(data: Any) -> tuple[list[tuple[str, Any]], str | None]:
     """
 
     # ---------------------------------------------------------
-    # Type II format:
+    # Partially filled table format:
     #
     # {
     #   "table_title": "city",
@@ -246,8 +246,8 @@ def main() -> None:
         nargs="?",
         default="ground_truth.json",
         help=(
-            "JSON file name. For Type II, use "
-            "input/type_ii.json."
+            "JSON file name. For partially filled tables, use "
+            "input/partially_filled.json."
         ),
     )
 

@@ -23,9 +23,6 @@ T = TypeVar("T", bound=BaseModel)
 
 # ---------------------------------------------------------------------------
 # Defaults / provider config
-#
-# Note: DEFAULT_OPENAI_MODEL ("gpt-6.1-sol") has no entry in _PRICE_PER_M, so with
-# the openai provider a model must be given explicitly.
 # ---------------------------------------------------------------------------
 
 DEFAULT_OPENROUTER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"

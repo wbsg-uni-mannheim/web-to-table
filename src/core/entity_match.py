@@ -14,8 +14,8 @@ Only a conflict removes a source, since keeping a page that does not
 mention the entity is cheap, while discarding a relevant page is
 expensive. A conflict below the confidence threshold is downgraded to
 no_signal. In query-aware mode (cell searches: P1 and P3 cell turns), a
-source also counts as a match if it is needed to answer the query. Used by
-P1, P2 and both P3 turn types.
+source also counts as a match if it is needed to answer the query. Entity
+searches (P2 and P3 entity turns) use entity-only mode, without the query.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ from core.llm import (
     MAX_TOKENS,
     supports_explicit_cache,
 )
-from core.source_context import filter_context, split_sources  # importable from here as well
+from core.source_context import filter_context, split_sources
 from core.models import EntityMatchResult, SourceMatch, SourceMeta
 from core.prompt_helpers import build_prefilled_block, SHARED_PREFIX_TEMPLATE, build_cached_messages
 

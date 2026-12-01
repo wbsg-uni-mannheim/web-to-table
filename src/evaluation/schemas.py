@@ -2,7 +2,7 @@
 Model of the main trace file <stem>.json.
 
 <stem>.json holds only part of a RunTrace (the model calls, retrieval
-records and agent turns are in sibling files), so it gets its own model.
+records and P3 turns are in sibling files), so it gets its own model.
 All other trace types are imported from core.models and
 output_layer.trace.
 """
