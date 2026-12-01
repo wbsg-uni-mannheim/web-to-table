@@ -2,8 +2,6 @@
 
 Thu-Huong Vu and Christian Bizer, Data and Web Science Group, University of Mannheim
 
-[Paper (arXiv, link follows)](#citation)
-
 ## Abstract
 
 > Tables that describe entities by their attributes are a common way to collect and compare information, but the values needed to fill such tables are often spread over web pages that differ in format, recency and reliability. Retrieval-augmented generation (RAG) can fill table cells from the live web and link every value to the evidence that supports it, yet it is unclear how retrieval for this task is best organised. We compare three RAG pipelines within Web-to-Table, an evaluation framework in which all pipelines share entity matching, evidence-only extraction and deterministic data fusion, and differ mainly in their retrieval strategy. The value-wise pipeline searches once per cell, the record-wise pipeline once per entity, and the adaptive RAG pipeline performs additional searches, with queries written by the language model, wherever evidence remains insufficient. On W2T-Bench, a new benchmark of 1,200 cells on products, cities and athletes with multi-hop attributes and the reference sources excluded, the adaptive RAG pipeline was the most accurate on every dataset across three rounds. It reached 89.9% cell accuracy against 85.1% and 70.4%, while issuing 41% fewer searches and incurring approximately 26% lower cost than the value-wise pipeline. All pipelines achieved approximately 95% precision on filled cells, so they differed mainly in how many cells they could fill.
@@ -20,15 +18,16 @@ Every pipeline runs the same sequence of steps and differs only in how it organi
 
 ```
 schema + entities ──► search ──► entity matching ──► extraction ──► fusion ──► completed table + run trace
-                     (Exa,       (LLM, drops pages    (LLM, evidence   (rules, PyDI)
-                      cached)     about other entities) only)
+                      (Exa,      (LLM, drops pages   (LLM,          (rules,
+                      cached)    about other         evidence       PyDI)
+                                 entities)           only)
 ```
 
-| Pipeline | Retrieval | Searches per entity |
+| Pipeline | Retrieval | Searches |
 | --- | --- | --- |
 | **P1 value-wise** | static: one template query per open cell | one per open cell |
-| **P2 record-wise** | static: one template query per entity | one |
-| **P3 adaptive RAG** | starts like P2, then adds targeted searches, with queries written by the model, for attributes whose evidence is still insufficient. Rules decide when to search and when to stop | at most 6 |
+| **P2 record-wise** | static: one template query per entity | one per entity|
+| **P3 adaptive RAG** | starts like P2, then adds targeted searches, with queries written by the model, for attributes whose evidence is still insufficient. Rules decide when to search and when to stop | at most 6 per entity|
 
 The repository provides:
 
