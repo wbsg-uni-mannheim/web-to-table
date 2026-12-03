@@ -1,12 +1,12 @@
 # Web-to-Table: A Comparison of RAG Pipelines for Web-based Table Completion
 
-Thu-Huong Vu and Christian Bizer, Data and Web Science Group, University of Mannheim
+This repository provides the code and evaluation data accompanying the paper [Web-to-Table: A Comparison of RAG Pipelines for Web-based Table Completion](https://arxiv.org/abs/2612.03623).
 
 ## Abstract
 
 > Tables that describe entities by their attributes are a common way to collect and compare information, but the values needed to fill such tables are often spread over web pages that differ in format, recency and reliability. Retrieval-augmented generation (RAG) can fill table cells from the live web and link every value to the evidence that supports it, yet it is unclear how retrieval for this task is best organised. We compare three RAG pipelines within Web-to-Table, an evaluation framework in which all pipelines share entity matching, evidence-only extraction and deterministic data fusion, and differ mainly in their retrieval strategy. The value-wise pipeline searches once per cell, the record-wise pipeline once per entity, and the adaptive RAG pipeline performs additional searches, with queries written by the language model, wherever evidence remains insufficient. On W2T-Bench, a new benchmark of 1,200 cells on products, cities and athletes with multi-hop attributes and the reference sources excluded, the adaptive RAG pipeline was the most accurate on every dataset across three rounds. It reached 89.9% cell accuracy against 85.1% and 70.4%, while issuing 41% fewer searches and incurring approximately 26% lower cost than the value-wise pipeline. All pipelines achieved approximately 95% precision on filled cells, so they differed mainly in how many cells they could fill.
 >
-> **Keywords:** table completion, retrieval-augmented generation, adaptive RAG, data fusion, web search, benchmark
+> **Keywords:** table completion, retrieval-augmented generation, adaptive RAG, table augmentation, benchmark
 
 The abstract and all counts in this README follow the paper.
 
@@ -49,7 +49,7 @@ Round 1, unfilled tables, mean over the three datasets (from the paper). Cost in
 
 The adaptive RAG pipeline had the highest cell accuracy, output density and fully-correct rate on every dataset in all three rounds. See the paper for the results on partially filled tables, the stratified analysis and the error analysis.
 
-## The benchmark
+## The W2T-Bench benchmark
 
 | | Product | City | Athlete |
 | --- | --- | --- | --- |
@@ -154,3 +154,18 @@ Evaluate one round (and one model) per call. The docstring of `scripts/run_evalu
 ## Data sources and license
 
 The code is released under the Apache License 2.0. The ground truth was compiled from GSMArena, Wikipedia, municipal websites, the IMF, World Population Review and the official 2026 Olympic results, and coverage was measured with Wikipedia page views and GSMArena hit counts. These sources keep their own terms of use.
+
+## Citation
+
+If you use the code, prompts, or the W2T-Bench benchmark, please cite the paper:
+
+```bibtex
+@misc{vubizer2026webtotable,
+  title         = {Web-to-Table: A Comparison of RAG Pipelines for Web-based Table Completion},
+  author        = {Vu, Thu-Huong and Bizer, Christian},
+  year          = {2026},
+  eprint        = {2612.03623},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL}
+}
+```
